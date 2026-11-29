@@ -169,14 +169,14 @@ export function renderBlogDemo(base, appearance, page) {
     <a href="${href(base, journal)}"><img src="${asset(base, 'assets/brand.svg')}" width="32" height="32" alt=""> UIBMS Journal</a>
     ${navigation(base, 'journal-desktop', page)}
     ${appearance}
-    <button id="journal-menu" type="button" commandfor="journal-drawer" command="show-modal" aria-controls="journal-drawer" aria-haspopup="dialog" hidden>
+    <button data-variant="flat" id="journal-menu" type="button" commandfor="journal-drawer" command="show-modal" aria-controls="journal-drawer" aria-haspopup="dialog" hidden>
       <span data-icon="menu" aria-hidden="true"></span> Menu
     </button>
   </header>
   <dialog id="journal-drawer" class="drawer" aria-labelledby="journal-drawer-title" closedby="any">
     <header class="cluster">
       <h2 id="journal-drawer-title">Journal menu</h2>
-      <form method="dialog"><button type="submit" autofocus>Close</button></form>
+      <form method="dialog"><button type="submit" data-variant="secondary" autofocus>Close</button></form>
     </header>
     ${navigation(base, 'journal-mobile', page)}
   </dialog>

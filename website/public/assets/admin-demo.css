@@ -65,8 +65,8 @@ a.visually-hidden[href="#admin-main"]:focus { position:fixed;inset:var(--space) 
   text-decoration:none;
 }
 #admin-shell .dashboard-page-header > div + div > a[href="#admin-create"] {
-  background-color:color-mix(in oklab,var(--color-surface),var(--color-accent) 16%);
-  color:var(--color-accent);
+  background-color:var(--color-accent-ink);
+  color:var(--color-on-accent);
 }
 
 #admin-main > section .metric-card { --_uibms-surface-padding:var(--space); }
@@ -78,7 +78,7 @@ a.visually-hidden[href="#admin-main"]:focus { position:fixed;inset:var(--space) 
     padding:calc(var(--space) * .35);
     border-radius:var(--radius);
     background-color:var(--color-surface-subtle);
-    color:var(--color-accent);
+    color:var(--color-accent-ink);
   }
 }
 #admin-overview label.stack { gap:calc(var(--space) * .3); }
@@ -92,11 +92,11 @@ a.visually-hidden[href="#admin-main"]:focus { position:fixed;inset:var(--space) 
   border-color:transparent;
   background-color:transparent;
   text-align:start;
-  color:var(--color-accent);
+  color:var(--color-accent-ink);
 }
 #admin-project-rows button[aria-pressed="true"] {
   border-color:var(--color-border);
-  background-color:var(--color-surface-subtle);
+  background-color:var(--color-selection);
 }
 #admin-shell .tag {
   background-color:color-mix(in oklab,var(--color-surface),currentColor 9%);
@@ -120,14 +120,16 @@ a.visually-hidden[href="#admin-main"]:focus { position:fixed;inset:var(--space) 
   padding:var(--space);
 }
 #admin-status-summary dd { font-size:1.5em;font-variant-numeric:tabular-nums; }
-#admin-shell .stepper [aria-current="step"] { border-color:var(--color-accent); }
+#admin-shell .stepper [aria-current="step"] { border-color:var(--color-accent-ink); }
 
 @media (hover:hover) {
   #admin-shell :is(.dashboard-page-header > div + div,.quick-actions) > a:hover,
   #admin-project-rows button:hover {
-    background-color:color-mix(in oklab,var(--color-surface),var(--color-accent) 12%);
+    background-color:color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-hover-strength));
   }
   #admin-shell .dashboard-page-header > div + div > a[href="#admin-create"]:hover {
-    background-color:color-mix(in oklab,var(--color-surface),var(--color-accent) 23%);
+    background-color:color-mix(in oklab,var(--color-accent),oklch(0% 0 0) var(--_uibms-hover-strength));
   }
 }
+
+#admin-shell .dashboard-page-header > div + div > a[href="#admin-create"]:active { background-color:color-mix(in oklab,var(--color-accent),oklch(0% 0 0) var(--_uibms-press-strength)); }

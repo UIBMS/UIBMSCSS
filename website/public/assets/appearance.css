@@ -11,7 +11,7 @@
 }
 #site-appearance summary { list-style:none; cursor:pointer; }
 #site-appearance summary::-webkit-details-marker { display:none; }
-#site-appearance[open] > summary { margin:0; border-color:var(--color-border); background:var(--color-surface-subtle); }
+#site-appearance[open] > summary { margin:0; border-color:var(--color-border); background:var(--color-selection); }
 #site-appearance-panel {
   position:absolute; inset-block-start:calc(100% + var(--_site-appearance-gap)); inset-inline-end:0;
   inline-size:min(24rem, max(0px, calc(100vi - 2 * var(--space))));
