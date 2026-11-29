@@ -418,8 +418,12 @@ try:
         page.wait_for_function("""()=>getComputedStyle(document.querySelector('[data-uibms-form-popup]')).direction==='rtl'""")
         check(pop.evaluate("""e=>{
           const s=getComputedStyle(e);
-          return s.fontSize==='18px' && s.paddingBlockStart==='20px' &&
-            s.borderBlockStartWidth==='3px' && s.borderStartStartRadius==='36px' &&
+          const base=parseFloat(s.getPropertyValue('--radius'));
+          const padding=parseFloat(s.paddingBlockStart);
+          const border=parseFloat(s.borderBlockStartWidth);
+          const expected=Math.min(2*base,base+padding+border);
+          return base===12 && s.fontSize==='18px' && padding===20 &&
+            border===3 && Math.abs(parseFloat(s.borderStartStartRadius)-expected)<0.1 &&
             getComputedStyle(e.querySelector('button[data-uibms-form-choice]')).minBlockSize==='52px';
         }"""),"open picker follows explicit field geometry")
         old=source.input_value()

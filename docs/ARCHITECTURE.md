@@ -778,6 +778,8 @@ The aim is the minimum necessary markup and CSS, not an arbitrary number of clas
 
 Status: approved, 2026-11-28. Applies to every future UIBMS CSS core module, optional component/engine, documentation example and application demo. Extends TOK-001, TOK-008 through TOK-012 and CLS-004; it does not replace them.
 
+For overlays, GEO-002 supersedes the original GEO-001/IMP-002 three-times-radius approximation: use the smaller of twice the base radius and the base radius plus the actual surface padding and border. The same bound governs native dialogs, popovers, command palettes and enhanced picker surfaces. Sharp stays sharp; docked edges retain their logical boundary treatment.
+
 **Permanent engineering rule:** derive dependent visual dimensions from their actual geometric or typographic relationship whenever CSS can express it clearly. A developer should not have to calculate a second value after changing the first. Prefer native CSS mathematics, intrinsic layout and semantic structural selectors over independent magic numbers, repeated values, manual child classes or JavaScript measurements.
 
 - Start with existing authoritative tokens: `--space`, `--radius`, `--border-width`, `--target-size`, typography, motion and palette roles. Distinguish genuine independent design inputs from dependent dimensions. Do not create a global geometry system or tokenize every constant.
