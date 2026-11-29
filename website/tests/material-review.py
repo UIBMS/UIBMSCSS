@@ -14,6 +14,7 @@ from playwright.sync_api import sync_playwright
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--browser", choices=["chromium", "webkit"], default="chromium")
+parser.add_argument("--suite", choices=["full", "standalone"], default="full")
 args = parser.parse_args()
 dist = Path(__file__).resolve().parent.parent / "dist"
 base = "/" + os.environ.get("SITE_BASE", "/UIBMSCSS/").strip("/") + "/"
@@ -86,10 +87,209 @@ def check_width(page, label):
         }""")
     check(sizes["scroll"]<=sizes["width"]+1,"no horizontal overflow "+label,sizes)
 
+def review_standalone_demos(browser,cp):
+    cp.goto(url+"demos/signup/",wait_until="load")
+    name=cp.get_by_label("Full name")
+    password=cp.get_by_label("New password",exact=True)
+    check(name.evaluate("e=>e.validity.valueMissing"),"signup uses native required-field validation")
+    name.fill("Demo User")
+    cp.get_by_label("Email address").fill("demo@example.com")
+    password.fill("sample-password")
+    cp.get_by_role("button",name="Create demo account").click()
+    cp.get_by_role("status").get_by_text("Demo sign-up complete.").wait_for()
+    check(password.input_value()=="","signup clears the sample password")
+
+    # Desktop and mobile menus use the same set of native links.
+    cp.set_viewport_size({"width":1280,"height":900})
+    cp.goto(url+"demos/blog/",wait_until="load")
+    masthead=cp.locator("#journal-header")
+    masthead.locator("#journal-menu:not([hidden])").wait_for(state="attached")
+    nav=masthead.get_by_role("navigation",name="Journal navigation")
+    topics=nav.locator("summary").filter(has_text="Topics")
+    topics.press("Enter")
+    development=nav.get_by_role("link",name="Development",exact=True)
+    development.wait_for(state="visible")
+    check(topics.evaluate("summary=>summary.parentElement.open"),"blog dropdown is keyboard operable")
+    development.press("Escape")
+    check(topics.evaluate("summary=>!summary.parentElement.open && summary===document.activeElement"),"desktop Escape closes the blog dropdown and restores focus")
+    topics.click()
+    nav.locator("summary").filter(has_text="Explore").click()
+    check(nav.locator("details[open]").count()==1,"blog dropdowns are mutually exclusive")
+    nav.get_by_role("link",name="All posts",exact=True).click()
+    archive=cp.locator("#journal-main")
+    archive.get_by_role("heading",name="Article archive").wait_for(state="visible")
+    check(cp.url.endswith("/blog/archive/") and nav.locator("details[open]").count()==0,
+          "blog archive opens as a separate page and closes the dropdown")
+    check(archive.get_by_role("heading",level=2).all_text_contents()==["November 2026","October 2026"],
+          "archive groups articles by newest month")
+    dates=archive.locator("article time").evaluate_all("(times)=>times.map(time=>time.dateTime)")
+    check(len(dates)==5 and dates==sorted(dates,reverse=True),"archive lists all articles in reverse chronological order")
+    filter_nav=archive.get_by_role("navigation",name="Filter posts by topic")
+    filter_nav.get_by_role("link",name="Development",exact=True).click()
+    check(cp.url.endswith("/blog/archive/development/") and archive.get_by_role("article").count()==2 and
+          filter_nav.get_by_role("link",name="Development",exact=True).get_attribute("aria-current")=="page",
+          "topic archive lists only its articles and indicates the active link")
+    archive.get_by_role("link",name="A smaller vocabulary for the web",exact=True).click()
+    check(archive.get_by_role("heading",level=1).inner_text()=="A smaller vocabulary for the web" and
+          archive.locator("article time").get_attribute("datetime")=="2026-11-25" and
+          archive.locator("article > p").count()==2,"archive opens the full article with the same title and date")
+    archive.get_by_role("link",name="All posts",exact=True).click()
+    check_width(cp,"blog archive desktop")
+
+    launcher=masthead.get_by_role("button",name="Menu",exact=True)
+    drawer=cp.get_by_role("dialog",name="Journal menu")
+    check(launcher.is_hidden(),"the desktop header does not show the mobile launcher")
+    cp.set_viewport_size({"width":320,"height":844})
+    masthead.locator("#journal-menu:not([hidden])").wait_for(state="attached")
+    cp.locator("html").evaluate("element=>element.dir='rtl'")
+    set_profile(cp,density="spacious",typography="editorial")
+    check_width(cp,"blog masthead in RTL at 320px")
+    check(not nav.is_visible(),"only the mobile menu is visible on narrow screens")
+    launcher.click()
+    drawer.wait_for(state="visible")
+    drawer.locator("summary").filter(has_text="Topics").click()
+    drawer.get_by_role("link",name="Accessibility",exact=True).click()
+    drawer.wait_for(state="hidden")
+    check(cp.url.endswith("/blog/archive/accessibility/"),"mobile blog drawer opens the topic archive")
+    launcher.wait_for(state="visible")
+    launcher.click()
+    cp.keyboard.press("Escape")
+    drawer.wait_for(state="hidden")
+    check(launcher.evaluate("button=>button===document.activeElement"),"mobile Escape closes the drawer and restores focus")
+    launcher.click()
+    cp.set_viewport_size({"width":1280,"height":900})
+    drawer.wait_for(state="hidden")
+    check(nav.is_visible(),"resizing restores desktop blog navigation and closes the modal")
+
+    blog_static_context=browser.new_context(java_script_enabled=False,viewport={"width":320,"height":844},reduced_motion="reduce")
+    blog_static=blog_static_context.new_page()
+    blog_static.goto(url+"demos/blog/",wait_until="load")
+    blog_static.locator("#journal-header summary").filter(has_text="Topics").click()
+    blog_static.locator("#journal-header").get_by_role("link",name="Design",exact=True).click()
+    check(blog_static.locator("#journal-menu").is_hidden(),"blog archive is reachable with scripting disabled")
+    blog_static.locator("#journal-main").get_by_role("link",name="Designing for a slower read",exact=True).click()
+    check(blog_static.locator("#journal-main").get_by_role("heading",level=1).inner_text()=="Designing for a slower read",
+          "the archive opens a full article without scripting")
+    check_width(blog_static,"blog article with scripting disabled")
+    blog_static_context.close()
+
+    # The advanced table enhances real headers and rows in place.
+    cp.set_viewport_size({"width":1280,"height":900})
+    cp.goto(url+"docs/tables/",wait_until="load")
+    cp.get_by_role("link",name="Try the advanced table demo").click()
+    table=cp.get_by_role("table",name="CRM contacts")
+    controls=cp.locator("#table-controls")
+    controls.wait_for(state="visible")
+    rows=table.locator("tbody tr")
+    visible_rows=table.locator("tbody tr:not([hidden])")
+    check(visible_rows.count()==8,"advanced table initially shows the full dataset")
+    check(table.locator("thead [data-icon]").count()==0,"unsorted headers have no icons")
+    appearance=cp.locator("#site-appearance > summary")
+    appearance.click()
+    cp.locator("#appearance-theme").select_option("dark")
+    cp.locator("#appearance-palette").select_option("ocean")
+    check(cp.locator("html").get_attribute("data-theme")=="dark" and
+          cp.locator("html").get_attribute("data-palette")=="ocean","advanced table applies the shared theme and palette")
+    cp.locator("#appearance-material").select_option("liquid-silicone")
+    enhanced_date=controls.locator('input[name="renewal"][data-uibms-form-source]')
+    enhanced_date.wait_for(state="attached")
+    check(cp.locator("html").get_attribute("data-material")=="liquid-silicone",
+          "optional material and date picker activate from the shared appearance switch")
+    cp.locator("#appearance-material").select_option("default")
+    enhanced_date.wait_for(state="detached")
+    cp.goto(url+"docs/tables/",wait_until="load")
+    check(cp.locator("html").get_attribute("data-theme")=="dark" and
+          cp.locator("html").get_attribute("data-palette")=="ocean","appearance is shared between the demo and documentation")
+    cp.get_by_role("link",name="Try the advanced table demo").click()
+    controls.wait_for(state="visible")
+    appearance.click()
+    check(cp.locator("#appearance-theme").input_value()=="dark","the demo customiser reads the saved theme")
+    cp.get_by_role("button",name="Restore defaults").click()
+    check(cp.locator("html").get_attribute("data-theme")=="auto","the demo restores appearance defaults")
+    cp.keyboard.press("Escape")
+    check(appearance.evaluate("e=>!e.parentElement.open && e===document.activeElement"),"Escape closes and refocuses appearance")
+
+    company=table.get_by_role("button",name="Company",exact=True)
+    company.press("Enter")
+    check(company.evaluate("button=>button.parentElement.getAttribute('aria-sort')")=="ascending","keyboard sorts and announces the column")
+    check(visible_rows.first.get_by_role("cell",name="Cedar Works").count()==1,"sort uses company names")
+    check(table.locator("thead [data-icon]").count()==1 and
+          company.locator("[data-icon]").get_attribute("data-icon")=="arrow-up","only the sorted column shows a UIBMS arrow")
+    check(company.locator("[data-icon]").evaluate(
+        "element=>getComputedStyle(element,'::before').maskImage.includes('arrow-up.svg')"),"the active marker paints the catalogue SVG")
+    controls.get_by_text("Visible columns",exact=True).click()
+    controls.get_by_role("checkbox",name="Company",exact=True).uncheck()
+    check(table.get_by_role("columnheader",name="Company",exact=True).count()==0 and
+          table.locator("tbody td:nth-child(2)[hidden]").count()==8 and
+          table.locator("[aria-sort]").count()==0,"column selection hides header and cells and clears a hidden sort")
+    check(table.get_by_role("rowheader").count()==8,"record headings stay visible")
+    controls.get_by_label("Search contacts").fill("orchard elena garcia")
+    check(visible_rows.count()==1 and visible_rows.first.get_by_role("rowheader",name="Elena García").count()==1,
+          "search matches multiple words and accents, including hidden columns")
+    controls.get_by_role("combobox",name="Stage",exact=True).select_option(label="Won")
+    check(visible_rows.count()==0 and cp.locator("#table-count").inner_text()=="No matching rows","combined filters announce empty results")
+
+    controls.get_by_role("button",name="Reset table").click()
+    controls.get_by_label("Renewal date from").fill("2027-05-12")
+    check(visible_rows.count()==3,"custom renewal field filters by ISO date and excludes missing values")
+    controls.get_by_role("combobox",name="Owner",exact=True).select_option(label="Jordan Lee")
+    check(visible_rows.count()==1 and visible_rows.first.get_by_role("rowheader",name="Elena García").count()==1,
+          "typed filters compose")
+    controls.get_by_role("button",name="Reset table").click()
+    values=table.get_by_role("button",name="Deal value",exact=True)
+    values.press("Space")
+    check(visible_rows.first.get_by_role("rowheader",name="Nina Santos").count()==1,
+          "currency sorts by its underlying value")
+    values.press("Space")
+    check(visible_rows.first.get_by_role("rowheader",name="Maya Chen").count()==1 and
+          table.locator("th[aria-sort=descending]").count()==1 and
+          values.locator("[data-icon]").get_attribute("data-icon")=="arrow-down","second activation reverses sort and arrow")
+    renewals=table.get_by_role("button",name="Renewal date",exact=True)
+    renewals.press("Enter")
+    check(visible_rows.first.get_by_role("rowheader",name="Leo Martin").count()==1 and
+          visible_rows.last.locator("td:last-child time").count()==0,"dates sort chronologically with missing values last")
+    controls.get_by_role("button",name="Reset table").click()
+    check(rows.count()==8 and visible_rows.count()==8 and
+          table.get_by_role("columnheader").count()==7 and
+          visible_rows.first.get_by_role("rowheader",name="Nina Santos").count()==1 and
+          table.locator("[aria-sort]").count()==0,"reset restores defaults and authored order")
+
+    for width,density,typography,direction in [(320,"compact","technical","ltr"),(375,"spacious","editorial","rtl")]:
+        cp.set_viewport_size({"width":width,"height":844})
+        set_profile(cp,density=density,typography=typography)
+        cp.locator("html").evaluate("(html, dir) => {html.dir = dir; html.style.setProperty('--space', '1.75rem')}", direction)
+        check_width(cp,"advanced table "+direction)
+        appearance.click()
+        check(cp.locator("#site-appearance-panel").evaluate("""element=>{
+            const {left,right}=element.getBoundingClientRect();
+            return left>=0 && right<=document.documentElement.clientWidth;
+        }"""),"appearance panel fits at narrow widths "+direction)
+        cp.keyboard.press("Escape")
+        region=cp.get_by_role("region",name="Scrollable contacts table")
+        check(region.evaluate("element=>element.scrollWidth > element.clientWidth"),"wide table scroll remains local "+direction)
+        check(table.get_by_role("button",name="Contact").evaluate(
+            "button=>button.getBoundingClientRect().height >= parseFloat(getComputedStyle(button).minBlockSize)"),
+            "native sort target respects its minimum "+direction)
+
+    static_table_context=browser.new_context(java_script_enabled=False)
+    static_table=static_table_context.new_page()
+    static_table.goto(url+"demos/advanced-table/",wait_until="load")
+    check(static_table.get_by_role("table",name="CRM contacts").get_by_role("row").count()==9 and
+          static_table.locator("#table-controls").is_hidden() and
+          static_table.locator("#site-appearance").is_hidden(),"advanced table has a complete no-script fallback")
+    static_table_context.close()
+
 try:
     with sync_playwright() as p:
         browser=getattr(p,args.browser).launch(headless=True)
         context=browser.new_context(viewport={"width":1280,"height":900},color_scheme="light",reduced_motion="reduce")
+        if args.suite == "standalone":
+            demo_page=context.new_page()
+            demo_page.set_default_timeout(10000)
+            review_standalone_demos(browser,demo_page)
+            browser.close()
+            print(json.dumps({"browser":args.browser,"suite":args.suite,"checks":checks,"passed":True},indent=2))
+            raise SystemExit(0)
         page=context.new_page()
         page.set_default_timeout(10000)
         errors=[]
@@ -978,184 +1178,7 @@ try:
         check(actions.get_by_role("link").count()==3 and actions.evaluate("e=>e.classList.contains('cluster')"),"quick actions preserve native links and core cluster")
         check_width(cp,"quick actions mobile")
         # Desktop and mobile menus use the same set of native links.
-        cp.set_viewport_size({"width":1280,"height":900})
-        cp.goto(url+"demos/blog/",wait_until="load")
-        masthead=cp.locator("#journal-header")
-        masthead.locator("#journal-menu:not([hidden])").wait_for(state="attached")
-        nav=masthead.get_by_role("navigation",name="Journal navigation")
-        topics=nav.locator("summary").filter(has_text="Topics")
-        topics.press("Enter")
-        development=nav.get_by_role("link",name="Development",exact=True)
-        development.wait_for(state="visible")
-        check(topics.evaluate("summary=>summary.parentElement.open"),"blog dropdown is keyboard operable")
-        development.press("Escape")
-        check(topics.evaluate("summary=>!summary.parentElement.open && summary===document.activeElement"),"desktop Escape closes the blog dropdown and restores focus")
-        topics.click()
-        nav.locator("summary").filter(has_text="Explore").click()
-        check(nav.locator("details[open]").count()==1,"blog dropdowns are mutually exclusive")
-        nav.get_by_role("link",name="All posts",exact=True).click()
-        archive=cp.locator("#journal-main")
-        archive.get_by_role("heading",name="Article archive").wait_for(state="visible")
-        check(cp.url.endswith("/blog/archive/") and nav.locator("details[open]").count()==0,
-              "blog archive opens as a separate page and closes the dropdown")
-        check(archive.get_by_role("heading",level=2).all_text_contents()==["November 2026","October 2026"],
-              "archive groups articles by newest month")
-        dates=archive.locator("article time").evaluate_all("(times)=>times.map(time=>time.dateTime)")
-        check(len(dates)==5 and dates==sorted(dates,reverse=True),"archive lists all articles in reverse chronological order")
-        filter_nav=archive.get_by_role("navigation",name="Filter posts by topic")
-        filter_nav.get_by_role("link",name="Development",exact=True).click()
-        check(cp.url.endswith("/blog/archive/development/") and archive.get_by_role("article").count()==2 and
-              filter_nav.get_by_role("link",name="Development",exact=True).get_attribute("aria-current")=="page",
-              "topic archive lists only its articles and indicates the active link")
-        archive.get_by_role("link",name="A smaller vocabulary for the web",exact=True).click()
-        check(archive.get_by_role("heading",level=1).inner_text()=="A smaller vocabulary for the web" and
-              archive.locator("article time").get_attribute("datetime")=="2026-11-25" and
-              archive.locator("article > p").count()==2,"archive opens the full article with the same title and date")
-        archive.get_by_role("link",name="All posts",exact=True).click()
-        check_width(cp,"blog archive desktop")
-
-        launcher=masthead.get_by_role("button",name="Menu",exact=True)
-        drawer=cp.get_by_role("dialog",name="Journal menu")
-        check(launcher.is_hidden(),"the desktop header does not show the mobile launcher")
-        cp.set_viewport_size({"width":320,"height":844})
-        masthead.locator("#journal-menu:not([hidden])").wait_for(state="attached")
-        cp.locator("html").evaluate("element=>element.dir='rtl'")
-        set_profile(cp,density="spacious",typography="editorial")
-        check_width(cp,"blog masthead in RTL at 320px")
-        check(not nav.is_visible(),"only the mobile menu is visible on narrow screens")
-        launcher.click()
-        drawer.wait_for(state="visible")
-        drawer.locator("summary").filter(has_text="Topics").click()
-        drawer.get_by_role("link",name="Accessibility",exact=True).click()
-        drawer.wait_for(state="hidden")
-        check(cp.url.endswith("/blog/archive/accessibility/"),"mobile blog drawer opens the topic archive")
-        launcher.wait_for(state="visible")
-        launcher.click()
-        cp.keyboard.press("Escape")
-        drawer.wait_for(state="hidden")
-        check(launcher.evaluate("button=>button===document.activeElement"),"mobile Escape closes the drawer and restores focus")
-        launcher.click()
-        cp.set_viewport_size({"width":1280,"height":900})
-        drawer.wait_for(state="hidden")
-        check(nav.is_visible(),"resizing restores desktop blog navigation and closes the modal")
-
-        blog_static_context=browser.new_context(java_script_enabled=False,viewport={"width":320,"height":844},reduced_motion="reduce")
-        blog_static=blog_static_context.new_page()
-        blog_static.goto(url+"demos/blog/",wait_until="load")
-        blog_static.locator("#journal-header summary").filter(has_text="Topics").click()
-        blog_static.locator("#journal-header").get_by_role("link",name="Design",exact=True).click()
-        check(blog_static.locator("#journal-menu").is_hidden(),"blog archive is reachable with scripting disabled")
-        blog_static.locator("#journal-main").get_by_role("link",name="Designing for a slower read",exact=True).click()
-        check(blog_static.locator("#journal-main").get_by_role("heading",level=1).inner_text()=="Designing for a slower read",
-              "the archive opens a full article without scripting")
-        check_width(blog_static,"blog article with scripting disabled")
-        blog_static_context.close()
-
-        # The advanced table enhances real headers and rows in place.
-        cp.set_viewport_size({"width":1280,"height":900})
-        cp.goto(url+"docs/tables/",wait_until="load")
-        cp.get_by_role("link",name="Try the advanced table demo").click()
-        table=cp.get_by_role("table",name="CRM contacts")
-        controls=cp.locator("#table-controls")
-        controls.wait_for(state="visible")
-        rows=table.locator("tbody tr")
-        visible_rows=table.locator("tbody tr:not([hidden])")
-        check(visible_rows.count()==8,"advanced table initially shows the full dataset")
-        check(table.locator("thead [data-icon]").count()==0,"unsorted headers have no icons")
-        appearance=cp.locator("#site-appearance > summary")
-        appearance.click()
-        cp.locator("#appearance-theme").select_option("dark")
-        cp.locator("#appearance-palette").select_option("ocean")
-        check(cp.locator("html").get_attribute("data-theme")=="dark" and
-              cp.locator("html").get_attribute("data-palette")=="ocean","advanced table applies the shared theme and palette")
-        cp.locator("#appearance-material").select_option("liquid-silicone")
-        enhanced_date=controls.locator('input[name="renewal"][data-uibms-form-source]')
-        enhanced_date.wait_for(state="attached")
-        check(cp.locator("html").get_attribute("data-material")=="liquid-silicone",
-              "optional material and date picker activate from the shared appearance switch")
-        cp.locator("#appearance-material").select_option("default")
-        enhanced_date.wait_for(state="detached")
-        cp.goto(url+"docs/tables/",wait_until="load")
-        check(cp.locator("html").get_attribute("data-theme")=="dark" and
-              cp.locator("html").get_attribute("data-palette")=="ocean","appearance is shared between the demo and documentation")
-        cp.get_by_role("link",name="Try the advanced table demo").click()
-        controls.wait_for(state="visible")
-        appearance.click()
-        check(cp.locator("#appearance-theme").input_value()=="dark","the demo customiser reads the saved theme")
-        cp.get_by_role("button",name="Restore defaults").click()
-        check(cp.locator("html").get_attribute("data-theme")=="auto","the demo restores appearance defaults")
-        cp.keyboard.press("Escape")
-        check(appearance.evaluate("e=>!e.parentElement.open && e===document.activeElement"),"Escape closes and refocuses appearance")
-
-        company=table.get_by_role("button",name="Company",exact=True)
-        company.press("Enter")
-        check(company.evaluate("button=>button.parentElement.getAttribute('aria-sort')")=="ascending","keyboard sorts and announces the column")
-        check(visible_rows.first.get_by_role("cell",name="Cedar Works").count()==1,"sort uses company names")
-        check(table.locator("thead [data-icon]").count()==1 and
-              company.locator("[data-icon]").get_attribute("data-icon")=="arrow-up","only the sorted column shows a UIBMS arrow")
-        check(company.locator("[data-icon]").evaluate(
-            "element=>getComputedStyle(element,'::before').maskImage.includes('arrow-up.svg')"),"the active marker paints the catalogue SVG")
-        controls.get_by_text("Visible columns",exact=True).click()
-        controls.get_by_role("checkbox",name="Company",exact=True).uncheck()
-        check(table.get_by_role("columnheader",name="Company",exact=True).count()==0 and
-              table.locator("tbody td:nth-child(2)[hidden]").count()==8 and
-              table.locator("[aria-sort]").count()==0,"column selection hides header and cells and clears a hidden sort")
-        check(table.get_by_role("rowheader").count()==8,"record headings stay visible")
-        controls.get_by_label("Search contacts").fill("orchard elena garcia")
-        check(visible_rows.count()==1 and visible_rows.first.get_by_role("rowheader",name="Elena García").count()==1,
-              "search matches multiple words and accents, including hidden columns")
-        controls.get_by_role("combobox",name="Stage",exact=True).select_option(label="Won")
-        check(visible_rows.count()==0 and cp.locator("#table-count").inner_text()=="No matching rows","combined filters announce empty results")
-
-        controls.get_by_role("button",name="Reset table").click()
-        controls.get_by_label("Renewal date from").fill("2027-05-12")
-        check(visible_rows.count()==3,"custom renewal field filters by ISO date and excludes missing values")
-        controls.get_by_role("combobox",name="Owner",exact=True).select_option(label="Jordan Lee")
-        check(visible_rows.count()==1 and visible_rows.first.get_by_role("rowheader",name="Elena García").count()==1,
-              "typed filters compose")
-        controls.get_by_role("button",name="Reset table").click()
-        values=table.get_by_role("button",name="Deal value",exact=True)
-        values.press("Space")
-        check(visible_rows.first.get_by_role("rowheader",name="Nina Santos").count()==1,
-              "currency sorts by its underlying value")
-        values.press("Space")
-        check(visible_rows.first.get_by_role("rowheader",name="Maya Chen").count()==1 and
-              table.locator("th[aria-sort=descending]").count()==1 and
-              values.locator("[data-icon]").get_attribute("data-icon")=="arrow-down","second activation reverses sort and arrow")
-        renewals=table.get_by_role("button",name="Renewal date",exact=True)
-        renewals.press("Enter")
-        check(visible_rows.first.get_by_role("rowheader",name="Leo Martin").count()==1 and
-              visible_rows.last.locator("td:last-child time").count()==0,"dates sort chronologically with missing values last")
-        controls.get_by_role("button",name="Reset table").click()
-        check(rows.count()==8 and visible_rows.count()==8 and
-              table.get_by_role("columnheader").count()==7 and
-              visible_rows.first.get_by_role("rowheader",name="Nina Santos").count()==1 and
-              table.locator("[aria-sort]").count()==0,"reset restores defaults and authored order")
-
-        for width,density,typography,direction in [(320,"compact","technical","ltr"),(375,"spacious","editorial","rtl")]:
-            cp.set_viewport_size({"width":width,"height":844})
-            set_profile(cp,density=density,typography=typography)
-            cp.locator("html").evaluate("(html, dir) => {html.dir = dir; html.style.setProperty('--space', '1.75rem')}", direction)
-            check_width(cp,"advanced table "+direction)
-            appearance.click()
-            check(cp.locator("#site-appearance-panel").evaluate("""element=>{
-                const {left,right}=element.getBoundingClientRect();
-                return left>=0 && right<=document.documentElement.clientWidth;
-            }"""),"appearance panel fits at narrow widths "+direction)
-            cp.keyboard.press("Escape")
-            region=cp.get_by_role("region",name="Scrollable contacts table")
-            check(region.evaluate("element=>element.scrollWidth > element.clientWidth"),"wide table scroll remains local "+direction)
-            check(table.get_by_role("button",name="Contact").evaluate(
-                "button=>button.getBoundingClientRect().height >= parseFloat(getComputedStyle(button).minBlockSize)"),
-                "native sort target respects its minimum "+direction)
-
-        static_table_context=browser.new_context(java_script_enabled=False)
-        static_table=static_table_context.new_page()
-        static_table.goto(url+"demos/advanced-table/",wait_until="load")
-        check(static_table.get_by_role("table",name="CRM contacts").get_by_role("row").count()==9 and
-              static_table.locator("#table-controls").is_hidden() and
-              static_table.locator("#site-appearance").is_hidden(),"advanced table has a complete no-script fallback")
-        static_table_context.close()
+        review_standalone_demos(browser,cp)
 
         # A standalone application must not depend on documentation markup or
         # simulate its interaction inside an iframe.
