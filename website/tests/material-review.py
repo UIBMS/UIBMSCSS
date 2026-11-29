@@ -87,6 +87,58 @@ def check_width(page, label):
         }""")
     check(sizes["scroll"]<=sizes["width"]+1,"no horizontal overflow "+label,sizes)
 
+def review_theme_customizer(browser):
+    context=browser.new_context(viewport={"width":1440,"height":1000},color_scheme="light",accept_downloads=True)
+    page=context.new_page()
+    errors=[]
+    page.on("pageerror",lambda e: errors.append(str(e)))
+    page.goto(url,wait_until="load")
+    page.locator("#site-appearance > summary").click()
+    page.locator("#site-appearance-customizer").click()
+    page.wait_for_selector("html[data-customizer-ready]",state="attached")
+    check(page.url.endswith("/customizer/"),"theme customizer reachable from appearance")
+    preview=page.locator("#preview")
+    check(preview.get_attribute("data-palette")=="default","customizer defaults")
+    def select(key,value):
+        page.locator(f'input[name="{key}"][value="{value}"]').check()
+    select("theme","dark")
+    select("palette","ocean")
+    check(preview.get_attribute("data-theme")=="dark" and preview.get_attribute("data-palette")=="ocean","live contextual profiles")
+    select("shape","custom")
+    page.locator("#shape-value").fill("0.75")
+    page.locator("#shape-value").press("Tab")
+    check(preview.evaluate("e=>getComputedStyle(e).getPropertyValue('--radius').trim()")== "0.75rem","custom radius token")
+    select("density","custom")
+    page.locator("#density-value").fill("1.25")
+    page.locator("#density-value").press("Tab")
+    check(preview.evaluate("e=>getComputedStyle(e).getPropertyValue('--space').trim()")== "1.25rem","custom density token")
+    select("border","custom")
+    page.locator("#border-width-value").fill("2")
+    page.locator("#border-width-value").press("Tab")
+    check(preview.evaluate("e=>getComputedStyle(e).getPropertyValue('--border-width').trim()")== "2px","custom border token")
+    with page.expect_download() as download:
+        page.locator("#download-css").click()
+    file=download.value
+    check(file.suggested_filename=="uibms-custom.css","customizer stylesheet filename")
+    css=Path(file.path()).read_text()
+    check("--radius: 0.75rem;" in css and "--space: 1.25rem;" in css and "--border-width: 2px;" in css and "oklch(" in css,"generated native CSS overrides")
+    select("palette","custom")
+    check(page.locator("#custom-palette").is_visible(),"custom palette editor")
+    page.locator("#ok-l").fill("48")
+    page.locator("#ok-l").press("Tab")
+    check("oklch(48%" in page.locator("#code-output").inner_text(),"custom palette exported in OKLCH")
+    select("material","default")
+    page.locator("#reset").click()
+    page.locator("#save").click()
+    page.reload(wait_until="load")
+    page.wait_for_selector("html[data-customizer-ready]",state="attached")
+    check(preview.get_attribute("data-density")=="compact","saved defaults restore")
+    page.set_viewport_size({"width":390,"height":844})
+    frame(page)
+    check_width(page,"theme customizer mobile")
+    check(not errors,"no customizer runtime errors",errors)
+    context.close()
+
 def review_standalone_demos(browser,cp):
     # Standalone demos use the same saved material and real physical contours.
     auth_context=browser.new_context(viewport={"width":1280,"height":900})
@@ -1285,6 +1337,7 @@ try:
         actions=cp.locator("[data-site-demo-content] .quick-actions")
         check(actions.get_by_role("link").count()==3 and actions.evaluate("e=>e.classList.contains('cluster')"),"quick actions preserve native links and core cluster")
         check_width(cp,"quick actions mobile")
+        review_theme_customizer(browser)
         review_standalone_demos(browser,cp)
 
         # A standalone application must not depend on documentation markup or

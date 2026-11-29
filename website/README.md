@@ -87,3 +87,7 @@ In repository Settings > Pages select GitHub Actions. Run the **Deploy UIBMS CSS
 ## GEO-002: derived geometry in the website and applications
 
 Site and admin decorative SVG helpers author a viewBox and an accessible decorative role, not fixed pixel dimensions. Native buttons use the core optical geometry; contextual link, summary, sidebar and metric rules size other icons. Compact header controls clear the optical edge margin when their visible label is hidden. Existing site hooks define only site-owned spacing and concentric code-panel corners. The catalogue architecture section documents the approved rule and supplies a live example, automatically included in the Component Showcase. The demo remains an example application, not a second framework.
+
+## Theme Customizer
+
+The `/customizer/` route is linked from the Appearance menu. It previews the actual released global CSS and the existing optional material engine. Maintained and experimental palette values are read from their source definitions at build time. The editor supports custom light/dark OKLCH roles, spacing, geometry, decorative borders, and fonts; custom settings are local drafts, and saved supported presets are shared with the documentation. Export creates `uibms-custom.css` as a separate user stylesheet, loaded after the framework. No framework bundles are modified. HTTPS font stylesheets must allow cross-origin fetch; only their matching font-face declarations are registered, not arbitrary remote page styling. Liquid Silicone still requires the existing engine on the consumer site.
