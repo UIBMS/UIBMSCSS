@@ -70,7 +70,7 @@ group('Foundation',[
   }
 }`,'css')
   ]),
-  section('Mathematically derived contextual geometry','<p>GEO-002 is an approved engineering principle. Derive related sizes from existing typography, density, shape, border and target-size tokens. Use native logical CSS, intrinsic layouts and bounded math instead of independent magic numbers. A shared inset corner has radius max(0, outer radius - padding - border); single-line optical spacing follows the actual font metrics. Padded surfaces provide a common logical text edge; explicit grids and clusters own their spacing, and stacked field labels and metric groups use line-height-bounded gaps. Keep native controls and accessible hit areas intact, respect explicit overrides, and use ordinary CSS fallbacks. This is not a new class system or geometry runtime.</p>',[
+  section('Mathematically derived contextual geometry','<p>GEO-002 is an approved engineering principle. Derive related sizes from existing typography, density, shape, border and target-size tokens. Use native logical CSS, intrinsic layouts and bounded math instead of independent magic numbers. A shared inset corner has radius max(0, outer radius - padding - border); a shape-safe text rail uses max(normal padding, outer radius - border) on the relevant logical side. Compact density never places text inside the rounded cap. Structural frames may retain a concentric inset; the text-bearing children establish their own rail. Padded surfaces provide a common logical text edge; explicit grids and clusters own their spacing, and stacked field labels and metric groups use line-height-bounded gaps. Keep native controls and accessible hit areas intact, respect explicit overrides, and use ordinary CSS fallbacks. This is not a new class system or geometry runtime.</p>',[
     example('Project notes at two densities',`<div class="grid" data-shape="organic">
   <details open data-density="compact">
     <summary>Compact</summary>
@@ -85,11 +85,25 @@ group('Foundation',[
     </label>
   </details>
 </div>`),
+    example('Shape-safe content rail at compact density',`<article class="card stack" data-shape="organic" data-density="compact">
+  <h3>Workspace information</h3>
+  <p>Every wrapped line stays inside the same tangent-safe rail, even at compact density. The heading and body follow the same shape.</p>
+  <label class="stack">Workspace name<input value="UIBMS"></label>
+</article>`),
+    snippet('Shape-safe inline inset',`:where(.card, .panel) {
+  --_uibms-surface-radius: calc(var(--radius) * 2);
+  padding-block: var(--space);
+  padding-inline: max(var(--space),
+    calc(var(--_uibms-surface-radius) - var(--border-width)));
+}`,'css'),
     snippet('Concentric corner relationship',`:where(details) {
   --_uibms-disclosure-padding: calc(var(--space) * 0.75);
+  --_uibms-disclosure-inline-padding: max(var(--_uibms-disclosure-padding),
+    calc(var(--radius) - var(--border-width)));
   --_uibms-disclosure-inner-radius: max(0px,
-    calc(var(--radius) - var(--_uibms-disclosure-padding) - var(--border-width)));
+    calc(var(--radius) - max(var(--_uibms-disclosure-padding), var(--_uibms-disclosure-inline-padding)) - var(--border-width)));
   padding: var(--_uibms-disclosure-padding);
+  padding-inline: var(--_uibms-disclosure-inline-padding);
 }
 :where(details > summary) {
   border-radius: var(--_uibms-disclosure-inner-radius, var(--radius));
@@ -171,7 +185,7 @@ group('Native elements',[
  ]),
  doc('buttons','Buttons','Native button controls with theme-aware styling and interaction feedback.',[
   section('Basic usage','<p>No mandatory classes. Use button for an action; use an anchor for navigation. Default buttons use a lightly tinted surface and progressive hover and press states.</p>',[example('Button states',`<div class="cluster">\n  <button type="button">Continue</button>\n  <button type="button" disabled>Disabled</button>\n  <input type="button" value="Input button">\n</div>`)]),
-  section('Optical button geometry','<p>Inspired by the optical-spacing demonstration: an unsized decorative SVG uses the button’s line height, and the gap accounts for the font cap height. Use one direct visible span for the label, before or after the SVG, without a child class. For an icon-only action, supply an accessible aria-label. The nominal inner radius and half-height are derived from the existing space, radius, border and target-size tokens. The area correction compensates for rounded ends; logical margins work in both writing directions. Ordinary text buttons and explicitly sized SVGs keep their existing behavior. Browsers without typed CSS arithmetic retain normal padding and icon alignment. The local pill example derives its radius from existing geometry; no new global shape profile is required. Multiline or externally resized controls retain normal wrapping, but the mathematical correction is an approximation of single-line geometry.</p>',[
+  section('Optical button geometry','<p>Plain text buttons and buttons with a visible span share the same tangent-safe inline padding. The minimum follows the local radius, border, density and nominal single-line half-height; an oversized custom pill is bounded by the line box, vertical padding and target size. An unsized decorative SVG uses the button’s line height, and the gap accounts for the font cap height. Use a visible label or an accessible aria-label for an icon-only action. Icon-only controls retain their compact centered geometry and authored SVG dimensions are respected. Both logical sides work in RTL and multiline labels wrap naturally. No typed arithmetic or JavaScript is needed.</p>',[
     example('Optical spacing in the current shape',"<div class=\"cluster\">\n  <button type=\"button\">\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m7 12 3 3 7-7\"/></svg>\n    <span>Approve</span>\n  </button>\n  <button type=\"button\">\n    <span>Approve</span>\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m7 12 3 3 7-7\"/></svg>\n  </button>\n  <button type=\"button\" aria-label=\"Approve\">\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m7 12 3 3 7-7\"/></svg>\n  </button>\n  <button type=\"button\"><span>Approve</span></button>\n</div>"),
     example('Pill buttons without extra classes',"<div class=\"cluster\" style=\"--radius: calc(var(--target-size) + 1lh + var(--space))\">\n  <button type=\"button\">\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m7 12 3 3 7-7\"/></svg>\n    <span>Approve</span>\n  </button>\n  <button type=\"button\">\n    <span>Approve</span>\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m7 12 3 3 7-7\"/></svg>\n  </button>\n  <button type=\"button\" aria-label=\"Approve\">\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m7 12 3 3 7-7\"/></svg>\n  </button>\n  <button type=\"button\"><span>Approve</span></button>\n</div>")
   ]),

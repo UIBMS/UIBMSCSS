@@ -14,7 +14,8 @@
 
         /* Layout-only frames retain a concentric structural inset. The
            text-bearing tiles calculate their own rail from their own radius. */
-        &:where(:has(> :is(img, video):only-child), :has(> .grid:only-child:not(.card, .panel, .flex, .stack, .cluster, .sidebar, .split):has(> :is(.card, .panel)):not(:has(> :not(:is(.card, .panel)))))) {
+        &:where(:has(> :is(img, video):only-child)),
+        &:where(:has(> .grid:only-child:not(.card, .panel, .flex, .stack, .cluster, .sidebar, .split) > :is(.card, .panel)):not(:has(> .grid:only-child > :not(:is(.card, .panel))))) {
             --_uibms-surface-inline-padding: var(--_uibms-surface-padding);
         }
 

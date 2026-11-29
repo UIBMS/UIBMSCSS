@@ -74,7 +74,10 @@
 :where([data-uibms-form-options]) { display:grid;grid-template-columns:repeat(var(--_uibms-picker-columns,1),minmax(0,1fr));gap:var(--_uibms-picker-grid-gap);margin-block:calc(var(--space,1rem)*.5);position:relative;isolation:isolate; }
 /* Dense numeric/calendar cells remain centered within their intrinsic grid;
    full-width textual choices and toolbar actions use a tangent text inset. */
-:where([data-uibms-form-popup] button:not([data-uibms-form-choice]),[data-uibms-form-options][style*="--_uibms-picker-columns: 1"] button) { padding-inline:max(calc(var(--space,1rem)*.55),calc(var(--radius,.5rem) - var(--border-width,1px))); }
+:where([data-uibms-form-popup] button:not([data-uibms-form-choice])) { padding-inline:max(calc(var(--space,1rem)*.55),calc(var(--radius,.5rem) - var(--border-width,1px))); }
+:where([data-uibms-form-options] button:not([data-uibms-form-week])) {
+  padding-inline:max(calc(var(--space,1rem)*.55),calc((var(--radius,.5rem) - var(--border-width,1px)) * clamp(0,2 - var(--_uibms-picker-columns,1),1)));
+}
 :where([data-uibms-form-options] button) { background:transparent;color:inherit;box-shadow:none;translate:none; }
 :where([data-uibms-form-options] button[aria-pressed=true]) { font-weight:700; }
 :where([data-uibms-form-options]:not([data-uibms-selection-host]) button[aria-pressed=true]) { background:var(--color-surface-subtle,Canvas);color:var(--color-text,CanvasText); }
