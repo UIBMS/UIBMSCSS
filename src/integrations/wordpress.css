@@ -1,0 +1,29 @@
+/* WordPress-only structural differences, not duplicate component styles.
+   The packager generates component aliases from the maintained native rules. */
+@layer defaults {
+
+    /* WordPress button links are anchors. Keep their navigation semantics,
+       but make the core button's min-block-size and padding effective. */
+    :where(a.wp-block-button__link:not([hidden])) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    /* The block adds a wrapper around each action. Let it shrink without
+       taking ownership of WordPress's explicit widths or alignment. */
+    :where(.wp-block-buttons > .wp-block-button) {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+
+    /* The table itself is styled by the native core table rules.
+       Its WordPress figure is the intrinsic overflow boundary. */
+    :where(.wp-block-table) {
+        max-inline-size: 100%;
+        overflow: auto;
+    }
+
+}

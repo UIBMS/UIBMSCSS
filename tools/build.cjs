@@ -153,3 +153,16 @@ for (const [name, css] of files) {
 }
 fs.writeFileSync(path.join(dist, 'manifest.json'), JSON.stringify({ coreModules: seen.size, optionalModules: extensions.length, files: sizes }, null, 2) + '\n');
 console.log(`Generated ${files.size} stylesheets (${seen.size} core modules, ${extensions.length} optional modules).`);
+
+// Experimental integrations are intentionally excluded from core/full release
+// manifests until their independent compatibility and release gates are approved.
+if (process.argv.includes('--wordpress-draft')) {
+    const wordpress = require('./wordpress.cjs')({ read, src, postcss, selectors, header });
+    const output = path.join(root, 'extensions', 'wordpress', 'generated');
+    fs.mkdirSync(output, { recursive: true });
+    for (const [name, ast] of [['uibms.wordpress', wordpress], ['uibms.wordpress.scoped', scoped(wordpress)]]) {
+        fs.writeFileSync(path.join(output, name + '.css'), serialize(ast, false));
+        fs.writeFileSync(path.join(output, name + '.min.css'), serialize(ast, true));
+    }
+    console.log('Generated four experimental WordPress stylesheets (not part of the core distributions).');
+}
