@@ -80,13 +80,22 @@ const showcaseExamples=showcaseTopics.flatMap(topic=>topic.examples);
 assert.equal(new Set(showcaseTopics.map(topic=>topic.source.slug)).size,showcaseTopics.length);
 for(const {source,examples} of showcaseTopics){
  const reference=source.sections.flatMap(section=>section.examples);
- assert(examples.every(example=>reference.includes(example)&&example.html&&!example.frame),source.slug);
+ assert(examples.length && examples.every(example=>reference.includes(example)&&example.html&&!example.frame),source.slug);
 }
 for(const slug of ['buttons','text-inputs','card','panel','dialogs','tabs','drawer','stepper','pagination','app-shell']){
  assert(showcaseTopics.some(topic=>topic.source.slug==='docs/'+slug),'gallery missing '+slug);
 }
-for(const group of ['Configuration','Effects & materials','Layouts','Optional engines']){
- assert(!componentShowcase.sections.some(section=>section.title===group),'reference-only group '+group);
+for(const [title,slug] of [
+ ['Forms and input','text-inputs'],
+ ['Navigation and workflows','tabs'],
+ ['Overlays and notifications','dialogs'],
+ ['Cards and expandable content','card'],
+ ['Tables, metrics and charts','tables'],
+ ['Page and workspace layouts','app-shell'],
+ ['Images and media','media']
+]){
+ const group=componentShowcase.sections.find(section=>section.title===title);
+ assert(group?.topics.some(topic=>topic.source.slug==='docs/'+slug),title+' missing '+slug);
 }
 assert(topLinks.some(([name,slug])=>name==='Components'&&slug===componentShowcase.slug));
 for(const base of ['/','/UIBMSCSS/']){

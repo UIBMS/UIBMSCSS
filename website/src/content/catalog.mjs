@@ -926,37 +926,33 @@ const home=page('','UIBMS CSS','Native CSS. Meaningful HTML. Living interfaces.'
 ],{home:true});
 export const groups=docs;
 export const docPages=docs.flatMap(g=>g.pages.map(p=>({...p,group:g.title})));
-// Use authored reference markup for each component. Choose multiple examples
-// only when a reference covers different kinds of controls or media.
-const nativePreviews = {
-  buttons: ['Button states'],
-  'text-inputs': ['Text fields'],
+// Gallery sections follow the tasks people use these components for.
+const previewGroups = [
+  ['Forms and input', ['buttons', 'text-inputs', 'selection', 'special-inputs', 'form-validation', 'chips']],
+  ['Navigation and workflows', ['topbar', 'dashboard-sidebar', 'tabs', 'segmented', 'pagination', 'stepper', 'quick-actions']],
+  ['Overlays and notifications', ['dialogs', 'popovers', 'drawer', 'dropdown', 'tooltip', 'toast', 'command-palette']],
+  ['Cards and expandable content', ['card', 'panel', 'disclosure']],
+  ['Tables, metrics and charts', ['tables', 'kpi-cards', 'statistic-cards', 'indicators', 'progress-rings', 'sparklines']],
+  ['Page and workspace layouts', ['app-shell', 'page-header', 'split-workspace', 'widget-grid']],
+  ['Images and media', ['media']]
+];
+// Use more than one reference example where each shows a distinct control or media type.
+const previewSelections = {
   selection: ['Selection', 'Choice controls', 'Native range'],
   'special-inputs': ['Specialized inputs', 'Local file and color'],
-  'form-validation': ['Validation demo'],
-  tables: ['Project table'],
-  disclosure: ['Expandable content'],
-  dialogs: ['Open and close a modal'],
-  popovers: ['Toggle a popover'],
-  indicators: ['Indicators'],
   media: ['Responsive image', 'Native video', 'Native audio']
 };
-const previewGroups = [
-  ['Native controls and content', 'Native elements', nativePreviews],
-  ['Surfaces', 'Styling', {card: ['Self-contained surface'], panel: ['Structured surface']}],
-  ['Interactive components', 'Components'],
-  ['Dashboard components', 'Dashboard']
-];
-const showcaseSections = previewGroups.map(([title, group, selections]) => {
-  const topics = groups.find(source => source.title === group).pages.flatMap(source => {
-    const slug = source.slug.slice('docs/'.length);
+const showcaseSections = previewGroups.map(([title, slugs]) => {
+  const topics = slugs.map(slug => {
+    const source = docPages.find(page => page.slug === 'docs/' + slug);
     const live = source.sections.flatMap(section => section.examples).filter(example => example.html && !example.frame);
-    const examples = selections ? live.filter(example => selections[slug]?.includes(example.label)) : live.slice(0, 1);
-    return examples.length && slug !== 'dashboard' ? [{source, examples}] : [];
+    const labels = previewSelections[slug];
+    const examples = labels ? live.filter(example => labels.includes(example.label)) : live.slice(0, 1);
+    return {source, examples};
   });
   return section(title, '', [], {topics});
 });
-export const componentShowcase=page('components','Components','Try the framework’s native controls, surfaces, interactive components, and dashboard widgets.',showcaseSections,{
+export const componentShowcase=page('components','Components','Browse and try live components by what they help you build.',showcaseSections,{
   componentShowcase:true,
   stylesheets:[...new Set(showcaseSections.flatMap(section=>section.topics.flatMap(({source})=>source.stylesheets||[])))]
 });
