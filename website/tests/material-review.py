@@ -101,7 +101,67 @@ def review_theme_customizer(browser):
     check(preview.get_attribute("data-palette")=="default","customizer defaults")
     def select(key,value):
         page.locator(f'input[name="{key}"][value="{value}"]').check()
+
+    def check_choice_geometry(label):
+        failures=page.evaluate("""()=>{
+          const failures=[];
+          const width=e=>e.getBoundingClientRect().width;
+          const height=e=>e.getBoundingClientRect().height;
+          for(const card of document.querySelectorAll('.choice-grid > label.choice')){
+            if(!card.getClientRects().length)continue;
+            const input=card.querySelector('input[type=radio]'),style=getComputedStyle(card);
+            const content=card.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+            const key=input.name+':'+input.value;
+            const fail=(reason,actual)=>failures.push({key,reason,actual,content});
+            if(style.alignItems!=='stretch')fail('native inline label alignment leaked',style.alignItems);
+            if(width(input)<card.clientWidth-2||height(input)<card.clientHeight-2||getComputedStyle(input).opacity!=='0')
+              fail('native radio is not a full-card invisible target',[width(input),height(input)]);
+            const title=card.querySelector('.choice-title');
+            if(width(title)<content-2)fail('collapsed title rail',width(title));
+            const art=card.querySelector('.swatch,.theme-art,.density-art,.shape-art,.border-art,.shadow-art,.material-art,.effect-art');
+            if(!art)continue;
+            if(width(art)<content-2)fail('collapsed artwork container',width(art));
+            if(art.matches('.swatch,.theme-art')){
+              const halves=[...art.querySelectorAll('i')];
+              if(halves.length!==2||halves.some(e=>width(e)<10||height(e)<20)||Math.abs(width(halves[0])-width(halves[1]))>2)
+                fail('collapsed or unequal color samples',halves.map(e=>[width(e),height(e)]));
+            }
+            if(art.matches('.shape-art,.border-art,.shadow-art,.material-art')){
+              const sample=art.querySelector('i');
+              if(width(sample)<width(art)*.5||height(sample)<20)fail('collapsed geometry sample',[width(sample),height(sample)]);
+            }
+            if(art.matches('.density-art')){
+              const lines=[...art.querySelectorAll('i')];
+              if(lines.length!==3||lines.some(e=>width(e)<8||height(e)<3))fail('collapsed density lines',lines.map(e=>[width(e),height(e)]));
+            }
+          }
+          return failures;
+        }""")
+        check(not failures,"customizer full-width visual choices "+label,failures)
+        check(page.locator("#quick").evaluate("e=>{const s=getComputedStyle(e);return parseFloat(s.borderTopWidth)===0&&parseFloat(s.paddingTop)===0&&parseFloat(s.marginTop)===0}"),"appearance has one visible trigger "+label)
+        check_width(page,"customizer "+label)
+
+    select("theme","light")
+    check_choice_geometry("light desktop")
     select("theme","dark")
+    check_choice_geometry("dark desktop")
+    page.set_viewport_size({"width":390,"height":844})
+    frame(page)
+    check_choice_geometry("dark mobile")
+    select("theme","light")
+    check_choice_geometry("light mobile")
+    page.set_viewport_size({"width":1440,"height":1000})
+    select("theme","dark")
+    # Keyboard and full-card pointer interaction must still select the native radio.
+    choice=page.locator('#palette-options input[value="ocean"]')
+    choice.focus()
+    page.keyboard.press("Space")
+    check(choice.is_checked(),"customizer keyboard choice")
+    check(preview.get_attribute("data-palette")=="ocean","keyboard updates actual preview")
+    select("palette","default")
+    label=page.locator('#palette-options input[value="ocean"]').locator("..")
+    label.click(position={"x":5,"y":5})
+    check(choice.is_checked(),"customizer full-card pointer target")
     select("palette","ocean")
     check(preview.get_attribute("data-theme")=="dark" and preview.get_attribute("data-palette")=="ocean","live contextual profiles")
     select("shape","custom")
