@@ -71,16 +71,18 @@ group('Foundation',[
 }`,'css')
   ]),
   section('Mathematically derived contextual geometry','<p>GEO-002 is an approved engineering principle. Derive related sizes from existing typography, density, shape, border and target-size tokens. Use native logical CSS, intrinsic layouts and bounded math instead of independent magic numbers. A shared inset corner has radius max(0, outer radius - padding - border); single-line optical spacing follows the actual font metrics. Keep native controls and accessible hit areas intact, respect explicit overrides, and use ordinary CSS fallbacks. This is not a new class system or geometry runtime.</p>',[
-    example('Shared inset corner and line-based editing space',`<div class="grid" data-shape="organic">
+    example('Project notes at two densities',`<div class="grid" data-shape="organic">
   <details open data-density="compact">
-    <summary>Compact inset corner</summary>
-    <p>The summary radius follows its enclosing details.</p>
-    <label>Notes <textarea>Four lines of editing space.</textarea></label>
+    <summary>Compact</summary>
+    <label class="stack">Project notes
+      <textarea rows="4" placeholder="Add a note…"></textarea>
+    </label>
   </details>
   <details open data-density="spacious">
-    <summary>Spacious inset corner</summary>
-    <p>More padding reduces the shared inner radius.</p>
-    <label>Notes <textarea>The field follows its font and density.</textarea></label>
+    <summary>Spacious</summary>
+    <label class="stack">Project notes
+      <textarea rows="4" placeholder="Add a note…"></textarea>
+    </label>
   </details>
 </div>`),
     snippet('Concentric corner relationship',`:where(details) {
