@@ -64,4 +64,10 @@ export const asset = (base,path) => basePath(base)+path.replace(/^\/+/, '');
 export const esc = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 export const initialAttributes = Object.fromEntries(profiles.map(p=>['data-'+p.key,p.default]));
 export const titleCase = s => s.split('-').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ');
+export const appearanceOptions = profile => profile.values.map(value => {
+  const label = profile.key === 'palette' && value === 'natural'
+    ? 'Natural (yellow accent)'
+    : titleCase(value);
+  return `<option value="${esc(value)}"${value === profile.default ? ' selected' : ''}>${esc(label)}</option>`;
+}).join('');
 export const jsonScript = x => JSON.stringify(x).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
