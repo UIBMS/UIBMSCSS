@@ -148,7 +148,7 @@ try:
   disclosure.get_by_text('Show code',exact=True).click()
   block=disclosure.locator('[data-site-code]').first;source=block.locator('code').text_content();block.locator('[data-site-copy]').click();page.wait_for_timeout(150)
   copied=page.evaluate('window.__copied' if args.inline else 'navigator.clipboard.readText()');check('copy exact source without line numbers',source==copied);check('copy feedback','Copied!' in block.locator('output').inner_text())
-  check('active navigation',page.locator('#site-doc-nav a[aria-current="page"]').inner_text()=='grid')
+  check('active navigation',page.locator('#site-doc-nav a[aria-current="page"]').inner_text()=='Layouts')
   page.set_viewport_size({'width':375,'height':812});page.wait_for_timeout(100);check('mobile navigation collapsed',not page.locator('#site-doc-nav').is_visible());page.locator('#site-nav-toggle').click();page.locator('#site-doc-drawer').wait_for(state='visible');check('mobile navigation opens natively',page.locator('#site-doc-drawer').evaluate('e=>e.matches(":modal")'));page.keyboard.press('Escape');page.locator('#site-doc-drawer').wait_for(state='hidden')
   top=page.locator('#site-top'); menu=page.locator('#site-menu-toggle'); header=page.locator('#site-header');drawer=page.locator('#site-main-menu-drawer')
   check('mobile header links collapsed',not top.is_visible() and menu.is_visible() and drawer.is_hidden())

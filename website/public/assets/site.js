@@ -5,8 +5,8 @@ const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
 const data=JSON.parse($('#site-data').textContent);
 const root=document.documentElement;
-const navKey='uibmscss:navigation:v1';
-const scrollKey='uibmscss:navigation-scroll:v1';
+const navKey='uibmscss:navigation:v2';
+const scrollKey='uibmscss:navigation-scroll:v2';
 function setupNavigation(){
   // Native details supplies disclosure; JavaScript only persists its state.
   // Both authored navigation trees use the same catalogue and group keys.
@@ -48,22 +48,69 @@ function setupNavigation(){
 function setupSearch(){
   const dialog=$('#site-search'), input=$('#site-search-input'), results=$('#site-search-results'), count=$('#site-search-count');
   let index;
-  const searchIndex=()=>index??=data.index.map(p=>{
-    const title=p.title.toLowerCase(),main=(p.title+' '+p.slug+' '+p.description+' '+p.group).toLowerCase();
-    return {p,title,main,all:main+' '+p.terms.toLowerCase()};
+  const searchIndex=()=>index??=[...data.index,...data.sections].map(p=>{
+    const title=p.title.toLowerCase(),aliases=(p.aliases||'').toLowerCase();
+    const main=(p.title+' '+p.slug+' '+(p.pageTitle||'')+' '+p.description+' '+p.group+' '+aliases).toLowerCase();
+    return {p,title,aliases,main,all:main+' '+(p.terms||'').toLowerCase()};
   });
   const render=()=>{
-    const q=input.value.toLowerCase().trim();const words=q.split(/\s+/).filter(Boolean);
-    const hits=searchIndex().map(({p,title,main,all})=>({p,score:words.every(w=>all.includes(w))?words.reduce((s,w)=>s+(title.includes(w)?8:main.includes(w)?4:1),1):-1})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score);
-    const shown=(q?hits:hits.filter(x=>x.p.slug.startsWith('docs/'))).slice(0,25);
+    const q=input.value.toLowerCase().trim(),words=q.split(/\s+/).filter(Boolean);
+    let hits=q?searchIndex().map(({p,title,aliases,main,all})=>({p,score:words.every(w=>all.includes(w))?
+      words.reduce((s,w)=>s+(aliases.split(/\s+/).includes(w)?24:title.includes(w)?12:main.includes(w)?5:1),0)+(title===q?32:0)+(p.topic?3:0):-1}))
+      .filter(x=>x.score>=0).sort((a,b)=>b.score-a.score):data.index.filter(p=>p.slug.startsWith('docs/')).map(p=>({p}));
+    const seen=new Set();
+    hits=hits.filter(({p})=>{const key=p.slug+'#'+(p.anchor||'');if(seen.has(key))return false;seen.add(key);return true});
     results.replaceChildren();
-    for(const {p} of shown){const li=document.createElement('li'), a=document.createElement('a'), title=document.createElement('strong'), description=document.createElement('small');a.href=data.base+(p.slug?p.slug+'/':'');title.textContent=p.title;description.textContent=p.group+' · '+p.description;a.append(title,description);li.append(a);results.append(li);}
-    count.textContent=q?(hits.length?`${hits.length} matching page${hits.length===1?'':'s'}${hits.length>25?' (first 25 shown)':''}.`:'No matches. Try another term.'): 'Popular reference pages. Type to search.';
+    for(const {p} of hits.slice(0,25)){
+      const li=document.createElement('li'), a=document.createElement('a'), title=document.createElement('strong'), description=document.createElement('small');
+      a.href=data.base+(p.slug?p.slug+'/':'')+(p.anchor?'#'+p.anchor:'');
+      title.textContent=p.title;description.textContent=[p.group,p.pageTitle&&p.pageTitle!==p.title?p.pageTitle:'',p.description].filter(Boolean).join(' · ');
+      a.append(title,description);li.append(a);results.append(li);
+    }
+    count.textContent=q?(hits.length?hits.length+' matching result'+(hits.length===1?'':'s')+(hits.length>25?' (first 25 shown)':'')+'.':'No matches. Try another term.'):'Reference guides. Type to find a component, attribute, token or section.';
   };
   const open=()=>{if(!dialog.open){$('#site-appearance').open=false;dialog.showModal();render();input.focus();}};
   $('#site-search-open').addEventListener('click',open);
   input.addEventListener('input',render);
   document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog:modal')){e.preventDefault();open();}});
+}
+function setupComponentDirectory(){
+ const form=$('#component-filter');if(!form)return;
+ const query=$('#component-query'),category=$('#component-category'),count=$('#component-filter-count');
+ const groups=$$('[data-site-component-category]');
+ const indexLinks=$$('#component-index a[href^="#"]');
+ function render(){
+  const words=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let total=0;const visible=new Set();
+  for(const group of groups){
+   let matches=0;
+   for(const component of $$('[data-site-component]',group)){
+    const text=($('h3',component).textContent+' '+component.dataset.siteComponentKeywords).toLowerCase();
+    const show=(!category.value||category.value===group.id)&&words.every(w=>text.includes(w));
+    component.hidden=!show;if(show){matches++;total++;visible.add(component.id)}
+   }
+   group.hidden=matches===0;if(matches)visible.add(group.id);
+  }
+  for(const a of indexLinks)a.parentElement.hidden=!visible.has(a.getAttribute('href').slice(1));
+  count.textContent=total?total+' component'+(total===1?'':'s')+' shown.':'No components match. Try another search or category.';
+ }
+ form.hidden=false;query.addEventListener('input',render);category.addEventListener('change',render);
+ form.addEventListener('submit',e=>e.preventDefault());
+ form.addEventListener('reset',()=>queueMicrotask(render));render();
+}
+function setupSectionNavigation(){
+ const links=$$(':is(#site-toc-nav,#site-mobile-toc-nav) a[href^="#"]');if(!links.length)return;
+ const targets=[...new Set(links.map(a=>a.getAttribute('href').slice(1)))].map(id=>document.getElementById(id)).filter(Boolean);
+ let requested=false;
+ function update(){
+  requested=false;const header=$('#site-header'),rail=header.getBoundingClientRect().bottom+24;
+  let active=targets[0];
+  for(const target of targets){if(target.getBoundingClientRect().top<=rail)active=target;else break}
+  if(!active)return;
+  for(const a of links){if(a.getAttribute('href')==='#'+active.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
+ }
+ function schedule(){if(!requested){requested=true;requestAnimationFrame(update)}}
+ window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});window.addEventListener('hashchange',schedule);schedule();
 }
 function setupCopy(){
  document.addEventListener('click',async e=>{
@@ -115,7 +162,7 @@ function setupLiveContext(){
  root.addEventListener('uibms:appearancechange',update);
  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',update);update();
 }
-setupAppearance(data.profiles);setupNavigation();setupSearch();setupCopy();setupDemos();setupLiveContext();
+setupAppearance(data.profiles);setupNavigation();setupSearch();setupCopy();setupDemos();setupLiveContext();setupComponentDirectory();setupSectionNavigation();
 const header=$('#site-header');
 function resizeHeader(){const size=header.getBoundingClientRect().height+'px';if(root.style.getPropertyValue('--site-header-size')!==size)root.style.setProperty('--site-header-size',size);}
 resizeHeader();if('ResizeObserver' in window)new ResizeObserver(resizeHeader).observe(header);else window.addEventListener('resize',resizeHeader);

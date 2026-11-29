@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {pages,docPages,groups,allPages,topLinks,componentShowcase} from '../src/content/catalog.mjs';
+import {pages,docPages,groups,allPages,topLinks,componentShowcase,sourcePages,legacyPages,guidePages,referenceTargets,canonicalReference,sectionId} from '../src/content/catalog.mjs';
 import {demos} from '../src/content/demos.mjs';
 import {profiles,basePath,configDetails} from '../src/lib/config.mjs';
 import {framework} from '../src/lib/contract.mjs';
@@ -26,7 +26,7 @@ for(const page of [componentShowcase,...demos]){
  for(const [key,value] of Object.entries({theme:"auto",palette:"default",density:"compact",shape:"soft",border:"subtle",shadow:"none",effects:"minimal",material:"default"})) assert(html.includes(`data-${key}="${value}"`),page.slug+" "+key);
 }
 // Dashboard stylesheet dependencies are authored once in the catalogue.
-const dashboardPages=docPages.filter(p=>p.group==='Dashboard');
+const dashboardPages=sourcePages.filter(p=>p.group==='Dashboard');
 for(const p of dashboardPages){
   assert(Array.isArray(p.stylesheets)&&p.stylesheets.length>0,p.slug+' missing stylesheet metadata');
   assert.equal(new Set(p.stylesheets).size,p.stylesheets.length,p.slug+' duplicate stylesheet');
@@ -55,30 +55,57 @@ for(const file of ['metrics','widget-grid','quick-actions','sparkline','progress
   assert(!/#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|oklab)\s*\(/i.test(source),'Fixed widget colour '+file);
 }
 const slugs=new Set(pages.map(p=>p.slug));assert.equal(slugs.size,pages.length,'Duplicate page slug: '+pages.map(p=>p.slug).filter((slug,i,all)=>all.indexOf(slug)!==i).join(', '));
-for(const cls of allowedClasses)assert(slugs.has('docs/'+cls),`Missing class ${cls}`);
-for(const cls of ['tabs','segmented','dropdown','tooltip','drawer','toast','stepper','pagination','chips','command-palette'])assert(slugs.has('docs/'+cls),`Missing optional component ${cls}`);
-for(const slug of ['dashboard','app-shell','dashboard-sidebar','topbar','page-header','split-workspace','kpi-cards','statistic-cards','sparklines','progress-rings','widget-grid','quick-actions'])assert(slugs.has('docs/'+slug),'Missing dashboard '+slug);
-for(const p of profiles)assert(slugs.has('docs/'+p.key),`Missing profile ${p.key}`);
-for(const attr of framework.effectAttributes)assert(slugs.has('docs/'+(attr==='data-effect'?'materials':attr.slice(5))),attr);
-for(const p of profiles){const examples=docPages.find(d=>d.slug==='docs/'+p.key).sections.flatMap(s=>s.examples).filter(e=>e.html);assert(examples.some(e=>!e.html.includes('data-'+p.key+'=')),`Missing inherited example for ${p.key}`);}
+assert.deepEqual(groups.map(g=>g.title),['Getting started','Foundations','Appearance','Layout & surfaces','Components','Application patterns','Optional engines','Development']);
+assert.equal(docPages.length,44);assert.equal(guidePages.length,45);
+assert.deepEqual(topLinks.map(([name])=>name),['Documentation','Components','Demos','Theme Customizer','Downloads']);
+for(const g of groups.filter(g=>g.title==='Components'||g.title==='Optional engines')){
+ const titles=g.pages.map(p=>p.title);assert.deepEqual(titles,[...titles].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'})),g.title+' alphabetical');
+}
+const canonicalPages=new Map(pages.map(p=>[p.slug,p]));
+function assertCoverage(slug){
+ const source=sourcePages.find(p=>p.slug===slug);assert(source,'Missing original topic '+slug);
+ const target=referenceTargets.get(slug);assert(target,'Missing canonical topic '+slug);
+ const guide=canonicalPages.get(target.slug);assert(guide,'Missing guide '+target.slug);
+ const sections=guide.componentShowcase?guide.overview:guide.sections;
+ for(const original of source.sections){
+  const id=target.fragments[slugify(original.title)];
+  const current=sections.find(s=>sectionId(s)===id);
+  assert(current,'Missing original section '+slug+'/'+original.title);
+  assert.equal(current.examples.length,original.examples.length,'Lost examples '+slug+'/'+original.title);
+ }
+ if(target.anchor)assert(guide.componentShowcase&&target.anchor==='using-components'||guide.topics?.some(t=>t.anchor===target.anchor),'Missing topic anchor '+slug);
+}
+assert.equal(sourcePages.length,93);
+for(const p of sourcePages)assertCoverage(p.slug);
+for(const cls of allowedClasses)assertCoverage('docs/'+cls);
+for(const cls of ['tabs','segmented','dropdown','tooltip','drawer','toast','stepper','pagination','chips','command-palette'])assertCoverage('docs/'+cls);
+for(const p of profiles){assertCoverage('docs/'+p.key);const examples=sourcePages.find(d=>d.slug==='docs/'+p.key).sections.flatMap(s=>s.examples).filter(e=>e.html);assert(examples.some(e=>!e.html.includes('data-'+p.key+'=')),`Missing inherited example for ${p.key}`);}
+for(const attr of framework.effectAttributes)assertCoverage('docs/'+(attr==='data-effect'?'materials':attr.slice(5)));
+for(const p of legacyPages){
+ assert(!canonicalPages.has(p.slug));assert(canonicalPages.has(p.canonicalSlug));
+ const html=renderHtml(p,'/UIBMSCSS/');
+ assert(html.includes('rel="canonical" href="/UIBMSCSS/'+p.canonicalSlug+'/"'));
+ assert(html.includes('data-site-legacy')&&html.includes('noindex, follow'));
+}
+const referenceAndSitePages=[...pages,...legacyPages];
 let checks=0,codeExamples=0,liveExamples=0;
-for(const p of pages){
+for(const p of referenceAndSitePages){
   const ids=new Set(),styles=new Set();
-  for(const s of p.sections){assert(!ids.has(slugify(s.title)),`Duplicate section ${p.slug}/${s.title}`);ids.add(slugify(s.title));
+  for(const s of p.sections){assert(!ids.has(sectionId(s)),`Duplicate section ${p.slug}/${s.title}`);ids.add(sectionId(s));
     for(const ex of s.examples){codeExamples++;assert(ex.code&&ex.lang,`Missing code ${p.slug}`);
       const label=p.slug+'/'+ex.label;
       if(ex.lang==='html')assertPreferredMarkup(ex.code,label);
       for(const script of [ex,...(ex.scripts||[])])if(script.lang==='javascript')assertPreferredScript(script.code,label);
       if(ex.html){for(const stylesheet of requiredStyles(ex.html))styles.add(stylesheet);liveExamples++;assert.equal(ex.html,ex.code,`Source differs from rendered markup ${p.slug}`);
-        for(const match of ex.html.matchAll(/\bclass="([^"]+)"/g))for(const cls of match[1].split(/\s+/)){assert(allowedClasses.has(cls)||(p.slug==='docs/icons'&&cls==='menu-icon')||(p.group==='Components'&&componentClasses.has(cls))||(p.group==='Dashboard'&&(dashboardClasses.has(cls)||componentClasses.has(cls))),`Unknown demo class ${cls}`);checks++;}
-        for(const match of ex.html.matchAll(/\b(data-[\w-]+)(?:=|[\s>])/g)){assert(attrs.has(match[1])||(p.slug==='docs/icons'&&['data-icon','data-morph'].includes(match[1]))||((p.slug==='docs/chips'||p.group==='Dashboard')&&match[1]==='data-tone'),`Unknown demo attribute ${match[1]}`);checks++;}
+        for(const match of ex.html.matchAll(/\bclass="([^"]+)"/g))for(const cls of match[1].split(/\s+/)){assert(allowedClasses.has(cls)||(p.slug==='docs/icons'&&cls==='menu-icon')||((s.originGroup||p.originGroup||p.group)==='Components'&&componentClasses.has(cls))||((s.originGroup||p.originGroup||p.group)==='Dashboard'&&(dashboardClasses.has(cls)||componentClasses.has(cls))),`Unknown demo class ${cls}`);checks++;}
+        for(const match of ex.html.matchAll(/\b(data-[\w-]+)(?:=|[\s>])/g)){assert(attrs.has(match[1])||(p.slug==='docs/icons'&&['data-icon','data-morph'].includes(match[1]))||((p.slug==='docs/chips'||(s.originGroup||p.originGroup||p.group)==='Dashboard')&&match[1]==='data-tone'),`Unknown demo attribute ${match[1]}`);checks++;}
         assert(!/\bcontenteditable\b|<script\b/i.test(ex.html));
       }
     }
   }
   for(const base of ['/','/UIBMSCSS/']){const html=renderHtml(p,base);assert(html.includes(`href="${basePath(base)}framework/uibms.full.min.css?v=`));assert(html.includes('id="site-doc-nav"'));for(const id of ['site-main-menu-drawer','site-doc-drawer',...(p.componentShowcase?[]:['site-toc-drawer'])]){assert(html.includes('id="'+id+'" class="drawer'));assert(html.includes('commandfor="'+id+'" command="show-modal"'));}assert(!html.includes('data-site-menu-open')&&!html.includes('data-site-mobile-open'));assert(html.includes('id="site-appearance"'));assert(!html.includes('{{base}}'));assertDocumentReferences(html,p.slug+' '+base);for(const name of styles)assert(html.includes('engines/'+name+'?v='),p.slug+' missing component stylesheet '+name);checks+=6;}
 }
-for(const p of pages){
+for(const p of referenceAndSitePages){
   const html=renderHtml(p,'/UIBMSCSS/');
   const actual=[...html.matchAll(/href="[^"]*\/engines\/(dashboard\/[a-z-]+\.css)\?v=/g)].map(m=>m[1]).sort();
   assert.deepEqual(actual,(p.stylesheets||[]).filter(s=>s.startsWith('dashboard/')).sort(),p.slug+' dashboard asset scope');
@@ -109,7 +136,7 @@ for(const [title,slug] of [
 assert(topLinks.some(([name,slug])=>name==='Components'&&slug===componentShowcase.slug));
 for(const base of ['/','/UIBMSCSS/']){
  const html=renderHtml(componentShowcase,base);
- assert.equal((html.match(/<section data-site-example>/g)||[]).length,showcaseExamples.length);
+ assert.equal((html.match(/<section data-site-example>/g)||[]).length,showcaseExamples.length+componentShowcase.overview.flatMap(s=>s.examples).length);
  assert(!/Show code|data-site-preview-context/.test(html),'gallery displays live components directly');
  assert(!/<iframe\b/i.test(html),'showcase must not embed iframes');
  assert(!html.includes('id="site-toc"')&&!html.includes('id="site-toc-drawer"'),'gallery uses the inline directory');
@@ -130,7 +157,7 @@ assert(topLinks.some(([name,slug])=>name==='Demos'&&slug==='demos'));
 const gallery=pages.find(p=>p.slug==='demos');assert(gallery);
 for(const demo of demos){
  assert(demo.standalone&&demo.slug.startsWith('demos/')&&demo.features.length);
- assert(pages.some(p=>p.slug===demo.documentation));
+ assert(canonicalPages.has(canonicalReference(demo.documentation).slug));
  assert(gallery.sections.some(s=>s.body.includes('{{base}}'+demo.slug+'/')));
  for(const name of demo.stylesheets)await readFile(new URL('../../extensions/engines/'+name,import.meta.url),'utf8');
  for(const ext of ['css','js'])await readFile(new URL('../public/assets/'+demo.entry+'.'+ext,import.meta.url),'utf8');

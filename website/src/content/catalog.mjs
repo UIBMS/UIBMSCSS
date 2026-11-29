@@ -139,7 +139,7 @@ export const legacyPages=[...sourcePages,showcase].filter(p=>!canonicalMap.has(p
  const target=referenceTargets.get(p.slug);
  if(!target)throw Error('Orphan reference '+p.slug);
  const guide=canonicalMap.get(target.slug);
- return {...p,legacy:true,canonicalSlug:target.slug,canonicalAnchor:target.anchor,group:guide.group||p.group,implementation:status(p)};
+ return {...p,legacy:true,originGroup:p.group,canonicalSlug:target.slug,canonicalAnchor:target.anchor,group:guide.group||p.group,implementation:status(p)};
 });
 export const allPages=[...pages,...legacyPages,...demos,...journalPages,customizerPage];
 export const topLinks=[['Documentation','docs/introduction'],['Components','components'],['Demos','demos'],['Theme Customizer','customizer'],['Downloads','downloads']];

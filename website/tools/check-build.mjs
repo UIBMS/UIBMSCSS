@@ -26,7 +26,7 @@ for(const p of pages){
  assertDocumentReferences(html,p.slug);
  if(p.componentShowcase){
   const examples=p.sections.flatMap(s=>s.topics.flatMap(t=>t.examples));
-  assert.equal((html.match(/<section data-site-example>/g)||[]).length,examples.length,p.slug+' live examples');
+  assert.equal((html.match(/<section data-site-example>/g)||[]).length,examples.length+p.overview.flatMap(s=>s.examples).length,p.slug+' live examples and usage snippets');
   assert(!/<iframe\b/i.test(html),p.slug+' must not embed iframes');
   for(const name of requiredStyles(html))assert(html.includes('/engines/'+name+'?v='),p.slug+' missing '+name);
  }
