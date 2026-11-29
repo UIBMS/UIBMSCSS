@@ -5,10 +5,10 @@ const path = require('node:path');
 
 module.exports = ({ read, src, postcss, result }) => {
     const source = read(path.resolve(src, '../extensions/engines/components/pagination.css'));
-    const roots = ':where(.wp-block-query-pagination, .wp-block-comments-pagination)';
-    const numbers = ':where(.wp-block-query-pagination-numbers, .wp-block-comments-pagination-numbers)';
-    const links = ':where(a.wp-block-query-pagination-next[href], a.wp-block-query-pagination-previous[href], a.wp-block-comments-pagination-next[href], a.wp-block-comments-pagination-previous[href])';
-    const items = (predicate = '') => '& > ' + links + predicate + ', & > ' + numbers + ' > :where(.page-numbers)' + predicate;
+    const roots = ':where(.wp-block-query-pagination, .wp-block-comments-pagination):where(:not([hidden]))';
+    const numbers = ':where(.wp-block-query-pagination-numbers, .wp-block-comments-pagination-numbers):where(:not([hidden]))';
+    const links = ':where(a.wp-block-query-pagination-next[href], a.wp-block-query-pagination-previous[href], a.wp-block-comments-pagination-next[href], a.wp-block-comments-pagination-previous[href]):where(:not([hidden]))';
+    const items = (predicate = '') => '& > ' + links + predicate + ', & > ' + numbers + ' > :where(.page-numbers:not([hidden]))' + predicate;
     let owner = null, forced = null;
     source.walkRules(rule => {
         if (rule.selector === ':where(nav.pagination)') owner = rule;

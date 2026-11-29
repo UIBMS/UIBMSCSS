@@ -15,7 +15,7 @@ generated = root / "extensions/wordpress/generated"
 
 def css(scoped):
     suffix = ".scoped.min.css" if scoped else ".min.css"
-    return (root / ("dist/uibms" + suffix)).read_text() + "\n" + (generated / ("uibms.wordpress" + suffix)).read_text() + "\n" + (root / "extensions/engines/components/pagination.css").read_text()
+    return (root / ("dist/uibms" + suffix)).read_text() + "\n" + (generated / ("uibms.wordpress" + suffix)).read_text() + "\n" + (generated / "test-fixtures" / ("pagination" + suffix)).read_text()
 
 def fixture():
     return """
@@ -31,7 +31,7 @@ def fixture():
     <nav class="pagination" aria-label="Native pagination"><ul><li><a id="native-page" href="#details">2</a></li><li><span id="native-current" aria-current="page">1</span></li></ul></nav>
     <nav class="wp-block-query-pagination" aria-label="Query pagination">
       <a class="wp-block-query-pagination-previous" href="#details">Previous</a>
-      <div class="wp-block-query-pagination-numbers"><span class="page-numbers current" id="wp-current" aria-current="page">1</span><a id="wp-page" class="page-numbers" href="#details">2</a><span class="page-numbers dots">…</span></div>
+      <div class="wp-block-query-pagination-numbers"><span class="page-numbers current" id="wp-current" aria-current="page">1</span><a id="wp-page" class="page-numbers" href="#details">2</a><span class="page-numbers dots">…</span><a class="page-numbers" id="hidden-page" href="#details" hidden>3</a></div>
       <a class="wp-block-query-pagination-next" href="#details">Next</a>
     </nav>
     <nav class="wp-block-comments-pagination"><div class="wp-block-comments-pagination-numbers"><a id="comment-page" class="page-numbers" href="#details">2</a></div></nav>
@@ -40,7 +40,7 @@ def fixture():
       <div class="wp-block-search__inside-wrapper"><input type="search" class="wp-block-search__input" id="wp-search"><button type="submit" class="wp-block-search__button">Search</button></div>
     </form>
     <form class="wp-block-search wp-block-search__button-only"><div class="wp-block-search__inside-wrapper" id="search-owned"><input type="search" class="wp-block-search__input" aria-label="Search"><button>Open</button></div></form>
-    <ul class="wp-block-social-links"><li class="wp-block-social-link wp-social-link"><a href="#details" aria-label="Example" id="social"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/></svg></a></li></ul>
+    <ul class="wp-block-social-links"><li class="wp-block-social-link wp-social-link"><a href="#details" aria-label="Example" id="social"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/></svg></a><a href="#details" id="hidden-social" hidden>Hidden link</a></li></ul>
     <ul class="wp-block-post-template" id="collection"><li>Post</li><li>Post 2</li></ul>
     <ul class="wp-block-term-template"><li>Term</li></ul>
     <ol class="wp-block-comment-template"><li>Comment<ol><li>Nested reply</li></ol></li></ol>
@@ -89,6 +89,8 @@ with sync_playwright() as p:
             assert page.locator("#column").evaluate("e => getComputedStyle(e).minInlineSize") == "0px"
             assert page.locator("#social").evaluate("e => e.getBoundingClientRect().width >= 44 && e.getBoundingClientRect().height >= 44")
             assert page.locator("#accordion").evaluate("e => getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
+            assert page.locator("#hidden-page").evaluate("e => getComputedStyle(e).display") == "none"
+            assert page.locator("#hidden-social").evaluate("e => getComputedStyle(e).display") == "none"
             assert page.locator("#panel").evaluate("e => getComputedStyle(e).display") == "none"
             assert page.locator(".wp-block-navigation__submenu-icon").evaluate("e => getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
             page.locator("#wp-page").evaluate("e => e.style.borderRadius = '5px'")

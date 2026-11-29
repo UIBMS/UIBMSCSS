@@ -164,6 +164,23 @@ if (process.argv.includes('--wordpress-draft')) {
         fs.writeFileSync(path.join(output, name + '.css'), serialize(ast, false));
         fs.writeFileSync(path.join(output, name + '.min.css'), serialize(ast, true));
     }
+    // Test-only comparator: use the same scope compiler for the native
+    // pagination source so scope proximity cannot bias the parity assertion.
+    const reference = header();
+    const referenceSource = read(path.join(root, 'extensions/engines/components/pagination.css'));
+    for (const node of referenceSource.nodes) {
+        if (node.type === 'comment') continue;
+        if (node.type === 'atrule' && node.name === 'layer') reference.append(node.clone());
+        else if (node.type === 'atrule' && node.name === 'media') {
+            const preferences = postcss.atRule({ name: 'layer', params: 'preferences', nodes: [] });
+            preferences.append(node.clone());
+            reference.append(preferences);
+        } else throw Error('Review native pagination test reference');
+    }
+    const testFixtures = path.join(output, 'test-fixtures');
+    fs.mkdirSync(testFixtures, { recursive: true });
+    fs.writeFileSync(path.join(testFixtures, 'pagination.min.css'), serialize(reference, true));
+    fs.writeFileSync(path.join(testFixtures, 'pagination.scoped.min.css'), serialize(scoped(reference), true));
     require('./wordpress-theme.cjs')({
         root, src, read, serialize, output,
         core: files.get('uibms.min.css'),

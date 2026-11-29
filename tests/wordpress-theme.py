@@ -33,7 +33,8 @@ def assert_parity(actual, native, context):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+    page = context.new_page()
     page.set_default_timeout(45000)
     try:
         page.goto(base + "/", wait_until="networkidle")
@@ -128,4 +129,5 @@ with sync_playwright() as p:
         page.screenshot(path="wordpress-reference-failure.png", full_page=True)
         raise
     finally:
+        context.close()
         browser.close()
