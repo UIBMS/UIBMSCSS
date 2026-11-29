@@ -573,6 +573,10 @@ try:
         saved.update({"theme":"dark","palette":"bordeaux","density":"compact","shape":"soft","effects":"none","material":"liquid-silicone"})
         page.evaluate("(saved)=>localStorage.setItem('uibmscss:appearance:v1',JSON.stringify(saved))",saved)
         for slug in index:
+            # The customizer has its own application shell and dedicated HTTP tests.
+            # Keep it discoverable via search without imposing reference-only DOM contracts.
+            if slug == "customizer":
+                continue
             page.set_viewport_size({"width":390,"height":812})
             print("Checking reference route:",slug or "home",flush=True)
             page.goto(url+(slug+"/" if slug else ""),wait_until="load")
