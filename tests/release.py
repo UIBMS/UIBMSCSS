@@ -101,7 +101,7 @@ with sync_playwright() as p:
                 pre=name+' / '
                 page.set_viewport_size({'width':1280,'height':900});page.mouse.move(1279,899);page.emulate_media(reduced_motion='no-preference',forced_colors='none');load([name],scoped)
                 check(pre+'actual stylesheet loaded',page.evaluate('document.styleSheets[0].cssRules.length > 20'))
-                check(pre+'dark foreground',srgb_color(css('#app','color')),'rgb(244, 245, 242)' if full else 'rgb(245, 245, 245)')
+                check(pre+'dark foreground',srgb_color(css('#app','color')),'rgb(245, 245, 245)')
                 check(pre+'dark palette accent',accent_color('#button'),'rgb(172, 221, 245)' if full else 'rgb(247, 194, 0)')
                 check(pre+'dark palette button surface',css('#button','background-color'),resting_button_color('#button'))
                 check(pre+'nested marker inherits',css('#nested-button','background-color'),css('#button','background-color'))
@@ -290,7 +290,7 @@ with sync_playwright() as p:
                         check(label+selector+' geometry independent of color',len({(x['width'],x['height']) for x in (rest,hover_state,press)})==1)
     page.mouse.move(1279,899)
     page.emulate_media(reduced_motion='no-preference',forced_colors='none')
-    # Reference colors: revised Natural plus unchanged legacy palettes; verify every original color role,
+    # Reference colors: shared neutral foundation plus palette accents; verify each maintained color role,
     # both schemes, scoped/global adoption, and all border opacity profiles.
     palette_baseline=json.loads((ROOT/'tests'/'palette-baseline.json').read_text())
     for scoped in (False,True):
@@ -328,7 +328,7 @@ with sync_playwright() as p:
             }
             return {count,maxDelta,failures};
         }''',palette_baseline)
-        check(file+' all reference palette colors and alpha preserved',result['failures'],[])
+        check(file+' palette references match rendered colors and alpha',result['failures'],[])
         check(file+' complete palette comparison',result['count'],260)
         print('Palette maximum rendered channel delta',result['maxDelta'],flush=True)
     # All 40 independent extensions in their actual global/scoped and readable/minified files.

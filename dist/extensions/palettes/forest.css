@@ -3,23 +3,9 @@
 @layer defaults.contexts;
 @layer configuration {
     :where([data-palette="forest"]) {
-        --color-background: light-dark(oklch(97.99502% 0.00842591 145.510849), oklch(22.478331% 0.01644188 152.560254));
-        --color-surface: light-dark(oklch(99.999999% 0 0), oklch(27.552548% 0.02242019 150.12169));
-        --color-surface-subtle: light-dark(oklch(94.96156% 0.01463992 142.22861), oklch(31.729835% 0.02604609 149.23337));
         --color-accent: light-dark(oklch(39.941012% 0.07227654 156.331519), oklch(86.725519% 0.06737716 146.922919));
         --color-on-accent: light-dark(oklch(99.999999% 0 0), oklch(26.230564% 0.0056682 121.841815));
-        --color-text: light-dark(oklch(26.230564% 0.0056682 121.841815), oklch(96.855391% 0.00410022 121.5607));
-        --color-text-muted: light-dark(oklch(40.927839% 0.00857839 124.647106), oklch(82.736281% 0.01182012 128.620539));
-        --color-border-strong: light-dark(oklch(56.877952% 0.01080623 119.734924), oklch(67.753055% 0.01652011 136.111362));
-        --color-focus: light-dark(oklch(41.59636% 0.08156687 247.906106), oklch(87.180601% 0.05385949 246.730709));
-        --color-success: light-dark(oklch(40.093766% 0.07884396 153.097195), oklch(87.296439% 0.058666 152.674204));
-        --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
-        --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
-        --color-info: light-dark(oklch(41.59636% 0.08156687 247.906106), oklch(87.180601% 0.05385949 246.730709));
-        --color-panel: var(--color-surface-subtle);
-        --color-field: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
         --color-accent-ink: var(--color-accent);
-        --color-selection: var(--color-surface-subtle);
     }
 }
 @layer defaults.contexts {
