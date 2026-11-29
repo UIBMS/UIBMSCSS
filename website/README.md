@@ -65,11 +65,24 @@ For GitHub project path testing, generate with `SITE_BASE=/UIBMSCSS/` and pass `
 
 ## Release gate
 
-During the initial offline review, the environment could not resolve npm or GitHub through shell networking, and Chromium policy blocked localhost HTTP navigation. The site was generated with installed genuine Prism.js 1.30.0 and Node.js, not Astro itself. Astro installation, lockfile generation, production build and real-origin browser persistence/clipboard/asset serving remain unverified. Review browser checks used actual generated HTML/CSS/JS embedded into Chromium, with mocked storage/clipboard. Firefox/Safari, assistive technology, and full accessibility testing remain pending. See `review/SUMMARY.md`. The repository owner has authorized public documentation deployment. No official versioned framework release or comprehensive browser/accessibility certification is implied. The contextual-refactoring distributions have been regenerated and the core Chromium release and responsive-table suites rerun. The full Astro build, generated-site material/application integration and cross-browser suites remain independent pre-merge gates. See [the refactoring verification record](../docs/VERIFICATION.md); previous website review results are historical evidence, not certification of the new source.
+During the initial offline review, the environment could not resolve npm or GitHub through shell networking, and Chromium policy blocked localhost HTTP navigation. The site was generated with installed genuine Prism.js 1.30.0 and Node.js, not Astro itself. Astro installation, lockfile generation, production build and real-origin browser persistence/clipboard/asset serving remain unverified. Review browser checks used actual generated HTML/CSS/JS embedded into Chromium, with mocked storage/clipboard. Firefox/Safari, assistive technology, and full accessibility testing remain pending. See `review/SUMMARY.md`. The repository owner has authorized public documentation deployment. No official versioned framework release or comprehensive browser/accessibility certification is implied. The contextual-refactoring distributions have been regenerated and the core Chromium release and responsive-table suites rerun. The Astro build, generated-site material and application integration, and cross-browser suites are independent validation stages. See [the refactoring verification record](../docs/VERIFICATION.md); previous website review results are historical evidence, not certification of the new source.
+
+## GitHub Actions validation
+
+Every PR into `main` runs engine unit tests, the content checks, an Astro build, and checks of its generated routes and assets. Browser coverage follows the changed files:
+
+| Changes | Browser checks |
+| --- | --- |
+| Repository Markdown and website review notes | Build and static checks only |
+| Signup, sign-in, password reset, Journal, or advanced table demo files | Standalone demo suite in Chromium |
+| Shared website code, assets, or tests | Full website suite in Chromium and WebKit |
+| Framework, generated distributions, engines, or validation workflows | Full website suite in Chromium and WebKit, plus core CSS, table, and geometry checks in Chromium, Firefox, and WebKit |
+
+Run **Validate UIBMS CSS** manually to force the full matrix. Publishing a GitHub release also runs the full matrix at the release tag. To run only the standalone checks locally, build with `SITE_BASE=/UIBMSCSS/` and use `python tests/material-review.py --suite standalone` from `website/`.
 
 ## GitHub Pages
 
-In repository Settings > Pages select GitHub Actions. Run the **Deploy UIBMS CSS Website** workflow from the default branch. The workflow validates the content, installs dependencies, builds with Astro, checks static output, then uploads and deploys the Pages artifact. The website uses `/UIBMSCSS/` as its base. Initial dependency installation uses npm install when no lockfile exists; commit a verified lockfile for subsequent reproducible installs.
+In repository Settings > Pages select GitHub Actions. Run the **Deploy UIBMS CSS Website** workflow from the default branch. The workflow validates the content, installs dependencies, builds with Astro, checks static output, then uploads and deploys the Pages artifact. The browser suites run in the validation workflow. The website uses `/UIBMSCSS/` as its base. Initial dependency installation uses npm install when no lockfile exists; commit a verified lockfile for subsequent reproducible installs.
 
 ## GEO-002: derived geometry in the website and applications
 

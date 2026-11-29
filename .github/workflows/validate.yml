@@ -3,12 +3,15 @@ name: Validate UIBMS CSS
 on:
   pull_request:
     branches: [main]
+  workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: read
 
 concurrency:
-  group: validate-uibmscss-${{ github.event.pull_request.number }}
+  group: validate-uibmscss-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -16,6 +19,10 @@ jobs:
     name: Reproduce distributions and build documentation
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      core: ${{ steps.scope.outputs.core }}
+      site_suite: ${{ steps.scope.outputs.site_suite }}
+      site_browsers: ${{ steps.scope.outputs.site_browsers }}
     env:
       SITE_BASE: /UIBMSCSS/
       SITE_PUBLIC: '1'
@@ -23,13 +30,53 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Select regression suites
+        id: scope
+        shell: bash
+        run: |
+          core=false
+          site_suite=none
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # Checkout tests the merge commit. Its first parent is the base
+            # for this exact merge. Check both paths of any renamed file.
+            git diff --name-only --no-renames -z HEAD^1 HEAD > "$RUNNER_TEMP/uibms-changes"
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                README.md|LICENSE|AGENTS.md|docs/*.md|website/README.md|website/review/*)
+                  ;;
+                website/public/assets/auth-demo.*|website/public/assets/blog-demo.*|website/public/assets/table-demo.*|website/src/content/auth-demos.mjs|website/src/content/blog-demo.mjs|website/src/content/table-demo.mjs)
+                  if [[ "$site_suite" == none ]]; then site_suite=standalone; fi
+                  ;;
+                website/*)
+                  site_suite=full
+                  ;;
+                *)
+                  core=true
+                  site_suite=full
+                  ;;
+              esac
+            done < "$RUNNER_TEMP/uibms-changes"
+          else
+            core=true
+            site_suite=full
+          fi
+          site_browsers='["chromium"]'
+          if [[ "$site_suite" == full ]]; then site_browsers='["chromium","webkit"]'; fi
+          {
+            echo "core=$core"
+            echo "site_suite=$site_suite"
+            echo "site_browsers=$site_browsers"
+          } >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
       - name: Install distribution tooling
+        if: steps.scope.outputs.core == 'true'
         working-directory: tools
         run: npm install --no-audit --no-fund
       - name: Reproduce committed CSS
+        if: steps.scope.outputs.core == 'true'
         run: |
           npm --prefix tools run build
           # Report readable source-equivalent differences instead of dumping
@@ -60,6 +107,7 @@ jobs:
         working-directory: website
         run: node tools/check-build.mjs
       - name: Preserve generated website for integration checks
+        if: steps.scope.outputs.site_suite != 'none'
         uses: actions/upload-artifact@v4
         with:
           name: validated-website
@@ -70,6 +118,8 @@ jobs:
 
   core:
     name: Core CSS and table regression (${{ matrix.browser }})
+    needs: build
+    if: needs.build.outputs.core == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -107,6 +157,7 @@ jobs:
   site:
     name: Website and dashboard integration (${{ matrix.browser }})
     needs: build
+    if: needs.build.outputs.site_suite != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -114,7 +165,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        browser: ${{ fromJSON(needs.build.outputs.site_browsers) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -131,4 +182,6 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps ${{ matrix.browser }}
       - name: Verify real-origin material, controls and standalone demo
-        run: python website/tests/material-review.py --browser ${{ matrix.browser }}
+        env:
+          SITE_SUITE: ${{ needs.build.outputs.site_suite }}
+        run: python website/tests/material-review.py --browser ${{ matrix.browser }} --suite "$SITE_SUITE"
