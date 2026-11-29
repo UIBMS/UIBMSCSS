@@ -43,6 +43,10 @@ with sync_playwright() as p:
         assert page.locator("link[href*='uibms.wordpress.min.css']").count() >= 1
         actual = page.locator(".wp-block-button__link", has_text="Continue").first
         actual.wait_for()
+        assert actual.evaluate("e => !!getComputedStyle(e).getPropertyValue('--color-accent').trim()"), (
+            "Frontend UIBMS tokens missing",
+            page.locator("link[rel=stylesheet]").evaluate_all("links => links.map(l => ({href:l.href,loaded:!!l.sheet}))")
+        )
         actual.evaluate(ADD_NATIVE)
         native = page.locator("#uibms-reference-native")
         assert_parity(actual, native, "WordPress frontend default")

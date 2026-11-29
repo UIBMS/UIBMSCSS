@@ -115,6 +115,12 @@ jobs:
           wp core download --version=6.9
           wp config create --dbname=wordpress --dbuser=wordpress --dbpass=uibms-ci-db --dbhost=127.0.0.1:3306
           wp core install --url="$WP_BASE" --title="UIBMS Reference Test" --admin_user="$WP_TEST_USER" --admin_password="$WP_TEST_PASSWORD" --admin_email=test@example.invalid --skip-email
+          # WP-CLI may infer an installation subdirectory from the filesystem.
+          # The PHP server serves WP_ROOT itself, not its parent directory.
+          wp option update siteurl "$WP_BASE"
+          wp option update home "$WP_BASE"
+          test "$(wp option get siteurl)" = "$WP_BASE"
+          test "$(wp option get home)" = "$WP_BASE"
           cp -R extensions/wordpress/generated/uibms-reference "$WP_ROOT/wp-content/themes/"
           wp theme activate uibms-reference
           wp theme is-active uibms-reference
@@ -125,7 +131,12 @@ jobs:
           echo "WP_TEST_PAGE=$page_id" >> "$GITHUB_ENV"
           php -S 127.0.0.1:8080 -t "$WP_ROOT" > "$RUNNER_TEMP/wordpress-http.log" 2>&1 &
           for attempt in $(seq 1 30); do
-            if curl -fsS "$WP_BASE/" >/dev/null; then exit 0; fi
+            if curl -fsS "$WP_BASE/" >/dev/null; then
+              for asset in uibms.min.css uibms.wordpress.min.css uibms.editor.min.css uibms.wordpress.editor.min.css; do
+                curl -fsS "$WP_BASE/wp-content/themes/uibms-reference/assets/css/$asset" >/dev/null
+              done
+              exit 0
+            fi
             sleep 1
           done
           cat "$RUNNER_TEMP/wordpress-http.log"
