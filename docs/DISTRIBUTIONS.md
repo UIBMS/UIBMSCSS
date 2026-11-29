@@ -10,7 +10,7 @@ Choose one principal stylesheet, not both global and scoped variants. No consume
 <link rel="stylesheet" href="dist/uibms.min.css">
 ```
 
-The comprehensive equivalent is `dist/uibms.full.min.css`. Each has a readable `.css` version. Full adds palette and motion-profile extensions, not the separate optional component, dashboard or experimental material/form engines. The standard stylesheet includes the natural palette, native HTML styling, 13 classes, density/shape/typography configurations and initial signature effects. Seven alternative palettes and three alternative effects profiles are optional.
+The comprehensive equivalent is `dist/uibms.full.min.css`. Each has a readable `.css` version. Full adds palette and motion-profile extensions, not the separate optional component, dashboard or experimental material/form engines. The standard stylesheet includes the natural palette, native HTML styling, 13 classes, density/shape/typography configurations and initial signature effects. Seven alternative palettes and three alternative effects profiles are optional. All eight maintained palettes and root defaults use OKLCH; existing colors, light/dark pairs and derived border opacity are preserved.
 
 ```html
 <link rel="stylesheet" href="dist/uibms.min.css">
