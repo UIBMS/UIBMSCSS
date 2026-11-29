@@ -2,7 +2,8 @@
 const path = require('node:path');
 
 module.exports = ({ read, src, selectors, header }) => {
-    const button = 'a.wp-block-button__link';
+    // Gutenberg RichText uses editable non-anchor elements in the editor.
+    const button = '.wp-block-button__link:not(button, input)';
     const group = '.wp-block-buttons:not(.is-layout-flex, .is-layout-grid, .is-layout-flow, .is-layout-constrained)';
     // Deliberately allowlist source modules. Do not globally substitute tags or
     // rewrite nested component markup; native elements already use core rules.

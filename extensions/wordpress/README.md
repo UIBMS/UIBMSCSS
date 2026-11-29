@@ -34,7 +34,7 @@ No new WordPress classes, runtime or geometry tokens are introduced.
 
 | Gutenberg block / markup | UIBMS source | Draft status |
 | --- | --- | --- |
-| core/button — a.wp-block-button__link | Native button declarations, interactions and preferences, generated alias | Implemented for anchor markup; actual button element already uses core |
+| core/button — a.wp-block-button__link | Native button declarations, interactions and preferences, generated alias | Implemented for anchor and Gutenberg RichText markup; actual button element already uses core |
 | core/buttons — .wp-block-buttons | Cluster layout rule projected to the block when no recognized WordPress layout class exists | Implemented as fallback; explicit layouts remain WordPress-owned |
 | core/table — .wp-block-table wrapping table | Native table, figure, caption + wrapper overflow | Implemented |
 | core/details — details.wp-block-details | Native details / summary | Core, no duplicate mapping |
@@ -90,3 +90,43 @@ python tests/wordpress.py --browser webkit
 Do not promote outputs to the release manifest until real WordPress editor
 and frontend tests, block-style precedence and the repository's full
 GEO-002 validation have passed.
+
+
+## Reference theme (batches 2–3)
+
+The generated `uibms-reference/` directory is a minimal installable block
+theme for WordPress 6.9+. Build with `npm --prefix tools run test:wordpress`,
+then copy that **generated** directory to `wp-content/themes/` or install
+the CI ZIP artifact. Activate UIBMS Reference on a test WordPress site.
+It is an optional test theme, not a dependency of the standalone CSS adapter.
+
+### Cascade and token contract
+
+1. Native UIBMS CSS remains layered, with a single source for geometry and colors.
+2. Keep WordPress block-library CSS and its native layout/interactive behavior.
+3. The theme's generated theme.json references UIBMS variables directly for
+   the document background, text, font, and block gap. It projects the native
+   button declarations into WordPress's supported element-style fields where
+   unlayered WordPress defaults would otherwise mask the framework.
+   Native hover and press color formulas are also projected; the physical
+   padding fields use the same symmetric logical tangent-rail calculation.
+4. Gutenberg presets, inline block styles, WordPress user Global Styles, and
+   ordinary custom CSS remain available. No !important or stylesheet stripping
+   is used. A site-wide custom button fill should set its own hover and active
+   colors in Global Styles/CSS; otherwise the generated baseline state formulas
+   continue using the UIBMS accent. WordPress's global pseudo-state output can
+   also differ from the native hover media guard on touch devices.
+5. The frontend receives the ordinary core/adapter. The editor receives
+   build-generated equivalents scoped to WordPress's existing
+   .editor-styles-wrapper. No new JS or admin-wide styling is required.
+   Document-wide layer names and keyframes are not selector-isolated.
+
+The theme intentionally uses independent editorial layout widths of 65ch/72rem;
+these are reference-theme layout choices, not new framework geometry tokens.
+Dynamic UIBMS palette swatches in the WordPress color picker, appearance
+settings UI, outline variants, touch-state parity and custom style variations
+remain future integration work. The core is not changed. The theme and bridge
+are experimental pending the real WordPress smoke checks and wider testing.
+
+See [WordPress global styles](https://developer.wordpress.org/themes/global-settings-and-styles/styles/applying-styles/)
+and [editor asset loading](https://developer.wordpress.org/block-editor/how-to-guides/enqueueing-assets-in-the-editor/).

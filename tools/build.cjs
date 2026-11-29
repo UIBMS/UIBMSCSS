@@ -164,5 +164,13 @@ if (process.argv.includes('--wordpress-draft')) {
         fs.writeFileSync(path.join(output, name + '.css'), serialize(ast, false));
         fs.writeFileSync(path.join(output, name + '.min.css'), serialize(ast, true));
     }
-    console.log('Generated four experimental WordPress stylesheets (not part of the core distributions).');
+    require('./wordpress-theme.cjs')({
+        root, src, read, serialize, output,
+        core: files.get('uibms.min.css'),
+        adapter: serialize(wordpress, true),
+        editorCore: scoped(core),
+        editorAdapter: scoped(wordpress),
+        scope
+    });
+    console.log('Generated four experimental WordPress stylesheets and the reference theme (not part of the core distributions).');
 }

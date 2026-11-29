@@ -1,0 +1,63 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.9/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "color": {
+      "custom": true,
+      "defaultPalette": false,
+      "defaultGradients": false
+    },
+    "typography": {
+      "customFontSize": true
+    },
+    "layout": {
+      "contentSize": "65ch",
+      "wideSize": "72rem"
+    },
+    "spacing": {
+      "blockGap": true,
+      "units": [
+        "px",
+        "em",
+        "rem",
+        "%",
+        "vw",
+        "vh"
+      ]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var(--color-background)",
+      "text": "var(--color-text)"
+    },
+    "typography": {
+      "fontFamily": "var(--font-family)",
+      "fontSize": "var(--font-size)",
+      "lineHeight": "var(--line-height)"
+    },
+    "spacing": {
+      "blockGap": "var(--space)"
+    },
+    "elements": {
+      "link": {
+        "color": {
+          "text": "var(--color-link)"
+        }
+      }
+    }
+  },
+  "templateParts": [
+    {
+      "name": "header",
+      "title": "Header",
+      "area": "header"
+    },
+    {
+      "name": "footer",
+      "title": "Footer",
+      "area": "footer"
+    }
+  ]
+}

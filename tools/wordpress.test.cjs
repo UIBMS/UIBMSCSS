@@ -12,7 +12,7 @@ native.walkRules(rule => {
     if (!baseline && rule.selector.startsWith(':where(button, input:is(')) baseline = rule;
 });
 mapped.walkRules(rule => {
-    if (!alias && rule.selector === ':where(a.wp-block-button__link)' &&
+    if (!alias && rule.selector.replace(/\s+/g, '') === ':where(.wp-block-button__link:not(button,input))' &&
         rule.nodes.some(n => n.type === 'decl' && n.prop === '--_uibms-button-fill')) alias = rule;
 });
 const declarations = rule => rule.nodes.filter(n => n.type === 'decl').map(n => [n.prop,n.value.replace(/\s+/g,' '),!!n.important]);

@@ -2,9 +2,9 @@
    The packager generates component aliases from the maintained native rules. */
 @layer defaults {
 
-    /* WordPress button links are anchors. Keep their navigation semantics,
+    /* WordPress button links are anchors or editable elements. Keep their semantics,
        but make the core button's min-block-size and padding effective. */
-    :where(a.wp-block-button__link:not([hidden])) {
+    :where(.wp-block-button__link:not(button, input, [hidden])) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
