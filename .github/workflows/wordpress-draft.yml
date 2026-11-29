@@ -9,6 +9,8 @@ on:
       - 'extensions/wordpress/**'
       - 'examples/wordpress.html'
       - 'tests/wordpress.py'
+      - 'tests/wordpress-theme.py'
+      - 'tests/wordpress-blocks.html'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
 
@@ -54,4 +56,94 @@ jobs:
         with:
           name: wordpress-draft-${{ matrix.browser }}
           path: extensions/wordpress/generated/
+          if-no-files-found: warn
+
+  reference-theme:
+    name: WordPress 6.9 reference theme (frontend and editor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: uibms-ci-root
+          MYSQL_DATABASE: wordpress
+          MYSQL_USER: wordpress
+          MYSQL_PASSWORD: uibms-ci-db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      WP_ROOT: ${{ runner.temp }}/uibms-wp
+      WP_BASE: http://127.0.0.1:8080
+      WP_TEST_USER: uibms-test
+      WP_TEST_PASSWORD: uibms-local-test-password
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, mbstring
+          coverage: none
+      - name: Build and lint the reference theme
+        run: |
+          npm --prefix tools install --no-audit --no-fund
+          npm --prefix tools run test:wordpress
+          php -l extensions/wordpress/generated/uibms-reference/functions.php
+          cd extensions/wordpress/generated
+          zip -qr uibms-reference.zip uibms-reference
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uibms-reference-theme
+          path: extensions/wordpress/generated/uibms-reference.zip
+          if-no-files-found: error
+      - name: Install isolated WordPress test site
+        run: |
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          wp() { php "$RUNNER_TEMP/wp-cli.phar" --path="$WP_ROOT" "$@"; }
+          mkdir -p "$WP_ROOT"
+          wp core download --version=6.9
+          wp config create --dbname=wordpress --dbuser=wordpress --dbpass=uibms-ci-db --dbhost=127.0.0.1:3306
+          wp core install --url="$WP_BASE" --title="UIBMS Reference Test" --admin_user="$WP_TEST_USER" --admin_password="$WP_TEST_PASSWORD" --admin_email=test@example.invalid --skip-email
+          cp -R extensions/wordpress/generated/uibms-reference "$WP_ROOT/wp-content/themes/"
+          wp theme activate uibms-reference
+          wp theme is-active uibms-reference
+          wp eval 'if (!wp_is_block_theme()) { throw new Exception("Expected block theme"); }'
+          page_id=$(wp post create --post_type=page --post_status=publish --post_title="Compatibility fixture" --post_content="$(cat tests/wordpress-blocks.html)" --porcelain)
+          wp option update show_on_front page
+          wp option update page_on_front "$page_id"
+          echo "WP_TEST_PAGE=$page_id" >> "$GITHUB_ENV"
+          php -S 127.0.0.1:8080 -t "$WP_ROOT" > "$RUNNER_TEMP/wordpress-http.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$WP_BASE/" >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/wordpress-http.log"
+          exit 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify the actual WordPress frontend and Gutenberg editor
+        run: python tests/wordpress-theme.py
+      - name: Preserve WordPress integration diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordpress-reference-diagnostics
+          path: |
+            wordpress-reference-*.png
+            ${{ runner.temp }}/wordpress-http.log
           if-no-files-found: warn
