@@ -28,7 +28,7 @@
     }
   }
   :where(.progress-ring-track) { stroke:var(--color-border); }
-  :where(.progress-ring-fill) { stroke:var(--dashboard-ring-ink,var(--color-accent));stroke-linecap:round; }
+  :where(.progress-ring-fill) { stroke:var(--dashboard-ring-ink,var(--color-accent-ink,var(--color-accent)));stroke-linecap:round; }
   :where(.progress-ring-value) { font-weight:650;font-variant-numeric:tabular-nums;font-size:var(--dashboard-ring-value-size,1.15em); }
   :where(.progress-ring-face[hidden]) { display:none !important; }
 }

@@ -41,13 +41,14 @@
   gap: calc(var(--space) * 0.25);
   padding-inline: max(calc(var(--space) * 0.5), calc(var(--radius) - var(--border-width)));
   background: transparent;
+  color: var(--color-text);
   border-color: transparent;
   text-align: start;
   white-space: nowrap;
 }
 
 #table-demo :where(th > button:is(:hover, :focus-visible)) {
-  background: var(--color-surface);
+  background: color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-hover-strength));
 }
 
 #table-demo :where(th > button > span[aria-hidden="true"]) {

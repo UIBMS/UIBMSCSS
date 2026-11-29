@@ -80,7 +80,7 @@
 }
 :where([data-uibms-form-options] button) { background:transparent;color:inherit;box-shadow:none;translate:none; }
 :where([data-uibms-form-options] button[aria-pressed=true]) { font-weight:700; }
-:where([data-uibms-form-options]:not([data-uibms-selection-host]) button[aria-pressed=true]) { background:var(--color-surface-subtle,Canvas);color:var(--color-text,CanvasText); }
+:where([data-uibms-form-options]:not([data-uibms-selection-host]) button[aria-pressed=true]) { background:var(--color-selection,var(--color-surface-subtle,Canvas));color:var(--color-text,CanvasText); }
 :where([data-uibms-form-options] button:disabled) { opacity:.42;cursor:not-allowed; }
 :where([data-uibms-form-weekdays],[data-uibms-form-week]) { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--_uibms-picker-grid-gap);text-align:center; }
 :where([data-uibms-form-weekdays]) { font-size:.875em; }
@@ -91,3 +91,9 @@
 
 
 :where([data-uibms-form-popup][data-effects="none"]) { animation:none; }
+
+@media (hover:hover) {
+  :where([data-uibms-form-options] button:not(:disabled):hover) { background-color:color-mix(in oklab,var(--color-surface,Canvas),var(--color-text,CanvasText) var(--_uibms-hover-strength,5%)); }
+  :where([data-uibms-form-options]:not([data-uibms-selection-host]) button[aria-pressed=true]:not(:disabled):hover) { background-color:color-mix(in oklab,var(--color-selection,var(--color-surface-subtle,Canvas)),var(--color-text,CanvasText) var(--_uibms-hover-strength,5%)); }
+}
+:where([data-uibms-form-options] button:not(:disabled):active) { background-color:color-mix(in oklab,var(--color-surface,Canvas),var(--color-text,CanvasText) var(--_uibms-press-strength,12%)); }

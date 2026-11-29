@@ -74,7 +74,7 @@ export function renderTableDemo(base, appearance) {
         ).join('')}
       </fieldset>
     </details>
-    <div><button type="button" id="table-reset">Reset table</button></div>
+    <div><button type="button" data-variant="secondary" id="table-reset">Reset table</button></div>
   </form>
   <p id="table-count" role="status"></p>
   <div role="region" aria-label="Scrollable contacts table" tabindex="0">

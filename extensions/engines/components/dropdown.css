@@ -65,11 +65,11 @@
     & :where([role="menuitem"]:focus-visible) { background-color:var(--color-surface-subtle);outline:2px solid var(--color-focus);outline-offset:-2px; }
     @media (hover:hover) {
       & :where([role="menuitem"]:not(:disabled,[aria-disabled="true"]):hover) {
-        background-color:color-mix(in oklab,var(--color-surface) 94%,var(--color-text));color:var(--color-text);border-color:transparent;text-decoration:none;
+        background-color:color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-hover-strength,5%));color:var(--color-text);border-color:transparent;text-decoration:none;
       }
     }
     & :where([role="menuitem"]:not(:disabled,[aria-disabled="true"]):active) {
-      background-color:var(--color-loud,var(--color-accent));color:var(--color-on-loud,var(--color-on-accent));border-color:transparent;box-shadow:none;
+      background-color:color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-press-strength,12%));color:var(--color-text);border-color:transparent;box-shadow:none;
     }
     & :where([role="menuitem"]:is(:disabled,[aria-disabled="true"])) { background:transparent;color:var(--color-text-muted);border-color:transparent;cursor:not-allowed; }
     & :where([role="separator"]) { margin:calc(var(--space) * .2) 0; }

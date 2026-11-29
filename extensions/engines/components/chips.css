@@ -51,7 +51,7 @@
     }
   }
   :where(.chip > button:not(:disabled):active,.chips > li > button[name="remove-chip"]:not(:disabled):active) {
-    background-color:var(--color-loud,var(--color-accent));color:var(--color-on-loud,var(--color-on-accent));
+    background-color:color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-press-strength,12%));color:var(--color-text);
   }
 }
 @media (forced-colors:active) {

@@ -23,7 +23,7 @@
     :where(strong, b) { font-weight: 700; }
 
     :where(mark) {
-        background-color: var(--color-surface-subtle);
+        background-color: var(--color-selection);
         color: var(--color-text);
         text-decoration: underline;
         text-decoration-color: var(--color-border);

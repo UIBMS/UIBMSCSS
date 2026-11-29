@@ -48,9 +48,9 @@
   :where(.toast) {
     & :where(button) { background-color:transparent;color:var(--color-text);border-color:transparent; }
     @media (hover:hover) {
-      & :where(button:hover) { background-color:color-mix(in oklab,var(--color-surface) 94%,var(--color-text));color:var(--color-text);border-color:transparent; }
+      & :where(button:hover) { background-color:color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-hover-strength,5%));color:var(--color-text);border-color:transparent; }
     }
-    & :where(button:active) { background-color:var(--color-loud,var(--color-accent));color:var(--color-on-loud,var(--color-on-accent)); }
+    & :where(button:active) { background-color:color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-press-strength,12%));color:var(--color-text); }
   }
 }
 @media (prefers-reduced-motion:no-preference) {

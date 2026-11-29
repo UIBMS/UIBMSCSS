@@ -343,13 +343,15 @@ Use meaningful foundational color roles, native computational relationships wher
 - Define coordinated color identities rather than requiring extensive predefined numerical color scales.
 - Use modern interoperable native CSS color capabilities, including OKLCH, OKLAB, color-mix(), light-dark(), currentColor and system colors, where technically appropriate.
 - **OKLCH palette source (approved 2026-11-29):** author all maintained palette color roles and root defaults in OKLCH. Convert the original sRGB palettes without changing their intended rendered colors, role assignments or light/dark relationships. Preserve numerical precision and verify actual rendered color equivalence; do not compare CSSOM serialization strings to infer a visual change. Existing expressive palettes remain experimental until separately approved for distribution.
+- **Functional color foundation (approved 2026-11-29; supersedes the earlier requirement to preserve Natural's exact sRGB colors).** Color follows functionality, semantic meaning and visual hierarchy; no framework-mandated 60/30/10 ratio or other color-area quota. Natural is the first redesigned palette: pure white page, card, panel, header, sidebar and field surfaces in light mode; achromatic dark surfaces in dark mode; achromatic text, borders, dividers and shadows. Supporting neutral tints are reserved for feedback, disabled controls and code/table structure. A yellow primary accent identifies actions, while contrast-appropriate accent ink serves links and thin/functional indicators. Selected states use a derived tint and non-color state cues. Semantic success, warning, danger and information remain independent. Other palette identities remain available pending separate review; their shared interaction logic is not palette-specific.
+- **Action appearance:** native buttons default to the full primary accent with on-accent text. Local data-variant="secondary" uses the neutral surface; data-variant="flat" uses transparent resting fill and neutral interaction feedback. File selector buttons remain secondary. Derive hover and press with 5% and 12% OKLab mixes toward black for primary, or local foreground for neutral actions; hue continuity is preserved. Use existing neutral functional borders, keep focus, disabled/validation semantics and geometry independent, and verify rendered contrast across all states. Navigation, tabs, menus and other low-emphasis controls use neutral tonal feedback rather than a palette-wide hue jump. No new layout classes or color runtime.
 - Use native slash alpha in OKLCH for explicitly translucent colors, and derive dependent opacity variants with color-mix() or supported relative color syntax. Preserve the existing interpolation/compositing space where needed for visual equivalence; do not replace transparent borders with whole-element opacity. Recheck contrast against the actual composited background. Native color inputs, external assets, test reference values and consumer overrides may retain their appropriate color formats.
 - Support contextual inheritance, themes, palettes and effects through the approved token architecture.
 - Prioritize applicable WCAG 2.2 AAA accessibility requirements for framework-provided defaults and supported color combinations over automatic color generation. Mathematical derivation does not by itself establish accessible contrast.
 - Verify actual foreground/background combinations and interaction states, including those affected by derived colors, translucency or effects.
 - Preserve developer customization, meaningful tokenization and minimal duplication.
 
-The exact color roles, token inventory, identifiers, values, palette definitions, computation strategies, theme composition rules and verification methods remain open. Illustrative palettes and CSS are not approved implementations.
+The functional Natural foundation and button appearance rules above are approved; the remaining alternative palette redesigns and optional complementary accent values remain open. Illustrative palettes and CSS do not override these contracts.
 
 ### TOK-006 — Independent themes and coordinated palettes
 
@@ -536,6 +538,8 @@ Allow developers to retain, replace, extend, restore or disable optional default
 The illustrative individual attribute values default and none, and effect names such as glow, are not finalized public API identifiers. Exact syntax, handling of invalid or contradictory combinations, precedence and implementation remain open.
 
 ### DAT-006 — Purpose-driven foundational public attribute catalog
+
+The approved local `data-variant` action appearance (TOK-005, 2026-11-29) is a component-local choice, not a global Appearance profile or an inherited effect channel. Secondary and flat are recognized on native action buttons; omission selects the primary appearance.
 
 Status: approved — Option C, 2026-11-24.
 
@@ -1127,7 +1131,7 @@ Implement the exact 13-class catalog approved in CLS-003 using native CSS in the
 | center | Centers content and items using native place-content/place-items. Uses Grid on its own; complements an existing primary layout without replacing its display mode. Native item sizing and margins still apply. |
 | container | Fluid inline width, centered with logical margins, a 72rem initial maximum and --space horizontal padding. |
 | card | Self-contained surface with --color-surface, --shadow, contextual text/border/padding and twice --radius. |
-| panel | Subtle structured surface using --color-surface-subtle, with shared text/border/padding and twice --radius, without adding a shadow. |
+| panel | Structured surface using --color-panel (Natural shares the card surface), with shared text/border/padding and twice --radius, without adding a shadow. |
 | lead | Introductory typography at 1.125em, existing line-height and reading-width tokens; inherits foreground color. |
 | truncate | Single-line ellipsis for constrained block or appropriate layout items. Retains full DOM text and restores ordinary wrapping when focus is within the element. Important text must remain available through an accessible alternative such as a disclosure, including on touch devices. |
 | visually-hidden | One-pixel clipped content that remains available to assistive technology; the hiding rules stop applying while focus is within the element, supporting focusable skip links and wrappers. Never use this to hide information from assistive technology or to replace the native hidden attribute. |

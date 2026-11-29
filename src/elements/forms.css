@@ -4,7 +4,7 @@
         [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="image"]),
         select, textarea) {
         color: var(--color-text);
-        background-color: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
+        background-color: var(--color-field);
         border: var(--border-width) solid var(--color-border-strong);
         border-radius: var(--radius);
         --_uibms-field-block-padding: calc(var(--space) * 0.5);
@@ -60,7 +60,7 @@
         max-inline-size: 100%;
 
         &:where([type="checkbox"], [type="radio"], [type="range"]) {
-            accent-color: var(--color-accent);
+            accent-color: var(--color-accent-ink, var(--color-accent));
             vertical-align: middle;
         }
 
@@ -182,9 +182,10 @@
                 white-space: normal;
                 overflow-wrap: anywhere;
 
-                &:where(:checked, :not(:disabled):hover) {
-                    background-color: color-mix(in oklab, var(--color-surface), var(--color-accent) 12%);
+                &:where(:not(:disabled):hover) {
+                    background-color: color-mix(in oklab, var(--color-surface), var(--color-text) var(--_uibms-hover-strength));
                 }
+                &:where(:checked) { background-color: var(--color-selection); font-weight: 650; }
             }
 
             /* Only direct edge options share the picker corners. */

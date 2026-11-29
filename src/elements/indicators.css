@@ -1,7 +1,7 @@
 @layer defaults {
 
     :where(progress, meter) {
-        accent-color: var(--color-accent);
+        accent-color: var(--color-accent-ink, var(--color-accent));
         max-inline-size: 100%;
         block-size: 1em;
         vertical-align: middle;
@@ -25,11 +25,11 @@
 
             :where(progress[value])::-webkit-progress-bar { background: transparent; }
             :where(progress[value])::-webkit-progress-value {
-                background-color: var(--color-accent);
+                background-color: var(--color-accent-ink, var(--color-accent));
                 border-radius: max(0px, calc(var(--_uibms-indicator-radius) - var(--border-width)));
             }
             :where(progress[value])::-moz-progress-bar {
-                background-color: var(--color-accent);
+                background-color: var(--color-accent-ink, var(--color-accent));
                 border-radius: max(0px, calc(var(--_uibms-indicator-radius) - var(--border-width)));
             }
             :where(meter)::-webkit-meter-bar { background: transparent; border: 0; border-radius: 0; }

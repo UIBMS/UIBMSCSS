@@ -14,19 +14,19 @@
       box-shadow:none;
     }
     & > :where(button[role="tab"][aria-selected="true"]) {
-      background-color:var(--color-surface-subtle);border-color:var(--color-border);font-weight:650;
+      background-color:var(--color-selection,var(--color-surface-subtle));border-color:var(--color-border);font-weight:650;
     }
     @media (hover:hover) {
       & > :where(button[role="tab"]:not(:disabled,[aria-disabled="true"]):hover) {
-        background-color:color-mix(in oklab,var(--color-surface) 94%,var(--color-text));
+        background-color:color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-hover-strength,5%));
         color:var(--color-text);border-color:var(--color-border-subtle);
       }
       & > :where(button[role="tab"][aria-selected="true"]:not(:disabled,[aria-disabled="true"]):hover) {
-        background-color:color-mix(in oklab,var(--color-surface-subtle) 94%,var(--color-text));
+        background-color:color-mix(in oklab,var(--color-selection,var(--color-surface-subtle)),var(--color-text) var(--_uibms-hover-strength,5%));
       }
     }
     & > :where(button[role="tab"]:not(:disabled,[aria-disabled="true"]):active) {
-      background-color:var(--color-loud,var(--color-accent));color:var(--color-on-loud,var(--color-on-accent));border-color:transparent;box-shadow:none;
+      background-color:color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-press-strength,12%));color:var(--color-text);border-color:transparent;box-shadow:none;
     }
     & > :where(button[role="tab"]:is(:disabled,[aria-disabled="true"])) {
       background-color:transparent;color:var(--color-text-muted);border-color:transparent;cursor:not-allowed;

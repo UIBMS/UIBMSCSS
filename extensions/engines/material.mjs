@@ -384,7 +384,7 @@ const engine = (function materialEngine() {
       const segment=s.target.matches('input[type=radio]')&&group.matches('.segmented[role=radiogroup]');
       const rad=segment?radius(s.target.closest('label')||s.target,w,h):s.target.matches('input[type=radio]')?Math.min(w,h)/2:radius(s.target,w,h);
       const d=contour(w,h,rad,x,y,clamp(s.f,-1.1,1.1),s.skew,config.amplitude,config.maximum);
-      s.layer.style.setProperty('--_uibms-material-base-color',s.target.matches('input[type=radio]')&&!segment?'var(--color-accent)':'var(--color-surface-subtle)');
+      s.layer.style.setProperty('--_uibms-material-base-color',s.target.matches('input[type=radio]')&&!segment?'var(--color-accent-ink,var(--color-accent))':'var(--color-selection,var(--color-surface-subtle))');
       s.layer.style.setProperty('--_uibms-material-border-color','var(--color-border-subtle)');
       s.layer.style.setProperty('--_uibms-material-border-width','var(--border-width)');
       s.layer.style.setProperty('--_uibms-material-force',String(s.f));

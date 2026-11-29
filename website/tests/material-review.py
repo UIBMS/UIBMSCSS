@@ -499,7 +499,7 @@ try:
             check(rest!=hover,"subtle hover "+palette,[rest,hover])
             page.mouse.down()
             active=button.evaluate("e=>getComputedStyle(e).backgroundColor")
-            check(active!=hover and active!=rest,"loud pressed colour "+palette,[rest,hover,active])
+            check(active!=hover and active!=rest,"derived pressed colour "+palette,[rest,hover,active])
             page.mouse.up()
             check_width(page,"expressive "+palette)
         # Discover every page from the generated navigation/search catalog rather
@@ -1397,7 +1397,7 @@ try:
         account.evaluate(finish_tint)
         hover=account.evaluate(button_color)
         check(min(rest)>200 and max(abs(a-b) for a,b in zip(rest,hover)) in range(1,25),
-              "light buttons use close surface tints",[rest,hover])
+              "secondary buttons use close neutral surface tints",[rest,hover])
 
         account.click()
         menu=cp.locator("#admin-account-menu")

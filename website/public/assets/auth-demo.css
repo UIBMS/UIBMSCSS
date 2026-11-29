@@ -5,7 +5,7 @@ body {
   min-block-size: 100svh;
   display: grid;
   grid-template-rows: auto 1fr;
-  background: var(--color-surface-subtle);
+  background: var(--color-background);
 }
 
 #auth-header {
@@ -31,7 +31,7 @@ body {
   align-items: center;
   justify-items: center;
   padding: var(--space);
-  background: radial-gradient(ellipse at top, color-mix(in oklab, var(--color-accent) 13%, transparent), transparent 70%);
+  background: var(--color-background);
 }
 
 #auth-main > .card {
@@ -73,7 +73,7 @@ body {
   display: block;
   padding: calc(var(--space) * .75);
   background: var(--color-surface-subtle);
-  border-inline-start: calc(3 * var(--border-width)) solid var(--color-accent);
+  border-inline-start: calc(3 * var(--border-width)) solid var(--color-accent-ink);
 }
 
 #auth-main footer { margin-block-start: var(--space); }

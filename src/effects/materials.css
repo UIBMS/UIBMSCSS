@@ -42,7 +42,7 @@
 
             &:where([data-effect~="matte"]) {
                 --_effect-depth: 0 0 0 transparent;
-                background-color: var(--color-surface-subtle);
+                background-color: var(--color-panel, var(--color-surface-subtle));
             }
         }
 

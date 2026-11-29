@@ -15,19 +15,25 @@
     @scope (:where([data-uibms]:not([data-uibms] [data-uibms]))) {
         :where(:scope,:scope *):where(:scope) {
             color-scheme: light dark;
-            --color-background: light-dark(oklch(97.22948% 0.00740438 260.731528), oklch(21.482038% 0.00491978 145.401346));
-            --color-surface: light-dark(oklch(99.999999% 0 0), oklch(26.025793% 0.00703114 145.369523));
-            --color-surface-subtle: light-dark(oklch(95.291262% 0.01253726 255.50596), oklch(30.510676% 0.00676042 145.407087));
-            --color-text: light-dark(oklch(29.365713% 0.04538195 262.787466), oklch(96.855391% 0.00410022 121.5607));
-            --color-text-muted: light-dark(oklch(46.738469% 0.04395156 258.343063), oklch(82.736281% 0.01182012 128.620539));
-            --color-accent: light-dark(oklch(48.435041% 0.11229445 256.539369), oklch(89.576093% 0.01425782 138.713984));
-            --color-on-accent: light-dark(oklch(99.999999% 0 0), oklch(26.230564% 0.0056682 121.841815));
-            --color-border-strong: light-dark(oklch(62.64848% 0.0370643 259.394757), oklch(67.753055% 0.01652011 136.111362));
-            --color-focus: light-dark(oklch(50.22004% 0.13119813 257.072717), oklch(87.180601% 0.05385949 246.730709));
+            --_uibms-hover-strength: 5%;
+            --_uibms-press-strength: 12%;
+            --color-background: light-dark(oklch(100% 0 0), oklch(20.462653% 0 0));
+            --color-surface: light-dark(oklch(100% 0 0), oklch(25.196475% 0 0));
+            --color-surface-subtle: light-dark(oklch(96.715329% 0 0), oklch(30.918563% 0 0));
+            --color-text: light-dark(oklch(20.462653% 0 0), oklch(97.015077% 0 0));
+            --color-text-muted: light-dark(oklch(43.860476% 0 0), oklch(79.837237% 0 0));
+            --color-accent: light-dark(oklch(83.771849% 0.17119772 88.66836), oklch(83.771849% 0.17119772 88.66836));
+            --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
+            --color-border-strong: light-dark(oklch(39.792681% 0 0), oklch(80.465802% 0 0));
+            --color-focus: light-dark(oklch(37.149494% 0 0), oklch(92.190601% 0 0));
             --color-success: light-dark(oklch(40.093766% 0.07884396 153.097195), oklch(87.296439% 0.058666 152.674204));
             --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
             --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
             --color-info: light-dark(oklch(48.435041% 0.11229445 256.539369), oklch(87.180601% 0.05385949 246.730709));
+            --color-panel: var(--color-surface);
+            --color-field: var(--color-surface);
+            --color-accent-ink: light-dark(oklch(41% 0.085 88.66836), var(--color-accent));
+            --color-selection: color-mix(in oklab, var(--color-surface), var(--color-accent) 18%);
         }
     }
 }
@@ -65,7 +71,7 @@
             --_uibms-shadow-scale: 1;
         }
         :where(:scope,:scope *):where(:scope,[data-shadow="none"],[data-shadow="subtle"],[data-shadow="default"],[data-shadow="strong"]) {
-            --shadow: 0 calc(0.2rem * var(--_uibms-shadow-scale)) calc(0.9rem * var(--_uibms-shadow-scale)) light-dark( oklch(29.365713% 0.04538195 262.787466 / calc(0.08 * var(--_uibms-shadow-scale))), oklch(0% 0 0 / min(0.55, calc(0.35 * var(--_uibms-shadow-scale)))) );
+            --shadow: 0 calc(0.2rem * var(--_uibms-shadow-scale)) calc(0.9rem * var(--_uibms-shadow-scale)) light-dark( oklch(0% 0 0 / calc(0.08 * var(--_uibms-shadow-scale))), oklch(0% 0 0 / min(0.55, calc(0.35 * var(--_uibms-shadow-scale)))) );
         }
     }
 }
@@ -94,19 +100,23 @@
 @layer configuration {
     @scope (:where([data-uibms]:not([data-uibms] [data-uibms]))) {
         :where(:scope,:scope *):where([data-palette="default"],[data-palette="natural"]) {
-            --color-background: light-dark(oklch(97.22948% 0.00740438 260.731528), oklch(21.482038% 0.00491978 145.401346));
-            --color-surface: light-dark(oklch(99.999999% 0 0), oklch(26.025793% 0.00703114 145.369523));
-            --color-surface-subtle: light-dark(oklch(95.291262% 0.01253726 255.50596), oklch(30.510676% 0.00676042 145.407087));
-            --color-accent: light-dark(oklch(48.435041% 0.11229445 256.539369), oklch(89.576093% 0.01425782 138.713984));
-            --color-on-accent: light-dark(oklch(99.999999% 0 0), oklch(26.230564% 0.0056682 121.841815));
-            --color-text: light-dark(oklch(29.365713% 0.04538195 262.787466), oklch(96.855391% 0.00410022 121.5607));
-            --color-text-muted: light-dark(oklch(46.738469% 0.04395156 258.343063), oklch(82.736281% 0.01182012 128.620539));
-            --color-border-strong: light-dark(oklch(62.64848% 0.0370643 259.394757), oklch(67.753055% 0.01652011 136.111362));
-            --color-focus: light-dark(oklch(50.22004% 0.13119813 257.072717), oklch(87.180601% 0.05385949 246.730709));
+            --color-background: light-dark(oklch(100% 0 0), oklch(20.462653% 0 0));
+            --color-surface: light-dark(oklch(100% 0 0), oklch(25.196475% 0 0));
+            --color-surface-subtle: light-dark(oklch(96.715329% 0 0), oklch(30.918563% 0 0));
+            --color-accent: light-dark(oklch(83.771849% 0.17119772 88.66836), oklch(83.771849% 0.17119772 88.66836));
+            --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
+            --color-text: light-dark(oklch(20.462653% 0 0), oklch(97.015077% 0 0));
+            --color-text-muted: light-dark(oklch(43.860476% 0 0), oklch(79.837237% 0 0));
+            --color-border-strong: light-dark(oklch(39.792681% 0 0), oklch(80.465802% 0 0));
+            --color-focus: light-dark(oklch(37.149494% 0 0), oklch(92.190601% 0 0));
             --color-success: light-dark(oklch(40.093766% 0.07884396 153.097195), oklch(87.296439% 0.058666 152.674204));
             --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
             --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
             --color-info: light-dark(oklch(48.435041% 0.11229445 256.539369), oklch(87.180601% 0.05385949 246.730709));
+            --color-panel: var(--color-surface);
+            --color-field: var(--color-surface);
+            --color-accent-ink: light-dark(oklch(41% 0.085 88.66836), var(--color-accent));
+            --color-selection: color-mix(in oklab, var(--color-surface), var(--color-accent) 18%);
         }
     }
 }
@@ -291,6 +301,10 @@
             outline-offset: 3px;
             scroll-margin-block-start: var(--space);
         }
+        :where(:scope,:scope *):where(*)::selection {
+            background-color: var(--color-selection);
+            color: var(--color-text);
+        }
         :where(:scope,:scope *):where(hr) {
             border: 0;
             border-block-start: var(--border-width) solid var(--color-border-subtle);
@@ -335,7 +349,7 @@
             font-weight: 700;
         }
         :where(:scope,:scope *):where(mark) {
-            background-color: var(--color-surface-subtle);
+            background-color: var(--color-selection);
             color: var(--color-text);
             text-decoration: underline;
             text-decoration-color: var(--color-border);
@@ -351,7 +365,7 @@
 @layer defaults {
     @scope (:where([data-uibms]:not([data-uibms] [data-uibms]))) {
         :where(:scope,:scope *):where(a[href]) {
-            color: var(--color-accent);
+            color: var(--color-accent-ink, var(--color-accent));
             text-decoration: underline;
             text-decoration-thickness: max(1px, 0.08em);
             text-underline-offset: 0.15em;
@@ -374,9 +388,12 @@
 @layer defaults {
     @scope (:where([data-uibms]:not([data-uibms] [data-uibms]))) {
         :where(:scope,:scope *):where(button,input:is([type="button"],[type="submit"],[type="reset"])),:where(:scope,:scope *) :where(input[type="file"])::file-selector-button {
-            background-color: color-mix(in oklab, var(--color-surface), var(--color-accent) 9%);
-            color: var(--color-text);
-            border: var(--border-width) solid var(--color-border);
+            --_uibms-button-fill: var(--color-accent);
+            --_uibms-button-ink: var(--color-on-accent);
+            --_uibms-button-shade: oklch(0% 0 0);
+            background-color: var(--_uibms-button-fill);
+            color: var(--_uibms-button-ink);
+            border: var(--border-width) solid var(--color-border-strong);
             border-radius: var(--radius);
             padding: calc(var(--space) * 0.5) var(--space);
             padding-inline: max(var(--space), calc(var(--radius) - var(--border-width)));
@@ -387,6 +404,15 @@
             max-inline-size: 100%;
             font-weight: 600;
             cursor: pointer;
+        }
+        :where(:scope,:scope *):where(button,input:is([type="button"],[type="submit"],[type="reset"])):where([data-variant="secondary"],[data-variant="flat"]),:where(:scope,:scope *) :where(input[type="file"])::file-selector-button {
+            --_uibms-button-fill: var(--color-surface);
+            --_uibms-button-ink: var(--color-text);
+            --_uibms-button-shade: var(--color-text);
+        }
+        :where(:scope,:scope *):where(button,input:is([type="button"],[type="submit"],[type="reset"])):where([data-variant="flat"]) {
+            background-color: transparent;
+            border-color: transparent;
         }
         :where(:scope,:scope *):where(button:has(>svg[aria-hidden="true"][viewBox]:not([width],[height]))) {
             display: inline-flex;
@@ -420,11 +446,11 @@
         }
         @media (hover: hover) {
             :where(:scope,:scope *):where(button,input:is([type="button"],[type="submit"],[type="reset"])):where(:not(:disabled,[aria-disabled="true"]):hover),:where(:scope,:scope *) :where(input[type="file"]:not(:disabled):hover)::file-selector-button {
-                background-color: color-mix(in oklab, var(--color-surface), var(--color-accent) 16%);
+                background-color: color-mix(in oklab, var(--_uibms-button-fill), var(--_uibms-button-shade) var(--_uibms-hover-strength));
             }
         }
-        :where(:scope,:scope *):where(button,input:is([type="button"],[type="submit"],[type="reset"])):where(:not(:disabled,[aria-disabled="true"]):active) {
-            background-color: color-mix(in oklab, var(--color-surface), var(--color-accent) 23%);
+        :where(:scope,:scope *):where(button,input:is([type="button"],[type="submit"],[type="reset"])):where(:not(:disabled,[aria-disabled="true"]):active),:where(:scope,:scope *) :where(input[type="file"]:not(:disabled):active)::file-selector-button {
+            background-color: color-mix(in oklab, var(--_uibms-button-fill), var(--_uibms-button-shade) var(--_uibms-press-strength));
             box-shadow: inset 0 1px 2px color-mix(in oklab, var(--color-text) 14%, transparent);
         }
         :where(:scope,:scope *):where(button,input:is([type="button"],[type="submit"],[type="reset"])):where(:disabled,[aria-disabled="true"]),:where(:scope,:scope *) :where(input[type="file"]:disabled)::file-selector-button {
@@ -439,7 +465,7 @@
     @scope (:where([data-uibms]:not([data-uibms] [data-uibms]))) {
         :where(:scope,:scope *):where(input:not([type="hidden"],[type="button"],[type="submit"],[type="reset"],[type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="image"]),select,textarea) {
             color: var(--color-text);
-            background-color: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
+            background-color: var(--color-field);
             border: var(--border-width) solid var(--color-border-strong);
             border-radius: var(--radius);
             --_uibms-field-block-padding: calc(var(--space) * 0.5);
@@ -484,7 +510,7 @@
         :where(:scope,:scope *):where(input:is([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="image"])) {
             max-inline-size: 100%;
             &:where([type="checkbox"],[type="radio"],[type="range"]) {
-                accent-color: var(--color-accent);
+                accent-color: var(--color-accent-ink, var(--color-accent));
                 vertical-align: middle;
             }
             &:where([type="checkbox"],[type="radio"],[type="color"]) {
@@ -583,8 +609,12 @@
                     border-radius: var(--radius);
                     white-space: normal;
                     overflow-wrap: anywhere;
-                    &:where(:checked,:not(:disabled):hover) {
-                        background-color: color-mix(in oklab, var(--color-surface), var(--color-accent) 12%);
+                    &:where(:not(:disabled):hover) {
+                        background-color: color-mix(in oklab, var(--color-surface), var(--color-text) var(--_uibms-hover-strength));
+                    }
+                    &:where(:checked) {
+                        background-color: var(--color-selection);
+                        font-weight: 650;
                     }
                 }
                 :where(:scope,:scope *):where(select:not([multiple],[size]:not([size="1"]))>option:first-child) {
@@ -675,12 +705,12 @@
             font-weight: 600;
             @media (hover: hover) {
                 &:where(:hover) {
-                    background-color: color-mix(in oklab, var(--color-surface), var(--color-accent) 7%);
+                    background-color: color-mix(in oklab, var(--color-surface), var(--color-text) var(--_uibms-hover-strength));
                 }
             }
             &:where(details[open]>*) {
                 border-block-end: var(--border-width) solid var(--color-border);
-                color: var(--color-accent);
+                color: var(--color-accent-ink, var(--color-accent));
             }
         }
         :where(:scope,:scope *):where(details>summary) {
@@ -733,7 +763,7 @@
 @layer defaults {
     @scope (:where([data-uibms]:not([data-uibms] [data-uibms]))) {
         :where(:scope,:scope *):where(progress,meter) {
-            accent-color: var(--color-accent);
+            accent-color: var(--color-accent-ink, var(--color-accent));
             max-inline-size: 100%;
             block-size: 1em;
             vertical-align: middle;
@@ -754,11 +784,11 @@
                     background: transparent;
                 }
                 :where(:scope,:scope *):where(progress[value])::-webkit-progress-value {
-                    background-color: var(--color-accent);
+                    background-color: var(--color-accent-ink, var(--color-accent));
                     border-radius: max(0px, calc(var(--_uibms-indicator-radius) - var(--border-width)));
                 }
                 :where(:scope,:scope *):where(progress[value])::-moz-progress-bar {
-                    background-color: var(--color-accent);
+                    background-color: var(--color-accent-ink, var(--color-accent));
                     border-radius: max(0px, calc(var(--_uibms-indicator-radius) - var(--border-width)));
                 }
                 :where(:scope,:scope *):where(meter)::-webkit-meter-bar {
@@ -944,7 +974,7 @@
     @scope (:where([data-uibms]:not([data-uibms] [data-uibms]))) {
         :where(:scope,:scope *):where(.card:not(.panel),.panel:not(.card)) {
             color: var(--color-text);
-            border: var(--border-width) solid var(--color-border-subtle);
+            border: var(--border-width) solid var(--color-border);
             --_uibms-surface-radius: calc(var(--radius) * 2);
             --_uibms-surface-padding: var(--space);
             border-radius: var(--_uibms-surface-radius);
@@ -970,7 +1000,7 @@
                 box-shadow: var(--shadow);
             }
             &:where(.panel) {
-                background-color: var(--color-surface-subtle);
+                background-color: var(--color-panel, var(--color-surface-subtle));
             }
         }
         :where(:scope,:scope *):where(.card:not(.panel),.panel:not(.card))>:where(.grid:last-child:not(.card,.panel,.flex,.stack,.cluster,.sidebar,.split):has(>:is(.card,.panel)):not(:has(>:not(:is(.card,.panel))))) {
@@ -1074,7 +1104,7 @@
                 }
                 &:where([data-effect~="matte"]) {
                     --_effect-depth: 0 0 0 transparent;
-                    background-color: var(--color-surface-subtle);
+                    background-color: var(--color-panel, var(--color-surface-subtle));
                 }
             }
         }
@@ -1188,7 +1218,7 @@
                 }
                 &:where([data-scroll~="progress"]) {
                     --_scroll-progress: uibms-scoped-scroll-progress;
-                    background-image: linear-gradient(var(--color-accent), var(--color-accent));
+                    background-image: linear-gradient(var(--color-accent-ink, var(--color-accent)), var(--color-accent-ink, var(--color-accent)));
                     background-repeat: no-repeat;
                     background-position: left bottom;
                     background-size: 0% var(--_scroll-thickness, 2px);
@@ -1310,6 +1340,10 @@
             --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
             --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
             --color-info: light-dark(oklch(41.59636% 0.08156687 247.906106), oklch(87.180601% 0.05385949 246.730709));
+            --color-panel: var(--color-surface-subtle);
+            --color-field: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
+            --color-accent-ink: var(--color-accent);
+            --color-selection: var(--color-surface-subtle);
         }
     }
 }
@@ -1337,6 +1371,10 @@
             --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
             --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
             --color-info: light-dark(oklch(41.59636% 0.08156687 247.906106), oklch(87.180601% 0.05385949 246.730709));
+            --color-panel: var(--color-surface-subtle);
+            --color-field: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
+            --color-accent-ink: var(--color-accent);
+            --color-selection: var(--color-surface-subtle);
         }
     }
 }
@@ -1364,6 +1402,10 @@
             --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
             --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
             --color-info: light-dark(oklch(41.59636% 0.08156687 247.906106), oklch(87.180601% 0.05385949 246.730709));
+            --color-panel: var(--color-surface-subtle);
+            --color-field: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
+            --color-accent-ink: var(--color-accent);
+            --color-selection: var(--color-surface-subtle);
         }
     }
 }
@@ -1391,6 +1433,10 @@
             --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
             --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
             --color-info: light-dark(oklch(41.59636% 0.08156687 247.906106), oklch(87.180601% 0.05385949 246.730709));
+            --color-panel: var(--color-surface-subtle);
+            --color-field: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
+            --color-accent-ink: var(--color-accent);
+            --color-selection: var(--color-surface-subtle);
         }
     }
 }
@@ -1418,6 +1464,10 @@
             --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
             --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
             --color-info: light-dark(oklch(41.59636% 0.08156687 247.906106), oklch(87.180601% 0.05385949 246.730709));
+            --color-panel: var(--color-surface-subtle);
+            --color-field: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
+            --color-accent-ink: var(--color-accent);
+            --color-selection: var(--color-surface-subtle);
         }
     }
 }
@@ -1445,6 +1495,10 @@
             --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
             --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
             --color-info: light-dark(oklch(41.59636% 0.08156687 247.906106), oklch(87.180601% 0.05385949 246.730709));
+            --color-panel: var(--color-surface-subtle);
+            --color-field: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
+            --color-accent-ink: var(--color-accent);
+            --color-selection: var(--color-surface-subtle);
         }
     }
 }
@@ -1472,6 +1526,10 @@
             --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
             --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
             --color-info: light-dark(oklch(41.59636% 0.08156687 247.906106), oklch(87.180601% 0.05385949 246.730709));
+            --color-panel: var(--color-surface-subtle);
+            --color-field: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
+            --color-accent-ink: var(--color-accent);
+            --color-selection: var(--color-surface-subtle);
         }
     }
 }

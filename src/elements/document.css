@@ -28,6 +28,11 @@
         scroll-margin-block-start: var(--space);
     }
 
+    :where(*)::selection {
+        background-color: var(--color-selection);
+        color: var(--color-text);
+    }
+
     :where(hr) {
         border: 0;
         border-block-start: var(--border-width) solid var(--color-border-subtle);

@@ -16,6 +16,10 @@
         --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
         --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
         --color-info: light-dark(oklch(41.59636% 0.08156687 247.906106), oklch(87.180601% 0.05385949 246.730709));
+        --color-panel: var(--color-surface-subtle);
+        --color-field: color-mix(in oklab, var(--color-surface), var(--color-surface-subtle) 30%);
+        --color-accent-ink: var(--color-accent);
+        --color-selection: var(--color-surface-subtle);
     }
 }
 @layer defaults.contexts {

@@ -41,7 +41,7 @@
 
             &:where([data-scroll~="progress"]) {
                 --_scroll-progress: uibms-scroll-progress;
-                background-image: linear-gradient(var(--color-accent), var(--color-accent));
+                background-image: linear-gradient(var(--color-accent-ink, var(--color-accent)), var(--color-accent-ink, var(--color-accent)));
                 background-repeat: no-repeat;
                 background-position: left bottom;
                 background-size: 0% var(--_scroll-thickness, 2px);

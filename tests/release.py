@@ -87,7 +87,7 @@ with sync_playwright() as p:
         return 'rgb('+', '.join(map(str,channels[:3]))+')' if channels[3]==255 else str(channels)
     def accent_color(selector): return srgb_color(resolved_color(selector, 'var(--color-accent)'))
     def resting_button_color(selector):
-        return resolved_color(selector, 'color-mix(in oklab, var(--color-surface), var(--color-accent) 9%)')
+        return resolved_color(selector, 'var(--color-accent)')
     def set_attr(selector,key,val): page.locator(selector).first.evaluate('(e,p)=>e.setAttribute(p[0],p[1])',[key,val])
     def hover(selector, expected_translate):
         page.locator(selector).hover()
@@ -101,14 +101,14 @@ with sync_playwright() as p:
                 pre=name+' / '
                 page.set_viewport_size({'width':1280,'height':900});page.mouse.move(1279,899);page.emulate_media(reduced_motion='no-preference',forced_colors='none');load([name],scoped)
                 check(pre+'actual stylesheet loaded',page.evaluate('document.styleSheets[0].cssRules.length > 20'))
-                check(pre+'dark foreground',srgb_color(css('#app','color')),'rgb(244, 245, 242)')
-                check(pre+'dark palette accent',accent_color('#button'),'rgb(172, 221, 245)' if full else 'rgb(216, 223, 214)')
+                check(pre+'dark foreground',srgb_color(css('#app','color')),'rgb(244, 245, 242)' if full else 'rgb(245, 245, 245)')
+                check(pre+'dark palette accent',accent_color('#button'),'rgb(172, 221, 245)' if full else 'rgb(247, 194, 0)')
                 check(pre+'dark palette button surface',css('#button','background-color'),resting_button_color('#button'))
                 check(pre+'nested marker inherits',css('#nested-button','background-color'),css('#button','background-color'))
-                check(pre+'nested light accent independently',accent_color('#light-button'),'rgb(23, 78, 105)' if full else 'rgb(49, 95, 157)')
+                check(pre+'nested light accent independently',accent_color('#light-button'),'rgb(23, 78, 105)' if full else 'rgb(247, 194, 0)')
                 check(pre+'nested light button surface',css('#light-button','background-color'),resting_button_color('#light-button'))
                 check(pre+'unknown palette inherits',css('#unknown-button','background-color'),css('#button','background-color'))
-                check(pre+'palette accent restore',accent_color('#restore'),'rgb(216, 223, 214)')
+                check(pre+'palette accent restore',accent_color('#restore'),'rgb(247, 194, 0)')
                 check(pre+'palette restored button surface',css('#restore','background-color'),resting_button_color('#restore'))
                 check(pre+'compact token',css('#app','--space'),'0.75rem')
                 check(pre+'restore density',css('#restore','--space'),'1rem')
@@ -228,7 +228,59 @@ with sync_playwright() as p:
                     return failures;
                 }''')
                 check(file+' inherited shadow levels and independent material composition',result,[])
-    # Frozen pre-migration sRGB reference: verify every original color role,
+    # Functional Natural foundation: verify actual rendered color pairs and
+    # stable geometry through native hover/press in every principal bundle.
+    page.emulate_media(reduced_motion='reduce',forced_colors='none')
+    for scoped in (False,True):
+        for full in (False,True):
+            for mini in (False,True):
+                file='uibms'+('.scoped' if scoped else '')+('.full' if full else '')+('.min' if mini else '')+'.css'
+                marker='data-uibms' if scoped else ''
+                for scheme in ('light','dark'):
+                    label=file+' Natural '+scheme+' / '
+                    markup=f'<!doctype html><link rel="stylesheet" href="/dist/{file}"><main {marker} data-palette="natural" data-theme="{scheme}" data-effects="none" id="natural"><article class="card" id="natural-card">Card</article><section class="panel" id="natural-panel">Panel</section><input id="natural-field" aria-label="Name"><div class="cluster"><button id="primary">Save</button><button id="secondary" data-variant="secondary">Cancel</button><button id="flat" data-variant="flat">More</button><button id="disabled" disabled>Disabled</button><a id="link" href="#natural">Read guide</a></div></main>'
+                    page.mouse.move(1279,899)
+                    load([file],scoped,markup)
+                    surface='rgb(255, 255, 255)' if scheme=='light' else 'rgb(34, 34, 34)'
+                    check(label+'page foundation',srgb_color(css('#natural','background-color')),'rgb(255, 255, 255)' if scheme=='light' else 'rgb(23, 23, 23)')
+                    for sel in ('#natural-card','#natural-panel','#natural-field','#secondary'):
+                        check(label+sel+' neutral surface',srgb_color(css(sel,'background-color')),surface)
+                    check(label+'full primary accent',srgb_color(css('#primary','background-color')),'rgb(247, 194, 0)')
+                    check(label+'flat resting fill',css('#flat','background-color'),'rgba(0, 0, 0, 0)')
+                    state=page.evaluate('''() => {
+                      const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+                      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+                      const pixel=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data]};
+                      const gray=c=>Math.max(...c.slice(0,3))-Math.min(...c.slice(0,3))<=1;
+                      const s=e=>getComputedStyle(document.querySelector(e));
+                      return ['#natural-card','#natural-panel','#natural-field','#primary','#secondary'].every(e=>gray(pixel(s(e).borderTopColor)))&&gray(pixel(s('#disabled').backgroundColor));
+                    }''')
+                    check(label+'neutral borders and disabled state',state)
+                    contrast='''(selector)=>{
+                      const el=document.querySelector(selector),s=getComputedStyle(el),canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+                      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+                      const pix=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].slice(0,3)};
+                      const lum=v=>v.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+                      const background=s.backgroundColor==='rgba(0, 0, 0, 0)'?getComputedStyle(document.querySelector('#natural')).backgroundColor:s.backgroundColor;
+                      const bg=lum(pix(background)),fg=lum(pix(s.color));
+                      return {contrast:(Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05),lum:bg,width:el.offsetWidth,height:el.offsetHeight};
+                    }'''
+                    check(label+'link text contrast',page.evaluate(contrast,'#link')['contrast']>=7)
+                    for selector in ('#primary','#secondary'):
+                        page.mouse.move(1279,899)
+                        rest=page.evaluate(contrast,selector)
+                        page.locator(selector).hover()
+                        hover_state=page.evaluate(contrast,selector)
+                        page.mouse.down()
+                        try: press=page.evaluate(contrast,selector)
+                        finally: page.mouse.up()
+                        check(label+selector+' AAA label contrast',min(x['contrast'] for x in (rest,hover_state,press))>=7)
+                        expected_darker=selector=='#primary' or scheme=='light'
+                        check(label+selector+' progressive tonal feedback',(rest['lum']>hover_state['lum']>press['lum']) if expected_darker else (rest['lum']<hover_state['lum']<press['lum']))
+                        check(label+selector+' geometry independent of color',len({(x['width'],x['height']) for x in (rest,hover_state,press)})==1)
+    page.mouse.move(1279,899)
+    page.emulate_media(reduced_motion='no-preference',forced_colors='none')
+    # Reference colors: revised Natural plus unchanged legacy palettes; verify every original color role,
     # both schemes, scoped/global adoption, and all border opacity profiles.
     palette_baseline=json.loads((ROOT/'tests'/'palette-baseline.json').read_text())
     for scoped in (False,True):
@@ -266,7 +318,7 @@ with sync_playwright() as p:
             }
             return {count,maxDelta,failures};
         }''',palette_baseline)
-        check(file+' all original palette colors and alpha preserved',result['failures'],[])
+        check(file+' all reference palette colors and alpha preserved',result['failures'],[])
         check(file+' complete palette comparison',result['count'],260)
         print('Palette maximum rendered channel delta',result['maxDelta'],flush=True)
     # All 40 independent extensions in their actual global/scoped and readable/minified files.
