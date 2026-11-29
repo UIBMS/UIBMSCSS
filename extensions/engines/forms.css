@@ -1,12 +1,11 @@
 /* UIBMS optional Form Engine. Internal selectors are not public layout classes. */
-/* A stack is an explicit vertical layout. Keep its field labels and the
-   entire field aligned, without turning checkbox/radio labels into rows
-   of full-width controls or imposing widths on other application layouts. */
-:where(.stack > label:has(> :is(input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="image"]),select,textarea,[data-uibms-form-control]))) {
-  display:flex;flex-direction:column;align-items:stretch;gap:calc(var(--space,1rem)*.25);min-inline-size:0;max-inline-size:100%;
-}
-:where(.stack > label > :is(input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="image"],[type="color"]),select,textarea,[data-uibms-form-control])) {
-  box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:100%;
+/* Native stacked fields are handled by core. Apply the same logical
+   text rail and line-height bound to the optional composite field only. */
+:where(.stack > label, label.stack):where(:not(.grid,.flex,.cluster,.sidebar,.split,.center)):where(:has(> [data-uibms-form-control])) {
+  display:flex;flex-direction:column;align-items:stretch;
+  gap:calc(var(--space,1rem)*.25);gap:min(calc(var(--space,1rem)*.25),.25lh);
+  min-inline-size:0;max-inline-size:100%;
+  & > :where([data-uibms-form-control]) { box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:100%; }
 }
 /* Enhanced inputs share a single visual field rather than two separate layout items. */
 :where([data-uibms-form-control]) {
@@ -62,7 +61,7 @@
 :where([data-uibms-form-popup]) {
   --_uibms-picker-popup-padding:var(--space,1rem);
   --_uibms-picker-grid-gap:calc(var(--space,1rem)*.18);
-  position:fixed; z-index:2147483000; box-sizing:border-box; inline-size:min(var(--uibms-picker-inline-size,26rem),max(0px,calc(100dvi - var(--uibms-overlay-gap,var(--space,1.25rem))*2))); padding:var(--_uibms-picker-popup-padding); max-block-size:max(0px,calc(100dvb - var(--uibms-overlay-gap,var(--space,1.25rem))*2)); overflow:visible; border:var(--border-width,1px) solid var(--color-border,currentColor); border-radius:calc(var(--radius,.5rem)*3); background:var(--color-surface,Canvas);color:var(--color-text,CanvasText);box-shadow:var(--shadow,none); }
+  position:fixed; z-index:2147483000; box-sizing:border-box; inline-size:min(var(--uibms-picker-inline-size,26rem),max(0px,calc(100dvi - var(--uibms-overlay-gap,var(--space,1.25rem))*2))); padding:var(--_uibms-picker-popup-padding); max-block-size:max(0px,calc(100dvb - var(--uibms-overlay-gap,var(--space,1.25rem))*2)); overflow:visible; border:var(--border-width,1px) solid var(--color-border,currentColor); border-radius:min(calc(var(--radius,.5rem)*2),calc(var(--radius,.5rem) + var(--_uibms-picker-popup-padding) + var(--border-width,1px))); background:var(--color-surface,Canvas);color:var(--color-text,CanvasText);box-shadow:var(--shadow,none); }
 :where([data-uibms-form-popup]) { overflow:visible;transform-origin:top center;animation:uibms-picker-open var(--signature-time,var(--motion-duration,180ms)) var(--motion-easing,ease-out); }
 :where([data-uibms-form-content]) { max-block-size:max(0px,calc(100dvb - var(--uibms-overlay-gap,var(--space,1.25rem))*2 - var(--_uibms-picker-popup-padding)*2 - var(--border-width,1px)*2));overflow:auto;scrollbar-gutter:auto;overscroll-behavior:contain;padding:calc(var(--space,1rem)*.15); }
 @keyframes uibms-picker-open { 0% { opacity:0;transform:translateY(-5px) scale(.95,.86) skewX(-2deg); } 75% { opacity:1;transform:translateY(1px) scale(1.012,1.012); } 100% { opacity:1;transform:none; } }

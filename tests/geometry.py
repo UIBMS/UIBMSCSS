@@ -15,7 +15,7 @@ parser.add_argument("--executable")
 args = parser.parse_args()
 OPTIONAL = [
     "components/chips.css", "components/segmented.css", "components/dropdown.css",
-    "components/stepper.css", "components/pagination.css", "components/command.css", "components/toast.css",
+    "components/stepper.css", "components/pagination.css", "components/command.css", "components/toast.css", "components/drawer.css",
     "dashboard/app-shell.css", "dashboard/sidebar.css", "dashboard/topbar.css",
     "dashboard/split-workspace.css", "dashboard/progress-ring.css",
     "dashboard/sparkline.css", "dashboard/metrics.css", "forms.css",
@@ -35,7 +35,14 @@ def case_markup(i, case, optional):
       <textarea rows="2" aria-label="Notes"></textarea>
       <label><input type="checkbox"> Label</label>
       <select aria-label="Picker"><option>First</option><option>Middle</option><option>Last</option></select>
-      <h2>Title</h2><p><kbd>Enter</kbd></p>'''
+      <h2>Title</h2><p><kbd>Enter</kbd></p>
+      <article class="card" data-text-surface><h3>Workspace heading</h3><p>Body text stays on the same rail.</p></article>
+      <article class="panel" data-inset-grid><div class="grid"><article class="card">One</article><article class="panel">Two</article></div></article>
+      <form class="stack" data-text-fields style="inline-size:min(260px,100%)">
+        <header class="cluster"><h3>Long workspace title</h3><button type="button">Close</button></header>
+        <label>Workspace name<input value="UIBMS"></label>
+        <label class="stack">Long notes label<textarea rows="2"></textarea></label>
+      </form>'''
     extra = f'''<div class="segmented" role="radiogroup" aria-label="Period">
       <label><input type="radio" name="period-{i}" checked> Daily</label><label><input type="radio" name="period-{i}"> Weekly</label></div>
       <div class="dropdown" role="menu" popover="manual" aria-label="Menu"><button role="menuitem">First</button><button role="menuitem">Middle</button><button role="menuitem">Last</button></div>
@@ -49,7 +56,14 @@ def case_markup(i, case, optional):
       <div data-uibms-form-control><input type="text" data-uibms-form-source aria-label="Field" style="width:100%"><button data-uibms-form-trigger type="button" aria-label="Pick"></button></div>
       <div data-uibms-form-control data-uibms-form-kind="color"><input data-uibms-form-source type="color" aria-label="Color"><span data-uibms-form-color-face><span data-uibms-form-color-chip></span><span data-uibms-form-color-text>#123456</span></span><button data-uibms-form-trigger type="button" aria-label="Pick color"></button></div>
       <input type="range" data-uibms-material-native aria-label="Range">
-      <figure class="sparkline"><svg viewBox="0 0 100 40"><polyline points="0,40 100,0"/></svg></figure>'''
+      <figure class="sparkline"><svg viewBox="0 0 100 40"><polyline points="0,40 100,0"/></svg></figure>
+      <div class="grid" data-text-metrics>
+        <dl class="card stack metric-card"><dt>Projects</dt><dd><strong>28</strong><small>Active</small></dd></dl>
+        <article class="panel stack metric-card"><small>Projects</small><strong>28</strong><small>Active</small></article>
+      </div>
+      <dialog class="drawer" data-text-drawer open style="position:relative;inset:auto;inline-size:min(300px,100%);block-size:auto">
+        <form class="stack" method="dialog"><header class="cluster"><h3>Workspace settings</h3><button aria-label="Close settings">×</button></header></form>
+      </dialog>'''
     return f'<section data-case="{i}" data-density="{density}" data-shape="{shape}" dir="{direction}" style="{style}">{core}{extra if optional else ""}</section>'
 
 # Use actual computed dimensions, including UA border rounding, rather than
@@ -76,6 +90,21 @@ CORE_CHECKS = r"""()=>{
       const heading=s(q('h2'));
       equal(id,'heading start rhythm',px(heading,'marginBlockStart'),Math.max(space*1.5,px(heading,'lineHeight')*.5));
       equal(id,'heading end rhythm',px(heading,'marginBlockEnd'),Math.max(space*.5,px(heading,'lineHeight')*.25));
+      const surface=q('[data-text-surface]'),ss=s(surface),title=surface.querySelector('h3'),body=surface.querySelector('p');
+      equal(id,'surface heading begins at padded edge',box(title).top-box(surface).top,px(ss,'paddingTop')+px(ss,'borderTopWidth'));
+      equal(id,'surface paragraph ends at padded edge',box(surface).bottom-box(body).bottom,px(ss,'paddingBottom')+px(ss,'borderBottomWidth'));
+      equal(id,'heading and body share inline rail',g.dir==='rtl'?box(title).right:box(title).left,g.dir==='rtl'?box(body).right:box(body).left);
+      const parent=s(q('[data-inset-grid]')),nested=s(q('[data-inset-grid] .card'));
+      equal(id,'nested grid derives surface radius',px(nested,'borderTopLeftRadius'),Math.max(0,px(parent,'borderTopLeftRadius')-px(parent,'paddingTop')-px(parent,'borderTopWidth')));
+      const cluster=q('[data-text-fields] header');
+      equal(id,'cluster heading has no document margin',px(s(cluster.querySelector('h3')),'marginBlockStart'),0);
+      equal(id,'cluster heading trailing margin',px(s(cluster.querySelector('h3')),'marginBlockEnd'),0);
+      for(const field of g.querySelectorAll('[data-text-fields] > label')){
+        const fs=s(field),control=field.querySelector('input,textarea');
+        equal(id,'stacked field gap follows label line height',px(fs,'rowGap'),Math.min(space*.25,px(fs,'lineHeight')*.25));
+        equal(id,'stacked field width follows label',box(control).width,box(field).width);
+        equal(id,'stacked field starts on same rail',g.dir==='rtl'?box(control).right:box(control).left,g.dir==='rtl'?box(field).right:box(field).left);
+      }
       const kbd=s(q('kbd'));
       equal(id,'inline code radius bound',px(kbd,'borderTopLeftRadius'),Math.min(radius*.5,px(kbd,'lineHeight')*.5));
       if(CSS.supports('appearance','base-select')&&CSS.supports('selector(::picker(select))')){
@@ -142,6 +171,15 @@ OPTIONAL_CHECKS = r"""()=>{
       equal(id,'color target stays clear of trigger',g.dir==='rtl'?Math.max(0,box(ct).right-box(ci).left):Math.max(0,box(ci).right-box(ct).left),0);
       const swatch=color.querySelector('[data-uibms-form-color-chip]');
       equal(id,'swatch follows font metrics',box(swatch).height,px(s(swatch),'lineHeight'));
+      const metrics=q('[data-text-metrics]'),dl=metrics.querySelector('dl'),article=metrics.querySelector('article');
+      const dlLabel=dl.querySelector('dt'),articleLabel=article.querySelector('small'),dlValue=dl.querySelector('strong'),articleValue=article.querySelector('strong');
+      equal(id,'metric label typography independent of markup',px(s(dlLabel),'fontSize'),px(s(articleLabel),'fontSize'));
+      equal(id,'metric value typography independent of markup',px(s(dlValue),'fontSize'),px(s(articleValue),'fontSize'));
+      equal(id,'metric label to value rhythm independent of markup',box(dlValue).top-box(dlLabel).bottom,box(articleValue).top-box(articleLabel).bottom);
+      equal(id,'metric label and value share rail',g.dir==='rtl'?box(dlLabel).right:box(dlLabel).left,g.dir==='rtl'?box(dlValue).right:box(dlValue).left);
+      const header=q('[data-text-drawer] header'),close=header.querySelector('button'),hr=box(header),cr=box(close);
+      equal(id,'drawer close at logical end',g.dir==='rtl'?cr.left:cr.right,g.dir==='rtl'?hr.left:hr.right);
+      equal(id,'drawer close target',Math.max(44,cr.height),cr.height);
       const plot=q('.sparkline > svg');
       equal(id,'sparkline height follows type',box(plot).height,Math.max(56,2*px(s(plot),'lineHeight')));
       const range=q('input[type=range]');

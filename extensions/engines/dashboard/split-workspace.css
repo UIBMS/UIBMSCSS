@@ -35,3 +35,7 @@
     --_uibms-split-mode:stacked;display:none;
   }
 }
+
+/* A measurement in a stacked workspace pane follows the pane's content
+   width, not the browser's unrelated intrinsic progress-element width. */
+:where(.split-workspace,.split-workspace-grid) > :where(.stack) > :where(progress,meter) { inline-size:100%; }

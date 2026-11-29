@@ -36,7 +36,7 @@ body {
 
 #auth-main > .card {
   inline-size: min(100%, 46ch);
-  padding: clamp(var(--space), 5vi, calc(3 * var(--space)));
+  --_uibms-surface-padding: clamp(var(--space), 5vi, calc(3 * var(--space)));
   overflow-wrap: anywhere;
 }
 

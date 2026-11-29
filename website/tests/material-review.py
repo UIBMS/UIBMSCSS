@@ -418,8 +418,12 @@ try:
         page.wait_for_function("""()=>getComputedStyle(document.querySelector('[data-uibms-form-popup]')).direction==='rtl'""")
         check(pop.evaluate("""e=>{
           const s=getComputedStyle(e);
-          return s.fontSize==='18px' && s.paddingBlockStart==='20px' &&
-            s.borderBlockStartWidth==='3px' && s.borderStartStartRadius==='36px' &&
+          const base=parseFloat(s.getPropertyValue('--radius'));
+          const padding=parseFloat(s.paddingBlockStart);
+          const border=parseFloat(s.borderBlockStartWidth);
+          const expected=Math.min(2*base,base+padding+border);
+          return base===12 && s.fontSize==='18px' && padding===20 &&
+            border===3 && Math.abs(parseFloat(s.borderStartStartRadius)-expected)<0.1 &&
             getComputedStyle(e.querySelector('button[data-uibms-form-choice]')).minBlockSize==='52px';
         }"""),"open picker follows explicit field geometry")
         old=source.input_value()
@@ -666,6 +670,12 @@ try:
         opener.click()
         drawer.wait_for(state="visible")
         check(drawer.evaluate("e=>e.matches(':modal')"),"drawer is a native modal")
+        check(drawer.evaluate("""e=>{
+          const h=e.querySelector('header'),title=h.querySelector('h3'),b=h.querySelector('button');
+          const hr=h.getBoundingClientRect(),br=b.getBoundingClientRect(),tr=title.getBoundingClientRect();
+          return Math.abs(hr.right-br.right)<1.5&&Math.abs((tr.top+tr.bottom-br.top-br.bottom)/2)<1.5&&
+            parseFloat(getComputedStyle(title).marginBlockStart)===0&&br.height>=44;
+        }"""),"drawer title and close target share the centered header rail")
         check(drawer.evaluate("e=>{const r=e.getBoundingClientRect();return Math.abs(r.right-innerWidth)<2&&Math.abs(r.height-innerHeight)<2}"),"end drawer docked to viewport")
         drawer.get_by_role("textbox",name="Workspace name").fill("Test workspace")
         cp.keyboard.press("Escape")
@@ -1423,6 +1433,47 @@ try:
             s.borderEndEndRadius===s.borderStartStartRadius;
         }"""),"gallery preview closes its own surface")
         check_width(showcase,"component showcase desktop")
+        # Verify the actual composed surfaces and text rails, not just tokens.
+        # Both writing directions, a narrow viewport and different local type.
+        for width,shape,density,typography,direction in [
+            (1440,"organic","compact","default","ltr"),
+            (390,"organic","spacious","editorial","ltr"),
+            (390,"rounded","compact","technical","rtl"),
+            (1440,"sharp","default","expressive","ltr"),
+        ]:
+            showcase.set_viewport_size({"width":width,"height":900})
+            showcase.evaluate("d=>document.documentElement.dir=d",direction)
+            set_profile(showcase,shape=shape,density=density,typography=typography,material="default")
+            result=showcase.evaluate("""()=>{
+              const problems=[],s=e=>getComputedStyle(e),px=(a,k)=>parseFloat(a[k]),r=e=>e.getBoundingClientRect();
+              let count=0;
+              for(const id of ['kpi-cards','statistic-cards','split-workspace','widget-grid']){
+                const region=document.querySelector('#component-'+id);
+                const previews=region?.querySelectorAll('[data-site-preview]')||[];
+                for(const preview of previews){
+                  const tiles=preview.querySelectorAll('[data-site-demo-content] > :is(.grid,.split-workspace) > :is(.card,.panel)');
+                  const p=s(preview),expected=Math.max(0,px(p,'borderTopLeftRadius')-px(p,'paddingTop')-px(p,'borderTopWidth'));
+                  for(const tile of tiles){
+                    count++;const t=s(tile),tr=r(tile),rtl=t.direction==='rtl';
+                    if(Math.abs(px(t,'borderTopLeftRadius')-expected)>1)problems.push(id+': radius');
+                    const label=tile.querySelector(':scope > :is(dt,small,h3,h4):first-child');
+                    const value=tile.querySelector(':scope > strong,:scope > dd > strong');
+                    const rail=rtl?tr.right-px(t,'paddingRight')-px(t,'borderRightWidth'):tr.left+px(t,'paddingLeft')+px(t,'borderLeftWidth');
+                    for(const text of [label,value].filter(Boolean)){
+                      const b=r(text);
+                      if(Math.abs((rtl?b.right:b.left)-rail)>1.5)problems.push(id+': text rail');
+                      if(b.width>tr.width+1||b.height<=0)problems.push(id+': text overflow');
+                    }
+                  }
+                }
+              }
+              return {count,problems};
+            }""")
+            check(result["count"]>=12 and not result["problems"],
+                  "composed GEO-002 surface and text alignment "+str((width,shape,density,typography,direction)),result)
+        showcase.set_viewport_size({"width":1440,"height":900})
+        showcase.evaluate("()=>document.documentElement.removeAttribute('dir')")
+        set_profile(showcase,shape="default",density="default",typography="default")
         directory=showcase.get_by_role("navigation",name="Browse components")
         check(showcase.locator("#site-main > section[data-site-section]").first.get_attribute("id")==
               "navigation-and-workflows","gallery starts with navigation")
