@@ -9,7 +9,7 @@
     & > :where(button[role="tab"]) {
       background-color:transparent;color:var(--color-text);
       border:var(--border-width) solid transparent;border-radius:var(--radius);
-      padding:calc(var(--space) * .5) var(--space);min-inline-size:0;max-inline-size:100%;
+      padding:calc(var(--space) * .5) var(--space);padding-inline:max(var(--space),calc(var(--radius) - var(--border-width)));min-inline-size:0;max-inline-size:100%;
       min-block-size:var(--target-size);font-weight:550;white-space:normal;overflow-wrap:anywhere;
       box-shadow:none;
     }

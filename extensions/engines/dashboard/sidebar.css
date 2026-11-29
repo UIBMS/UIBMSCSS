@@ -17,6 +17,7 @@
     display:flex;align-items:center;gap:calc(var(--space)*.6);position:relative;
     min-block-size:var(--target-size);min-inline-size:0;box-sizing:border-box;
     padding:calc(var(--space)*.45) calc(var(--space)*.55);
+    padding-inline:max(calc(var(--space)*.55),calc(var(--radius) - var(--border-width)));
     border:var(--border-width) solid transparent;border-radius:var(--radius);
     background-color:transparent;color:inherit;text-decoration:none;overflow-wrap:anywhere;font-weight:550;
   }

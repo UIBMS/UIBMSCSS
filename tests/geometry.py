@@ -78,7 +78,7 @@ CORE_CHECKS = r"""()=>{
       const id=g.dataset.case,q=sel=>g.querySelector(sel);
       const d=s(q('details')),summary=s(q('summary')),radius=px(d,'borderTopLeftRadius'),pad=px(d,'paddingTop'),bw=px(d,'borderTopWidth');
       const space=pad/.75;
-      equal(id,'inset summary radius',px(summary,'borderTopLeftRadius'),Math.max(0,radius-pad-bw));
+      equal(id,'inset summary radius',px(summary,'borderTopLeftRadius'),Math.max(0,radius-Math.max(pad,px(d,'paddingInlineStart'))-bw));
       const card=s(q('article.card')),img=s(q('article img'));
       equal(id,'inset media radius',px(img,'borderTopLeftRadius'),Math.max(0,px(card,'borderTopLeftRadius')-px(card,'paddingTop')-px(card,'borderTopWidth')));
       const t=s(q('textarea')),lh=px(t,'lineHeight'),height=4*lh+px(t,'paddingTop')+px(t,'paddingBottom')+px(t,'borderTopWidth')+px(t,'borderBottomWidth');
@@ -91,11 +91,14 @@ CORE_CHECKS = r"""()=>{
       equal(id,'heading start rhythm',px(heading,'marginBlockStart'),Math.max(space*1.5,px(heading,'lineHeight')*.5));
       equal(id,'heading end rhythm',px(heading,'marginBlockEnd'),Math.max(space*.5,px(heading,'lineHeight')*.25));
       const surface=q('[data-text-surface]'),ss=s(surface),title=surface.querySelector('h3'),body=surface.querySelector('p');
+      equal(id,'surface text rail reaches tangent',px(ss,'paddingInlineStart')+px(ss,'borderInlineStartWidth'),Math.max(px(ss,'paddingBlockStart')+px(ss,'borderInlineStartWidth'),px(ss,'borderStartStartRadius')));
+      equal(id,'surface text rail symmetric',px(ss,'paddingInlineEnd'),px(ss,'paddingInlineStart'));
+      equal(id,'native text field rail reaches tangent',px(t,'paddingInlineStart')+px(t,'borderInlineStartWidth'),Math.max(space*.75+px(t,'borderInlineStartWidth'),px(t,'borderStartStartRadius')));
       equal(id,'surface heading begins at padded edge',box(title).top-box(surface).top,px(ss,'paddingTop')+px(ss,'borderTopWidth'));
       equal(id,'surface paragraph ends at padded edge',box(surface).bottom-box(body).bottom,px(ss,'paddingBottom')+px(ss,'borderBottomWidth'));
       equal(id,'heading and body share inline rail',g.dir==='rtl'?box(title).right:box(title).left,g.dir==='rtl'?box(body).right:box(body).left);
       const parent=s(q('[data-inset-grid]')),nested=s(q('[data-inset-grid] .card'));
-      equal(id,'nested grid derives surface radius',px(nested,'borderTopLeftRadius'),Math.max(0,px(parent,'borderTopLeftRadius')-px(parent,'paddingTop')-px(parent,'borderTopWidth')));
+      equal(id,'nested grid derives surface radius',px(nested,'borderTopLeftRadius'),Math.max(0,px(parent,'borderTopLeftRadius')-Math.max(px(parent,'paddingTop'),px(parent,'paddingInlineStart'))-px(parent,'borderTopWidth')));
       const cluster=q('[data-text-fields] header');
       equal(id,'cluster heading has no document margin',px(s(cluster.querySelector('h3')),'marginBlockStart'),0);
       equal(id,'cluster heading trailing margin',px(s(cluster.querySelector('h3')),'marginBlockEnd'),0);
@@ -137,7 +140,7 @@ OPTIONAL_CHECKS = r"""()=>{
       equal(id,'command viewport margin follows density',px(command,'maxBlockSize'),innerHeight-2*space);
       equal(id,'command first keeps independent corners',px(first,'borderEndEndRadius'),radius);
       equal(id,'command last keeps independent upper corners',px(last,'borderStartStartRadius'),radius);
-      equal(id,'last visible command shares lower edge',px(last,'borderEndEndRadius'),Math.max(0,px(command,'borderEndEndRadius')-px(command,'paddingBlockEnd')-px(command,'borderBlockEndWidth')));
+      equal(id,'last visible command shares lower edge',px(last,'borderEndEndRadius'),Math.max(0,px(command,'borderEndEndRadius')-Math.max(px(command,'paddingBlockEnd'),px(command,'paddingInlineEnd'))-px(command,'borderBlockEndWidth')));
       const toasts=s(q('.toasts'));
       equal(id,'toast clearance follows its viewport offset',px(toasts,'maxBlockSize'),innerHeight-space-px(toasts,'insetBlockEnd'));
       const chip=s(q('.chips > li')),remove=q('.chips button'),rs=s(remove);

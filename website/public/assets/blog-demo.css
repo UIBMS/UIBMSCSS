@@ -41,7 +41,7 @@
 
 #journal-header nav :is(a, summary),
 #journal-drawer nav :is(a, summary) {
-  padding-inline: calc(var(--space) * 0.75);
+  padding-inline: max(calc(var(--space) * 0.75), var(--radius));
 }
 
 #journal-header nav details,
@@ -63,6 +63,7 @@
   inline-size: max-content;
   min-inline-size: 16ch;
   padding: calc(var(--space) * 0.5);
+  padding-inline: max(calc(var(--space) * 0.5), calc(var(--radius) - var(--border-width)));
   background: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);

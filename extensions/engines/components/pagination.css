@@ -9,6 +9,7 @@
     & > :where(ul) > :where(li) > :where(:is(a[href],button,span)) {
       display:grid;place-items:center;box-sizing:border-box;min-inline-size:var(--target-size);
       min-block-size:var(--target-size);padding:calc(var(--space)*.35) calc(var(--space)*.55);
+      padding-inline:max(calc(var(--space)*.55),calc(var(--radius) - var(--border-width)));
       color:var(--color-text);background-color:transparent;border:var(--border-width) solid transparent;
       border-radius:var(--radius);font:inherit;font-variant-numeric:tabular-nums;
       text-decoration:none;overflow-wrap:anywhere;text-align:center;box-shadow:none;

@@ -11,7 +11,8 @@
     & > :where(label) {
       position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 auto;
       min-inline-size:0;min-block-size:var(--target-size);max-inline-size:100%;
-      margin:0;padding:calc(var(--space) * .4) var(--space);text-align:center;overflow-wrap:anywhere;
+      margin:0;padding:calc(var(--space) * .4) var(--space);
+      padding-inline:max(var(--space),calc(var(--_uibms-segment-radius) - var(--_uibms-segment-inset) - 2 * var(--border-width)));text-align:center;overflow-wrap:anywhere;
       border:var(--border-width) solid transparent;
       border-radius:max(0px,calc(var(--_uibms-segment-radius) - var(--_uibms-segment-inset) - var(--border-width)));cursor:pointer;
       color:var(--color-text);background-color:transparent;font-weight:550;

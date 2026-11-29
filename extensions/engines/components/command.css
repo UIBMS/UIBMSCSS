@@ -4,11 +4,17 @@ dialog.command-palette {
   min-inline-size:0;max-inline-size:calc(100dvw - var(--space)*2);max-block-size:calc(100dvh - var(--space)*2);
   --_uibms-command-padding:var(--space);
   --_uibms-command-radius:min(calc(var(--radius)*2),calc(var(--radius) + var(--_uibms-command-padding) + var(--border-width)));
-  margin:auto;padding:var(--_uibms-command-padding);border-radius:var(--_uibms-command-radius);overflow:auto;overscroll-behavior:contain;
+  --_uibms-command-inline-padding:max(var(--_uibms-command-padding),calc(var(--_uibms-command-radius) - var(--border-width)));
+  margin:auto;padding:var(--_uibms-command-padding);padding-inline:var(--_uibms-command-inline-padding);border-radius:var(--_uibms-command-radius);overflow:auto;overscroll-behavior:contain;
 }
 :where(.command-palette) {
   & > :where(form,.stack) { min-inline-size:0; }
   & :where(input[type="search"]) { inline-size:100%;min-inline-size:0; }
+  & > header.cluster, & > .stack > header.cluster {
+    justify-content:space-between;align-items:center;gap:calc(var(--space)*.5);
+    & > :where(h1,h2,h3,h4,h5,h6) { flex:1 1 0;min-inline-size:0;overflow-wrap:anywhere;margin:0; }
+    & > :where(form,button) { flex:none;margin:0; }
+  }
 }
 /* A native identified results list is sufficient; retain the explicit legacy hook. */
 :where(.command-results,.command-palette > ul[id],.command-palette > .stack > ul[id]) {
@@ -18,13 +24,13 @@ dialog.command-palette {
   & > :where(li[hidden]) { display:none !important; }
 }
 @layer defaults {
-  :is(.command-results,.command-palette > :where(ul[id]),.command-palette > :where(.stack > ul[id])) {
+  :is(.command-results,.command-palette > :where(ul[id]),.command-palette > :where(.stack) > :where(ul[id])) {
     & > :where(li) > :where(button,a[href]) {
       display:block;box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:100%;
       min-block-size:var(--target-size);text-align:start;overflow-wrap:anywhere;white-space:normal;text-decoration:none;
       background-color:transparent;color:var(--color-text);border:var(--border-width) solid transparent;
       border-radius:var(--radius);
-      padding:calc(var(--space)*.55) var(--space);font:inherit;font-weight:550;box-shadow:none;
+      padding:calc(var(--space)*.55) var(--space);padding-inline:max(var(--space),calc(var(--radius) - var(--border-width)));font:inherit;font-weight:550;box-shadow:none;
 
       @media (hover:hover) {
         &:where(:not(:disabled,[aria-disabled="true"]):hover) {
@@ -41,7 +47,7 @@ dialog.command-palette {
     /* Only the last displayed result in a list that reaches the dialog's
        bottom padding shares the dialog's inset corners. */
     &:where(dialog.command-palette > :last-child, dialog.command-palette > .stack:last-child > :last-child) > :where(li:nth-last-child(1 of :not([hidden]))) > :where(button,a[href]) {
-      --_uibms-command-inner-radius:max(0px,calc(var(--_uibms-command-radius) - var(--_uibms-command-padding) - var(--border-width)));
+      --_uibms-command-inner-radius:max(0px,calc(var(--_uibms-command-radius) - max(var(--_uibms-command-padding),var(--_uibms-command-inline-padding)) - var(--border-width)));
       border-end-start-radius:var(--_uibms-command-inner-radius);
       border-end-end-radius:var(--_uibms-command-inner-radius);
     }

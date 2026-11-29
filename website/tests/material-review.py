@@ -880,6 +880,19 @@ try:
         search=command.get_by_role("searchbox")
         check(command.evaluate("e=>e.matches(':modal')") and search.evaluate("e=>document.activeElement===e"),"native modal with initial search focus")
         check(command.locator("#workspace-command-results").evaluate("e=>!e.hasAttribute('class')&&getComputedStyle(e).display==='grid'"),"native command results need no class")
+        # A nested semantic list must receive the real command row styles.
+        check(command.evaluate("""e=>{
+          const s=getComputedStyle(e),b=e.getBoundingClientRect(),h=e.querySelector('header'),close=h.querySelector('button');
+          const hbox=h.getBoundingClientRect(),cbox=close.getBoundingClientRect();
+          const radius=parseFloat(s.borderTopLeftRadius);
+          const safe=parseFloat(s.paddingInlineStart)+parseFloat(s.borderInlineStartWidth)>=radius-1;
+          const rows=[...e.querySelectorAll('li:not([hidden]) > :is(button,a[href])')];
+          return safe&&Math.abs(cbox.right-hbox.right)<1.5&&rows.length>=4&&rows.every(row=>{
+            const r=row.getBoundingClientRect(),p=row.parentElement.getBoundingClientRect(),style=getComputedStyle(row);
+            const range=document.createRange();range.selectNodeContents(row);
+            return Math.abs(r.width-p.width)<1.5&&['start','left'].includes(style.textAlign)&&[...range.getClientRects()].every(t=>t.left>=b.left+radius-1.5&&t.right<=b.right-radius+1.5);
+          });
+        }"""),"command text rail, logical header end and full-width result rows")
         search.fill("workspace settings")
         check(command.locator("#workspace-command-results > li:not([hidden])").count()==1,"all query words match")
         cp.keyboard.press("Enter")
@@ -1452,10 +1465,12 @@ try:
                 const previews=region?.querySelectorAll('[data-site-preview]')||[];
                 for(const preview of previews){
                   const tiles=preview.querySelectorAll('[data-site-demo-content] > :is(.grid,.split-workspace) > :is(.card,.panel)');
-                  const p=s(preview),expected=Math.max(0,px(p,'borderTopLeftRadius')-px(p,'paddingTop')-px(p,'borderTopWidth'));
+                  const p=s(preview),expected=Math.max(0,px(p,'borderTopLeftRadius')-Math.max(px(p,'paddingTop'),px(p,'paddingInlineStart'))-px(p,'borderTopWidth'));
                   for(const tile of tiles){
                     count++;const t=s(tile),tr=r(tile),rtl=t.direction==='rtl';
                     if(Math.abs(px(t,'borderTopLeftRadius')-expected)>1)problems.push(id+': radius');
+                    if(px(t,'paddingInlineStart')+px(t,'borderInlineStartWidth')<px(t,'borderStartStartRadius')-1||
+                       px(t,'paddingInlineEnd')+px(t,'borderInlineEndWidth')<px(t,'borderStartEndRadius')-1)problems.push(id+': tangent rail');
                     const label=tile.querySelector(':scope > :is(dt,small,h3,h4):first-child');
                     const value=tile.querySelector(':scope > strong,:scope > dd > strong');
                     const rail=rtl?tr.right-px(t,'paddingRight')-px(t,'borderRightWidth'):tr.left+px(t,'paddingLeft')+px(t,'borderLeftWidth');
@@ -1465,6 +1480,15 @@ try:
                       if(b.width>tr.width+1||b.height<=0)problems.push(id+': text overflow');
                     }
                   }
+                }
+              }
+              const records=document.querySelector('#pagination-records');
+              if(!records)problems.push('pagination missing');
+              else {
+                const b=r(records),cs=s(records),left=Math.max(px(cs,'borderTopLeftRadius'),px(cs,'borderBottomLeftRadius')),right=Math.max(px(cs,'borderTopRightRadius'),px(cs,'borderBottomRightRadius'));
+                for(const line of records.querySelectorAll('p')){
+                  const range=document.createRange();range.selectNodeContents(line);
+                  if([...range.getClientRects()].some(t=>t.left<b.left+left-1.5||t.right>b.right-right+1.5))problems.push('pagination text enters rounded cap');
                 }
               }
               return {count,problems};

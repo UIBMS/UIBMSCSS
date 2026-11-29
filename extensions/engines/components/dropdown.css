@@ -49,7 +49,9 @@
       background-color:transparent;color:var(--color-text);border:var(--border-width) solid transparent;
       border-radius:var(--radius);
       font:inherit;font-weight:550;text-decoration:none;
-      padding:calc(var(--space) * .45) calc(var(--space) * .65);box-shadow:none;
+      padding:calc(var(--space) * .45) calc(var(--space) * .65);
+      /* Menu padding is a structural inset; every row shares the outer tangent. */
+      padding-inline:max(calc(var(--space)*.65),calc(var(--radius) - var(--border-width)),calc(var(--_uibms-menu-inner-radius,var(--radius)) - var(--border-width)));box-shadow:none;
     }
     /* Only edge items actually share the menu's outer corners. */
     & > :where([role="menuitem"]:first-child) {

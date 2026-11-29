@@ -39,7 +39,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(var(--space) * 0.25);
-  padding-inline: calc(var(--space) * 0.5);
+  padding-inline: max(calc(var(--space) * 0.5), calc(var(--radius) - var(--border-width)));
   background: transparent;
   border-color: transparent;
   text-align: start;

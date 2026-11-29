@@ -10,7 +10,7 @@
     --_uibms-chip-ink:var(--color-text);
     display:inline-flex;align-items:center;gap:calc(var(--space)*.35);box-sizing:border-box;
     --_uibms-chip-block-padding:calc(var(--space)*.25);
-    --_uibms-chip-inline-padding:calc(var(--space)*.55);
+    --_uibms-chip-inline-padding:max(calc(var(--space)*.55),calc(var(--radius) - var(--border-width)));
     --_uibms-chip-control-inset:calc(var(--space)*.2);
     min-inline-size:0;max-inline-size:100%;padding:var(--_uibms-chip-block-padding) var(--_uibms-chip-inline-padding);
     border:var(--border-width) solid var(--color-border);border-radius:var(--radius);
