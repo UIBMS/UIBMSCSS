@@ -65,7 +65,7 @@ a.visually-hidden[href="#admin-main"]:focus { position:fixed;inset:var(--space) 
   text-decoration:none;
 }
 #admin-shell .dashboard-page-header > div + div > a[href="#admin-create"] {
-  background-color:var(--color-accent-ink);
+  background-color:var(--color-accent);
   color:var(--color-on-accent);
 }
 

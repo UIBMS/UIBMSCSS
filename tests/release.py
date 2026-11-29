@@ -228,6 +228,58 @@ with sync_playwright() as p:
                     return failures;
                 }''')
                 check(file+' inherited shadow levels and independent material composition',result,[])
+    # Functional Natural foundation: verify actual rendered color pairs and
+    # stable geometry through native hover/press in every principal bundle.
+    page.emulate_media(reduced_motion='reduce',forced_colors='none')
+    for scoped in (False,True):
+        for full in (False,True):
+            for mini in (False,True):
+                file='uibms'+('.scoped' if scoped else '')+('.full' if full else '')+('.min' if mini else '')+'.css'
+                marker='data-uibms' if scoped else ''
+                for scheme in ('light','dark'):
+                    label=file+' Natural '+scheme+' / '
+                    markup=f'<main {marker} data-palette="natural" data-theme="{scheme}" data-effects="none" id="natural"><article class="card" id="natural-card">Card</article><section class="panel" id="natural-panel">Panel</section><input id="natural-field" aria-label="Name"><div class="cluster"><button id="primary">Save</button><button id="secondary" data-variant="secondary">Cancel</button><button id="flat" data-variant="flat">More</button><button id="disabled" disabled>Disabled</button><a id="link" href="#natural">Read guide</a></div></main>'
+                    page.mouse.move(1279,899)
+                    load([file],scoped,markup)
+                    surface='rgb(255, 255, 255)' if scheme=='light' else 'rgb(34, 34, 34)'
+                    check(label+'page foundation',srgb_color(css('#natural','background-color')),'rgb(255, 255, 255)' if scheme=='light' else 'rgb(23, 23, 23)')
+                    for sel in ('#natural-card','#natural-panel','#natural-field','#secondary'):
+                        check(label+sel+' neutral surface',srgb_color(css(sel,'background-color')),surface)
+                    check(label+'full primary accent',srgb_color(css('#primary','background-color')),'rgb(247, 194, 0)')
+                    check(label+'flat resting fill',css('#flat','background-color'),'rgba(0, 0, 0, 0)')
+                    state=page.evaluate('''() => {
+                      const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+                      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+                      const pixel=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data]};
+                      const gray=c=>Math.max(...c.slice(0,3))-Math.min(...c.slice(0,3))<=1;
+                      const s=e=>getComputedStyle(document.querySelector(e));
+                      return ['#natural-card','#natural-panel','#natural-field','#primary','#secondary'].every(e=>gray(pixel(s(e).borderTopColor)))&&gray(pixel(s('#disabled').backgroundColor));
+                    }''')
+                    check(label+'neutral borders and disabled state',state)
+                    contrast='''(selector)=>{
+                      const el=document.querySelector(selector),s=getComputedStyle(el),canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+                      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+                      const pix=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].slice(0,3)};
+                      const lum=v=>v.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+                      const background=s.backgroundColor==='rgba(0, 0, 0, 0)'?getComputedStyle(document.querySelector('#natural')).backgroundColor:s.backgroundColor;
+                      const bg=lum(pix(background)),fg=lum(pix(s.color));
+                      return {contrast:(Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05),lum:bg,width:el.offsetWidth,height:el.offsetHeight};
+                    }'''
+                    check(label+'link text contrast',page.evaluate(contrast,'#link')['contrast']>=7)
+                    for selector in ('#primary','#secondary'):
+                        page.mouse.move(1279,899)
+                        rest=page.evaluate(contrast,selector)
+                        page.locator(selector).hover()
+                        hover_state=page.evaluate(contrast,selector)
+                        page.mouse.down()
+                        try: press=page.evaluate(contrast,selector)
+                        finally: page.mouse.up()
+                        check(label+selector+' AAA label contrast',min(x['contrast'] for x in (rest,hover_state,press))>=7)
+                        expected_darker=selector=='#primary' or scheme=='light'
+                        check(label+selector+' progressive tonal feedback',(rest['lum']>hover_state['lum']>press['lum']) if expected_darker else (rest['lum']<hover_state['lum']<press['lum']))
+                        check(label+selector+' geometry independent of color',len({(x['width'],x['height']) for x in (rest,hover_state,press)})==1)
+    page.mouse.move(1279,899)
+    page.emulate_media(reduced_motion='no-preference',forced_colors='none')
     # Reference colors: revised Natural plus unchanged legacy palettes; verify every original color role,
     # both schemes, scoped/global adoption, and all border opacity profiles.
     palette_baseline=json.loads((ROOT/'tests'/'palette-baseline.json').read_text())

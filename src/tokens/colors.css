@@ -22,7 +22,7 @@
         --color-panel: var(--color-surface);
         --color-field: var(--color-surface);
         /* Strong ink is distinct from the filled action color. */
-        --color-accent-ink: light-dark(oklch(45.367632% 0.0935042 81.899792), var(--color-accent));
+        --color-accent-ink: light-dark(oklch(41% 0.085 88.66836), var(--color-accent));
         --color-selection: color-mix(in oklab, var(--color-surface), var(--color-accent) 18%);
     }
 
