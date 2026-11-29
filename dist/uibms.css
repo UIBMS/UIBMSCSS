@@ -14,12 +14,13 @@
         color-scheme: light dark;
         --_uibms-hover-strength: 5%;
         --_uibms-press-strength: 12%;
-        --_uibms-neutral-page: light-dark(oklch(100% 0 0), oklch(20.462653% 0 0));
-        --_uibms-neutral-surface: light-dark(oklch(100% 0 0), oklch(25.196475% 0 0));
-        --_uibms-neutral-subtle: light-dark(oklch(96.715329% 0 0), oklch(30.918563% 0 0));
+        --_uibms-neutral-page: light-dark(oklch(100% 0 0), oklch(16% 0 0));
+        --_uibms-neutral-surface: light-dark(oklch(100% 0 0), oklch(20.462653% 0 0));
+        --_uibms-neutral-subtle: light-dark(oklch(96.715329% 0 0), oklch(25.196475% 0 0));
         --color-accent: light-dark(oklch(83.771849% 0.17119772 88.66836), oklch(83.771849% 0.17119772 88.66836));
         --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
         --color-accent-ink: light-dark(oklch(41% 0.085 88.66836), var(--color-accent));
+        --color-link: light-dark(oklch(0% 0 0), var(--color-accent));
     }
     :where(:root,[data-palette="default"],[data-palette="natural"],[data-palette="ocean"],[data-palette="gold"],[data-palette="forest"],[data-palette="bordeaux"],[data-palette="slate"],[data-palette="royal"],[data-palette="terracotta"]) {
         --color-background: var(--_uibms-neutral-page);
@@ -27,7 +28,10 @@
         --color-surface-subtle: var(--_uibms-neutral-subtle);
         --color-text: light-dark(oklch(20.462653% 0 0), oklch(97.015077% 0 0));
         --color-text-muted: light-dark(oklch(43.860476% 0 0), oklch(79.837237% 0 0));
-        --color-border-strong: light-dark(oklch(39.792681% 0 0), oklch(80.465802% 0 0));
+        --color-border-strong: light-dark(oklch(39.792681% 0 0), oklch(56% 0 0));
+        @media (prefers-contrast: more) {
+            --color-border-strong: light-dark(oklch(39.792681% 0 0), oklch(80.465802% 0 0));
+        }
         --color-focus: light-dark(oklch(37.149494% 0 0), oklch(92.190601% 0 0));
         --color-success: light-dark(oklch(40.093766% 0.07884396 153.097195), oklch(87.296439% 0.058666 152.674204));
         --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
@@ -91,6 +95,7 @@
         --color-accent: light-dark(oklch(83.771849% 0.17119772 88.66836), oklch(83.771849% 0.17119772 88.66836));
         --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
         --color-accent-ink: light-dark(oklch(41% 0.085 88.66836), var(--color-accent));
+        --color-link: light-dark(oklch(0% 0 0), var(--color-accent));
     }
 }
 @layer defaults.contexts {
@@ -332,7 +337,7 @@
 }
 @layer defaults {
     :where(a[href]) {
-        color: var(--color-accent-ink, var(--color-accent));
+        color: var(--color-link, var(--color-accent-ink, var(--color-accent)));
         text-decoration: underline;
         text-decoration-thickness: max(1px, 0.08em);
         text-underline-offset: 0.15em;

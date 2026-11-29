@@ -2,15 +2,15 @@
   "natural": {
     "background": [
       "#ffffff",
-      "#171717"
+      "#0d0d0d"
     ],
     "surface": [
       "#ffffff",
-      "#222222"
+      "#171717"
     ],
     "surface-subtle": [
       "#f4f4f4",
-      "#303030"
+      "#222222"
     ],
     "accent": [
       "#f7c200",
@@ -30,7 +30,7 @@
     ],
     "border-strong": [
       "#474747",
-      "#bfbfbf"
+      "#747474"
     ],
     "focus": [
       "#404040",
@@ -56,23 +56,23 @@
   "ocean": {
     "background": [
       "#ffffff",
-      "#171717"
+      "#0d0d0d"
     ],
     "surface": [
       "#ffffff",
-      "#222222"
+      "#171717"
     ],
     "surface-subtle": [
       "#f4f4f4",
-      "#303030"
+      "#222222"
     ],
     "accent": [
-      "#174e69",
-      "#acddf5"
+      "#33b4f2",
+      "#015d82"
     ],
     "on-accent": [
-      "#ffffff",
-      "#242522"
+      "#171717",
+      "#ffffff"
     ],
     "text": [
       "#171717",
@@ -84,7 +84,7 @@
     ],
     "border-strong": [
       "#474747",
-      "#bfbfbf"
+      "#747474"
     ],
     "focus": [
       "#404040",
@@ -110,23 +110,23 @@
   "gold": {
     "background": [
       "#ffffff",
-      "#171717"
+      "#0d0d0d"
     ],
     "surface": [
       "#ffffff",
-      "#222222"
+      "#171717"
     ],
     "surface-subtle": [
       "#f4f4f4",
-      "#303030"
+      "#222222"
     ],
     "accent": [
-      "#694700",
-      "#f4d794"
+      "#f89d15",
+      "#f89d15"
     ],
     "on-accent": [
-      "#ffffff",
-      "#242522"
+      "#171717",
+      "#171717"
     ],
     "text": [
       "#171717",
@@ -138,7 +138,7 @@
     ],
     "border-strong": [
       "#474747",
-      "#bfbfbf"
+      "#747474"
     ],
     "focus": [
       "#404040",
@@ -164,23 +164,23 @@
   "forest": {
     "background": [
       "#ffffff",
-      "#171717"
+      "#0d0d0d"
     ],
     "surface": [
       "#ffffff",
-      "#222222"
+      "#171717"
     ],
     "surface-subtle": [
       "#f4f4f4",
-      "#303030"
+      "#222222"
     ],
     "accent": [
-      "#215337",
-      "#b7e0ba"
+      "#2dcb65",
+      "#09672e"
     ],
     "on-accent": [
-      "#ffffff",
-      "#242522"
+      "#171717",
+      "#ffffff"
     ],
     "text": [
       "#171717",
@@ -192,7 +192,7 @@
     ],
     "border-strong": [
       "#474747",
-      "#bfbfbf"
+      "#747474"
     ],
     "focus": [
       "#404040",
@@ -218,23 +218,23 @@
   "bordeaux": {
     "background": [
       "#ffffff",
-      "#171717"
+      "#0d0d0d"
     ],
     "surface": [
       "#ffffff",
-      "#222222"
+      "#171717"
     ],
     "surface-subtle": [
       "#f4f4f4",
-      "#303030"
+      "#222222"
     ],
     "accent": [
-      "#70243e",
-      "#f1bccb"
+      "#ae0440",
+      "#990a39"
     ],
     "on-accent": [
       "#ffffff",
-      "#242522"
+      "#ffffff"
     ],
     "text": [
       "#171717",
@@ -246,7 +246,7 @@
     ],
     "border-strong": [
       "#474747",
-      "#bfbfbf"
+      "#747474"
     ],
     "focus": [
       "#404040",
@@ -272,23 +272,23 @@
   "slate": {
     "background": [
       "#ffffff",
-      "#171717"
+      "#0d0d0d"
     ],
     "surface": [
       "#ffffff",
-      "#222222"
+      "#171717"
     ],
     "surface-subtle": [
       "#f4f4f4",
-      "#303030"
+      "#222222"
     ],
     "accent": [
-      "#3c4b5f",
-      "#cad8ed"
+      "#365d89",
+      "#305278"
     ],
     "on-accent": [
       "#ffffff",
-      "#242522"
+      "#ffffff"
     ],
     "text": [
       "#171717",
@@ -300,7 +300,7 @@
     ],
     "border-strong": [
       "#474747",
-      "#bfbfbf"
+      "#747474"
     ],
     "focus": [
       "#404040",
@@ -326,23 +326,23 @@
   "royal": {
     "background": [
       "#ffffff",
-      "#171717"
+      "#0d0d0d"
     ],
     "surface": [
       "#ffffff",
-      "#222222"
+      "#171717"
     ],
     "surface-subtle": [
       "#f4f4f4",
-      "#303030"
+      "#222222"
     ],
     "accent": [
-      "#4d347b",
-      "#d8c5fa"
+      "#6d28cd",
+      "#6123b6"
     ],
     "on-accent": [
       "#ffffff",
-      "#242522"
+      "#ffffff"
     ],
     "text": [
       "#171717",
@@ -354,7 +354,7 @@
     ],
     "border-strong": [
       "#474747",
-      "#bfbfbf"
+      "#747474"
     ],
     "focus": [
       "#404040",
@@ -380,23 +380,23 @@
   "terracotta": {
     "background": [
       "#ffffff",
-      "#171717"
+      "#0d0d0d"
     ],
     "surface": [
       "#ffffff",
-      "#222222"
+      "#171717"
     ],
     "surface-subtle": [
       "#f4f4f4",
-      "#303030"
+      "#222222"
     ],
     "accent": [
-      "#79402c",
-      "#f7c6ac"
+      "#fd7c5a",
+      "#97371d"
     ],
     "on-accent": [
-      "#ffffff",
-      "#242522"
+      "#171717",
+      "#ffffff"
     ],
     "text": [
       "#171717",
@@ -408,7 +408,7 @@
     ],
     "border-strong": [
       "#474747",
-      "#bfbfbf"
+      "#747474"
     ],
     "focus": [
       "#404040",

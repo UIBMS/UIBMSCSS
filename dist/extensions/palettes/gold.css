@@ -3,9 +3,10 @@
 @layer defaults.contexts;
 @layer configuration {
     :where([data-palette="gold"]) {
-        --color-accent: light-dark(oklch(42.516177% 0.08878112 77.508421), oklch(88.824457% 0.09076794 87.119585));
-        --color-on-accent: light-dark(oklch(99.999999% 0 0), oklch(26.230564% 0.0056682 121.841815));
-        --color-accent-ink: var(--color-accent);
+        --color-accent: light-dark(oklch(77% 0.165 68), oklch(77% 0.165 68));
+        --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
+        --color-accent-ink: light-dark(oklch(41% 0.08 68), var(--color-accent));
+        --color-link: var(--color-accent-ink);
     }
 }
 @layer defaults.contexts {

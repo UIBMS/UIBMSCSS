@@ -37,6 +37,7 @@ export function expressiveStyles(scoped=false){
       '--color-panel':'var(--color-surface)',
       '--color-field':'var(--color-surface)',
       '--color-accent-ink':'var(--color-secondary)',
+      '--color-link':'var(--color-accent-ink)',
       '--color-selection':'color-mix(in oklab, var(--color-surface), var(--color-accent) 18%)',
       '--color-accent':'var(--color-secondary)',
       '--color-on-accent':'var(--color-on-secondary)',
