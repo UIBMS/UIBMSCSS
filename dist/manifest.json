@@ -3,184 +3,184 @@
   "optionalModules": 10,
   "files": {
     "uibms.css": {
-      "bytes": 52047,
-      "gzip": 7864,
-      "sha256": "b1c35d46aa4c8096dbe0af9b6131c5ef630d900b89c7163737990ff8c718e8b6"
+      "bytes": 52198,
+      "gzip": 7879,
+      "sha256": "b1e2616c7204b4a68937c93d78fe3822f266cfb12df0ea0a8a038e140fb4688b"
     },
     "uibms.min.css": {
-      "bytes": 39295,
-      "gzip": 7215,
-      "sha256": "2bcfd69044ac4d46310ff5fc2e6d452d94f2c025fb82c5a7b5e65c5a6929a57a"
+      "bytes": 39426,
+      "gzip": 7230,
+      "sha256": "76b104d8266016b8b521ebe78cd0767fbe2d5c19cc9673bb7893972b6dd8423d"
     },
     "uibms.full.css": {
-      "bytes": 55897,
-      "gzip": 8305,
-      "sha256": "13522794b838927ffa55f50daf95e049fbf80482d21a01e5bfe70cde01af33ff"
+      "bytes": 56377,
+      "gzip": 8330,
+      "sha256": "44c086e0afa6489b1acfd5edc09c6ac04c90b1ae5f7326427124a5915f86c4d7"
     },
     "uibms.full.min.css": {
-      "bytes": 42451,
-      "gzip": 7635,
-      "sha256": "d54011b8b6ad7ad2159190ae3985b3f29068ff1a7287c627cd534a8745a52467"
+      "bytes": 42841,
+      "gzip": 7662,
+      "sha256": "44430f2f944b71eb8bbebfdca7e20911c3dc70a68edf3c38bc1ec0cfdbaa9b6e"
     },
     "uibms.scoped.css": {
-      "bytes": 64180,
-      "gzip": 8125,
-      "sha256": "a179cf8ccf5b5bdc7f3b1f672f178cf0e436d02c926ed23e7e71344250ebf9c9"
+      "bytes": 64339,
+      "gzip": 8140,
+      "sha256": "d946dc6aafa45f583bfb458f5ed7b5da51b72b0f45fba6854858cdc32e27afb2"
     },
     "uibms.scoped.min.css": {
-      "bytes": 46402,
-      "gzip": 7383,
-      "sha256": "27199b9451cf5639eb0a22501c8a39a8374c22aa514ae5432d69fb64e8f3fa5f"
+      "bytes": 46533,
+      "gzip": 7397,
+      "sha256": "34e2d28f7a184c0e69219c24b3d978868aa00a870f8f9a43533c5f1d40657595"
     },
     "uibms.scoped.full.css": {
-      "bytes": 69882,
-      "gzip": 8573,
-      "sha256": "ec7d5aabfe11f2cde10d8b466229d39236e220973fc41a8273966dbcc5397d6f"
+      "bytes": 70398,
+      "gzip": 8596,
+      "sha256": "f04a4e0e30c3f1eb59af74a3c568f49cccbc5fcee313b53c8d8d686e5a14f78b"
     },
     "uibms.scoped.full.min.css": {
-      "bytes": 50918,
-      "gzip": 7820,
-      "sha256": "5c8ff70b2249d67452d491d56a13f476cbff4558c767adc75e8b876528fa2225"
+      "bytes": 51308,
+      "gzip": 7841,
+      "sha256": "89c00a6e0f4d2bed42eaa08d6721183a6168ed4a3e91c828c4ca8a536639de8a"
     },
     "extensions/palettes/ocean.css": {
-      "bytes": 619,
-      "gzip": 314,
-      "sha256": "94a62b7143198ef259d4cbe616fa4a4f74d6657312a84e06233c1a4733a4804b"
+      "bytes": 666,
+      "gzip": 320,
+      "sha256": "52dd113df3a0b54e57dc3d1df3063cf24a990ee888a474613bcd23853fb53478"
     },
     "extensions/palettes/ocean.min.css": {
-      "bytes": 501,
-      "gzip": 278,
-      "sha256": "3c9e84724982c5ab63db74b33aebb3412aee88a046f53be67b07092ae5d2e98c"
+      "bytes": 538,
+      "gzip": 283,
+      "sha256": "f62d155df6386564eecda01153c1fdb3bb12dd1485448486303d83967be91bb1"
     },
     "extensions/palettes/ocean.scoped.css": {
-      "bytes": 847,
-      "gzip": 352,
-      "sha256": "1f0c5da8ea06825b2959679c2af7a5180f42b487aef65467e243ccb69ff1a701"
+      "bytes": 898,
+      "gzip": 359,
+      "sha256": "ff541a87f3ae3ce353d09d6743a22b238adb23378a34b54ce3a8e6a1d2ab6d0e"
     },
     "extensions/palettes/ocean.scoped.min.css": {
-      "bytes": 671,
-      "gzip": 313,
-      "sha256": "334b292f7c40e1cd8acebee8f35e028f15785032f8de5ea08f2040df51022770"
+      "bytes": 708,
+      "gzip": 319,
+      "sha256": "70f56381b70466ad240439f69b31072879373de25b4a79d8655e3542cbd3321d"
     },
     "extensions/palettes/gold.css": {
-      "bytes": 621,
-      "gzip": 303,
-      "sha256": "5cddf19ec08165b83dfaaf7874a7ddccbd732157d09cfcde71eb497548917e67"
+      "bytes": 668,
+      "gzip": 311,
+      "sha256": "b34ad20243446e33131e169b586d4f57d168b057bcf75f1235e38c125b7000c9"
     },
     "extensions/palettes/gold.min.css": {
-      "bytes": 503,
-      "gzip": 269,
-      "sha256": "002d708ac5a975a032590144fc5a9473325304b625b84aee049c9c08427f2d85"
+      "bytes": 540,
+      "gzip": 275,
+      "sha256": "c3c957617733bcd67a27ca277231f0f0de425e049ac957da394f39c895d6c549"
     },
     "extensions/palettes/gold.scoped.css": {
-      "bytes": 849,
-      "gzip": 341,
-      "sha256": "383adc4919ccddd947ed1948884360312777aac2282eea3879fa4150d80d4383"
+      "bytes": 900,
+      "gzip": 349,
+      "sha256": "5fb94953bd029e156bebb166ae190477ac43ff8e7bb9ea03da3774c6d1c46ab4"
     },
     "extensions/palettes/gold.scoped.min.css": {
-      "bytes": 673,
-      "gzip": 304,
-      "sha256": "5672409a27c74bb4ed8456a77b717cf886435ddd17c98e1bcf4475ba7d9130c5"
+      "bytes": 710,
+      "gzip": 311,
+      "sha256": "6d84802c70f63f89757f599c6296b760688e4491caf7e0a3f6b9ee68a93e39fd"
     },
     "extensions/palettes/forest.css": {
-      "bytes": 620,
-      "gzip": 313,
-      "sha256": "ac6c8a9c9471995225fad6c1c6b664af73e4d66cca99ae890b95e5ce564152cf"
+      "bytes": 667,
+      "gzip": 318,
+      "sha256": "4c65ce90dc07a6954b4ae9347182c55acd79590d387322f52edb67ffbf142d94"
     },
     "extensions/palettes/forest.min.css": {
-      "bytes": 502,
-      "gzip": 277,
-      "sha256": "17a707313ff16acf26f280c5730cf9a000b6dd6503731c4d89997766728853f5"
+      "bytes": 539,
+      "gzip": 283,
+      "sha256": "8bab265c96cbc0bac92de66314075e86655346294be8189cccf5140896743633"
     },
     "extensions/palettes/forest.scoped.css": {
-      "bytes": 848,
-      "gzip": 351,
-      "sha256": "66f9e4639b719424ac7af0ac51cd0bf8bbcfb3f1139fc0cc996d21132b84bbd7"
+      "bytes": 899,
+      "gzip": 357,
+      "sha256": "a69891bed5818ccd070a55491f342b46260ef43f39aa850ac556d46667933797"
     },
     "extensions/palettes/forest.scoped.min.css": {
-      "bytes": 672,
-      "gzip": 312,
-      "sha256": "ad5e730b3c7087fc2f5ee8bdf39de383e7e2790c738b206553b87bbaa8151379"
+      "bytes": 709,
+      "gzip": 318,
+      "sha256": "54b3f78c306402ecff65a57fe4989fc0065d6e69026600310829e4da86aeb61a"
     },
     "extensions/palettes/bordeaux.css": {
-      "bytes": 615,
-      "gzip": 304,
-      "sha256": "d6904ca2a4d7ce2e104de4f05dfc083534797e60fbc01057497b084f6466c06c"
+      "bytes": 662,
+      "gzip": 311,
+      "sha256": "e005d2323072c6e9f378c04ac88cc5295739d3d8dddf70d4bdde5958e7c3ed7a"
     },
     "extensions/palettes/bordeaux.min.css": {
-      "bytes": 497,
-      "gzip": 270,
-      "sha256": "cfbbcf856adcb1f55a54ed1c3a0fd129f4b995aa723a04d6d691c770390d65f8"
+      "bytes": 534,
+      "gzip": 275,
+      "sha256": "b08a4f7dd35660056fdfa9b301041e1e2f8b41c8879f717b7b7099ef8473ba37"
     },
     "extensions/palettes/bordeaux.scoped.css": {
-      "bytes": 843,
-      "gzip": 343,
-      "sha256": "f0829fb70c11a6a9a1c954ccb1af2efce1f1f853a39dd9e0c74d0de758292b59"
+      "bytes": 894,
+      "gzip": 350,
+      "sha256": "e4f7dde80e30bbb49d5b192383f489a6455d73d365145dd16f1b502e6f0f598c"
     },
     "extensions/palettes/bordeaux.scoped.min.css": {
-      "bytes": 667,
-      "gzip": 305,
-      "sha256": "0153627966968e0921d3ae8a4604aa2aac9c304f2347ac6fc752e0edae7f813d"
+      "bytes": 704,
+      "gzip": 310,
+      "sha256": "c111f716bd43948a3eaa8fcb0a2beb79586ad6d9cdbafd5363770c0c7c3af5c5"
     },
     "extensions/palettes/slate.css": {
-      "bytes": 616,
-      "gzip": 303,
-      "sha256": "dc10bad691da8b0913901a6f726931b008aed1f8284d4bff076dd83923b42efb"
+      "bytes": 663,
+      "gzip": 308,
+      "sha256": "8d7ecb118fccd56d0c1d2f4ca3c5ba51478558475c9e4499107d9d1875c57d2e"
     },
     "extensions/palettes/slate.min.css": {
-      "bytes": 498,
-      "gzip": 267,
-      "sha256": "4c2d2be452b2ab5e48b492b41f4e33787ec5694b57120d04258063cb255fad12"
+      "bytes": 535,
+      "gzip": 272,
+      "sha256": "6895f4eff5b5fe5567eec9a2231b5672887ed767f93a70f563d1c0e1673a8915"
     },
     "extensions/palettes/slate.scoped.css": {
-      "bytes": 844,
-      "gzip": 341,
-      "sha256": "d9a71dce8ca574341ed0602a38957fa5ecdf3c856a4150f52e90e5e11a1370e7"
+      "bytes": 895,
+      "gzip": 347,
+      "sha256": "7309fa1259786134832f6f2553ba1f37c933cc6779dbd72a816a0bf35905747d"
     },
     "extensions/palettes/slate.scoped.min.css": {
-      "bytes": 668,
-      "gzip": 302,
-      "sha256": "4194abef8e22bc07c7a1653197625950a265e63930ab4abe3cbfd880e48f2386"
+      "bytes": 705,
+      "gzip": 307,
+      "sha256": "7b428cc5925872cf61a6252f68fcaa9cd3fa1fffcc27b8a1c2f700948b60daa6"
     },
     "extensions/palettes/royal.css": {
-      "bytes": 613,
-      "gzip": 304,
-      "sha256": "57a9fb6aef0dec3f739512fee2d6d44313af286b88c04568ef226602c3ed7f60"
+      "bytes": 660,
+      "gzip": 311,
+      "sha256": "46ab9e1cd7fbb6cf3b09738842af693625d79ca0e0cb41032fd58effcf60c3f6"
     },
     "extensions/palettes/royal.min.css": {
-      "bytes": 495,
-      "gzip": 269,
-      "sha256": "37094691ae9a0370f6563b441d4e81be3561bd457574084ca89733d4522216f6"
+      "bytes": 532,
+      "gzip": 275,
+      "sha256": "904b4e79a570843902bde050666f59a94d36e80304c994ec4908296e8e5a78c5"
     },
     "extensions/palettes/royal.scoped.css": {
-      "bytes": 841,
-      "gzip": 343,
-      "sha256": "3dc381d3b12bdb5d081c7689a9c4e36855b53e6e2f0f4a3175acb490e4c57628"
+      "bytes": 892,
+      "gzip": 350,
+      "sha256": "f2f8eefa6839588f5d90520faf59adc92e4b70ff04b258e01d2c75327ec2cdf3"
     },
     "extensions/palettes/royal.scoped.min.css": {
-      "bytes": 665,
-      "gzip": 305,
-      "sha256": "48269e21104fbf6701529e159828c44287679289cf6e18f05c5af9767b1b48ca"
+      "bytes": 702,
+      "gzip": 310,
+      "sha256": "8ffc7c80313a3b9578240b1e3d0476384304d180ec5597965ddee359b102e3aa"
     },
     "extensions/palettes/terracotta.css": {
-      "bytes": 627,
-      "gzip": 313,
-      "sha256": "39d011a23d3fe73ca17db58d991db56d6d10110d03047c1db18c5f475ac15013"
+      "bytes": 674,
+      "gzip": 319,
+      "sha256": "a3a69a68ff3943f09aeb74cc627f70b1264b38ec32ec996f59d8eb1a6975a163"
     },
     "extensions/palettes/terracotta.min.css": {
-      "bytes": 509,
-      "gzip": 278,
-      "sha256": "60ef13293d4a706c9c008c94cc741e01907fbaa396bb89bdf7b2c839f54629fd"
+      "bytes": 546,
+      "gzip": 283,
+      "sha256": "55ff37cfd66edadf6aa0e6268c99326f5c13fa28078a81cdb44debda10115bab"
     },
     "extensions/palettes/terracotta.scoped.css": {
-      "bytes": 855,
-      "gzip": 352,
-      "sha256": "bf69a48f8bc234c184f9797338ab0b3bd95ac82c4717f649022ea6e29e9ee4be"
+      "bytes": 906,
+      "gzip": 358,
+      "sha256": "b1cdf4f32b6dd74e3aa6ad8180c8a07e03334584c69f806841e75f5b6954f48f"
     },
     "extensions/palettes/terracotta.scoped.min.css": {
-      "bytes": 679,
-      "gzip": 312,
-      "sha256": "efe0c3001d6bbf3ee3938462a829d0dc892c55801d5b5f8c8719bbe32af18e32"
+      "bytes": 716,
+      "gzip": 318,
+      "sha256": "4f2ff289aa6d989a633c69ce179c8c60fd1d3b6862820c0ab7e30da2b351bfe0"
     },
     "extensions/profiles/effects-minimal.css": {
       "bytes": 448,

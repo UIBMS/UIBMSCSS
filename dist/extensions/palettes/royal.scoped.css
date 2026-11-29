@@ -7,6 +7,7 @@
             --color-accent: light-dark(oklch(48% 0.23 295), oklch(44% 0.21 295));
             --color-on-accent: light-dark(oklch(100% 0 0), oklch(100% 0 0));
             --color-accent-ink: light-dark(oklch(45% 0.21 295), oklch(80% 0.105 295));
+            --color-link: var(--color-accent-ink);
         }
     }
 }

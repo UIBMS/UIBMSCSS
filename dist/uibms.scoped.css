@@ -23,6 +23,7 @@
             --color-accent: light-dark(oklch(83.771849% 0.17119772 88.66836), oklch(83.771849% 0.17119772 88.66836));
             --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
             --color-accent-ink: light-dark(oklch(41% 0.085 88.66836), var(--color-accent));
+            --color-link: light-dark(oklch(0% 0 0), oklch(100% 0 0));
         }
         :where(:scope,:scope *):where(:scope,[data-palette="default"],[data-palette="natural"],[data-palette="ocean"],[data-palette="gold"],[data-palette="forest"],[data-palette="bordeaux"],[data-palette="slate"],[data-palette="royal"],[data-palette="terracotta"]) {
             --color-background: var(--_uibms-neutral-page);
@@ -111,6 +112,7 @@
             --color-accent: light-dark(oklch(83.771849% 0.17119772 88.66836), oklch(83.771849% 0.17119772 88.66836));
             --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
             --color-accent-ink: light-dark(oklch(41% 0.085 88.66836), var(--color-accent));
+            --color-link: light-dark(oklch(0% 0 0), oklch(100% 0 0));
         }
     }
 }
@@ -384,7 +386,7 @@
 @layer defaults {
     @scope (:where([data-uibms]:not([data-uibms] [data-uibms]))) {
         :where(:scope,:scope *):where(a[href]) {
-            color: var(--color-accent-ink, var(--color-accent));
+            color: var(--color-link, var(--color-accent-ink, var(--color-accent)));
             text-decoration: underline;
             text-decoration-thickness: max(1px, 0.08em);
             text-underline-offset: 0.15em;

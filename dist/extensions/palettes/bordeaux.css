@@ -6,6 +6,7 @@
         --color-accent: light-dark(oklch(48% 0.19 12), oklch(44% 0.17 12));
         --color-on-accent: light-dark(oklch(100% 0 0), oklch(100% 0 0));
         --color-accent-ink: light-dark(oklch(45% 0.17 12), oklch(80% 0.115 12));
+        --color-link: var(--color-accent-ink);
     }
 }
 @layer defaults.contexts {

@@ -20,6 +20,7 @@
         --color-accent: light-dark(oklch(83.771849% 0.17119772 88.66836), oklch(83.771849% 0.17119772 88.66836));
         --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
         --color-accent-ink: light-dark(oklch(41% 0.085 88.66836), var(--color-accent));
+        --color-link: light-dark(oklch(0% 0 0), oklch(100% 0 0));
     }
     :where(:root,[data-palette="default"],[data-palette="natural"],[data-palette="ocean"],[data-palette="gold"],[data-palette="forest"],[data-palette="bordeaux"],[data-palette="slate"],[data-palette="royal"],[data-palette="terracotta"]) {
         --color-background: var(--_uibms-neutral-page);
@@ -94,6 +95,7 @@
         --color-accent: light-dark(oklch(83.771849% 0.17119772 88.66836), oklch(83.771849% 0.17119772 88.66836));
         --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
         --color-accent-ink: light-dark(oklch(41% 0.085 88.66836), var(--color-accent));
+        --color-link: light-dark(oklch(0% 0 0), oklch(100% 0 0));
     }
 }
 @layer defaults.contexts {
@@ -335,7 +337,7 @@
 }
 @layer defaults {
     :where(a[href]) {
-        color: var(--color-accent-ink, var(--color-accent));
+        color: var(--color-link, var(--color-accent-ink, var(--color-accent)));
         text-decoration: underline;
         text-decoration-thickness: max(1px, 0.08em);
         text-underline-offset: 0.15em;
@@ -1243,6 +1245,7 @@
         --color-accent: light-dark(oklch(73% 0.14 235), oklch(45% 0.095 235));
         --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(100% 0 0));
         --color-accent-ink: light-dark(oklch(41% 0.08 235), oklch(80% 0.11 235));
+        --color-link: var(--color-accent-ink);
     }
 }
 @layer defaults.contexts {
@@ -1256,6 +1259,7 @@
         --color-accent: light-dark(oklch(77% 0.165 68), oklch(77% 0.165 68));
         --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
         --color-accent-ink: light-dark(oklch(41% 0.08 68), var(--color-accent));
+        --color-link: var(--color-accent-ink);
     }
 }
 @layer defaults.contexts {
@@ -1269,6 +1273,7 @@
         --color-accent: light-dark(oklch(74% 0.19 150), oklch(45% 0.12 150));
         --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(100% 0 0));
         --color-accent-ink: light-dark(oklch(41% 0.10 150), oklch(83% 0.17 150));
+        --color-link: var(--color-accent-ink);
     }
 }
 @layer defaults.contexts {
@@ -1282,6 +1287,7 @@
         --color-accent: light-dark(oklch(48% 0.19 12), oklch(44% 0.17 12));
         --color-on-accent: light-dark(oklch(100% 0 0), oklch(100% 0 0));
         --color-accent-ink: light-dark(oklch(45% 0.17 12), oklch(80% 0.115 12));
+        --color-link: var(--color-accent-ink);
     }
 }
 @layer defaults.contexts {
@@ -1295,6 +1301,7 @@
         --color-accent: light-dark(oklch(47% 0.085 253), oklch(43% 0.075 253));
         --color-on-accent: light-dark(oklch(100% 0 0), oklch(100% 0 0));
         --color-accent-ink: light-dark(oklch(43% 0.075 253), oklch(81% 0.045 253));
+        --color-link: var(--color-accent-ink);
     }
 }
 @layer defaults.contexts {
@@ -1308,6 +1315,7 @@
         --color-accent: light-dark(oklch(48% 0.23 295), oklch(44% 0.21 295));
         --color-on-accent: light-dark(oklch(100% 0 0), oklch(100% 0 0));
         --color-accent-ink: light-dark(oklch(45% 0.21 295), oklch(80% 0.105 295));
+        --color-link: var(--color-accent-ink);
     }
 }
 @layer defaults.contexts {
@@ -1321,6 +1329,7 @@
         --color-accent: light-dark(oklch(73% 0.165 36), oklch(47% 0.135 36));
         --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(100% 0 0));
         --color-accent-ink: light-dark(oklch(41% 0.11 36), oklch(81% 0.105 36));
+        --color-link: var(--color-accent-ink);
     }
 }
 @layer defaults.contexts {
