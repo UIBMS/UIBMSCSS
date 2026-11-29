@@ -2,8 +2,8 @@
    remains the palette's original accessible control boundary. */
 @layer defaults {
     :where(:root) {
-        --border-subtle-intensity: 22%;
-        --border-intensity: 50%;
+        --border-subtle-intensity: 12%;
+        --border-intensity: 28%;
     }
 
     /* Resolve at each palette/profile boundary so nesting stays independent.

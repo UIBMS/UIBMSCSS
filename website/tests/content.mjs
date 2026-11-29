@@ -22,7 +22,8 @@ for(const p of profiles){assert(p.values.includes(p.default),p.key);assert.deepE
 // The gallery and standalone apps share the visible Natural palette option.
 for(const page of [componentShowcase,...demos]){
  const html=renderHtml(page,'/UIBMSCSS/');
- assert(html.includes('<option value="natural" selected>Natural (yellow accent)</option>'),page.slug);
+ assert(html.includes('<option value="natural">Natural (yellow accent)</option>'),page.slug);
+ for(const [key,value] of Object.entries({theme:"auto",palette:"default",density:"compact",shape:"soft",border:"subtle",shadow:"none",effects:"minimal",material:"default"})) assert(html.includes(`data-${key}="${value}"`),page.slug+" "+key);
 }
 // Dashboard stylesheet dependencies are authored once in the catalogue.
 const dashboardPages=docPages.filter(p=>p.group==='Dashboard');

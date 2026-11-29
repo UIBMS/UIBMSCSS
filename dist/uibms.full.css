@@ -45,19 +45,19 @@
 }
 @layer defaults {
     :where(:root) {
-        --space: 1rem;
+        --space: 0.75rem;
     }
 }
 @layer defaults {
     :where(:root) {
-        --radius: 0.5rem;
+        --radius: 0.25rem;
         --border-width: 1px;
         --target-size: max(44px, 2.75rem);
     }
 }
 @layer defaults {
     :where(:root) {
-        --_uibms-shadow-scale: 1;
+        --_uibms-shadow-scale: 0;
     }
     :where(:root,[data-shadow="none"],[data-shadow="subtle"],[data-shadow="default"],[data-shadow="strong"]) {
         --shadow: 0 calc(0.2rem * var(--_uibms-shadow-scale)) calc(0.9rem * var(--_uibms-shadow-scale)) light-dark( oklch(0% 0 0 / calc(0.08 * var(--_uibms-shadow-scale))), oklch(0% 0 0 / min(0.55, calc(0.35 * var(--_uibms-shadow-scale)))) );
@@ -143,8 +143,8 @@
 }
 @layer defaults {
     :where(:root) {
-        --border-subtle-intensity: 22%;
-        --border-intensity: 50%;
+        --border-subtle-intensity: 12%;
+        --border-intensity: 28%;
     }
     :where(:root,[data-palette],[data-border]) {
         --color-border-subtle: color-mix(in srgb, var(--color-border-strong) var(--border-subtle-intensity), transparent);
@@ -222,6 +222,26 @@
         line-height: var(--line-height);
     }
 }
+@layer defaults {
+    :where(:root) {
+        --signature-time: 100ms;
+        --explicit-time: 100ms;
+        --signature-lift: none;
+        --signature-press: 0 0.03125rem;
+        --signature-scroll: smooth;
+        scroll-behavior: var(--signature-scroll);
+    }
+}
+@layer configuration {
+    :where([data-effects="minimal"]) {
+        --signature-time: 100ms;
+        --explicit-time: 100ms;
+        --signature-lift: none;
+        --signature-press: 0 0.03125rem;
+        --signature-scroll: smooth;
+        scroll-behavior: var(--signature-scroll);
+    }
+}
 @layer configuration {
     :where([data-effects="default"],[data-effects="none"]) {
         --explicit-time: initial;
@@ -234,6 +254,7 @@
             --signature-lift: none;
             --signature-press: none;
             --signature-scroll: auto;
+            scroll-behavior: var(--signature-scroll);
         }
     }
 }
@@ -1415,16 +1436,6 @@
     :where([data-palette="terracotta"]) {
         color: var(--color-text);
         background-color: var(--color-background);
-    }
-}
-@layer configuration {
-    :where([data-effects="minimal"]) {
-        --signature-time: 100ms;
-        --explicit-time: 100ms;
-        --signature-lift: none;
-        --signature-press: 0 0.03125rem;
-        --signature-scroll: smooth;
-        scroll-behavior: var(--signature-scroll);
     }
 }
 @layer configuration {

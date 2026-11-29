@@ -1,7 +1,7 @@
 @layer defaults {
 
     :where(:root) {
-        --_uibms-shadow-scale: 1;
+        --_uibms-shadow-scale: 0;
     }
 
     /* Resolve at recognized profile boundaries, not at every descendant.

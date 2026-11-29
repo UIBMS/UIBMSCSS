@@ -646,13 +646,19 @@ The public contextual attribute `data-effects` selects a coordinated visual and 
 | `dynamic` | More pronounced interaction effects |
 | `none` | Disable optional effects |
 
-- Include the original signature effects profile in the standard distribution. Provide alternative profiles as independently loadable extensions, available in the comprehensive distribution.
-- Support contextual inheritance and selective overrides; omission retains the surrounding profile or the original UIBMS profile when no surrounding configuration applies.
+- Include the original signature effects and Minimal in the standard distribution. Fluid and Dynamic are independently loadable alternatives and are included in the full distribution.
+- Support contextual inheritance and selective overrides; omission retains the surrounding profile or uses Minimal at the adoption root.
 - Reuse shared motion, surface, depth and effect-channel implementations instead of duplicating styling for each profile.
 - Keep optional effect disabling available without compromising essential focus indicators, state feedback, native functionality or applicable AAA accessibility requirements. Respect environmental preferences, including reduced motion, in every profile.
 - Preserve individual effect requests and their context-specific replacement and extension behavior under DAT-003 through DAT-005.
 
 The five profile identifiers and their responsibilities are approved. Exact visual designs, effects, token values, distribution filenames, precedence details, and implementation and verification remain open. Illustrative previews are not approved implementation contracts.
+
+### Framework startup defaults
+
+Approved 2026-11-29. With no appearance attributes, both standard and full distributions use Auto theme, Default palette (Natural), Compact density, Soft shape, Subtle decorative borders, no outer shadow, Minimal effects, and the default material. The website Appearance menu selects those same values on a fresh visit or Restore defaults. Explicit profile values still select their documented presets, including the original balanced geometry, original elevation, and original UIBMS effects.
+
+Minimal is part of core and the standalone Minimal stylesheet remains available for compatibility.
 
 ### DAT-011 — Essential density, geometry and typography profiles
 

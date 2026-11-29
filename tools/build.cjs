@@ -14,6 +14,8 @@ const optional = [
     ...['ocean', 'gold', 'forest', 'bordeaux', 'slate', 'royal', 'terracotta'].map(x => `palettes/${x}.css`),
     ...['minimal', 'fluid', 'dynamic'].map(x => `profiles/effects-${x}.css`)
 ];
+// Minimal is now in core. Keep publishing its old opt-in extension for compatibility.
+const minimalProfile = "profiles/effects-minimal.css";
 const read = file => postcss.parse(fs.readFileSync(file, 'utf8'), { from: file });
 const header = () => postcss.parse(`@layer ${layers};\n@layer defaults.contexts;`);
 
@@ -25,17 +27,26 @@ for (const node of entry.nodes) {
     if (node.type === 'comment') continue;
     if (node.type === 'atrule' && node.name === 'import') {
         const m = /^url\("([a-z0-9/-]+\.css)"\)$/.exec(node.params);
-        if (!m || seen.has(m[1]) || optional.includes(m[1])) throw Error(`Invalid import: ${node.params}`);
+        if (!m || seen.has(m[1]) || (optional.includes(m[1]) && m[1] !== minimalProfile)) throw Error(`Invalid import: ${node.params}`);
         seen.add(m[1]);
         const f = path.resolve(src, m[1]);
         if (!f.startsWith(src + path.sep)) throw Error('Import outside source');
-        for (const n of read(f).nodes) core.append(n.clone());
+        const module = read(f);
+        if (m[1] === minimalProfile) {
+            // The automatic baseline sits below explicitly loaded profiles.
+            const baseline = postcss.atRule({ name: 'layer', params: 'defaults' });
+            module.walkRules(':where([data-effects="minimal"])', rule => {
+                baseline.append(rule.clone({ selector: ':where(:root)' }));
+            });
+            module.prepend(baseline);
+        }
+        for (const n of module.nodes) core.append(n.clone());
     } else if (node.type === 'atrule' && node.name === 'layer' && !node.nodes) core.append(node.clone());
     else throw Error(`Unexpected entry node: ${node}`);
 }
 const extensions = optional.map(name => ({ name, ast: read(path.join(src, name)) }));
 const full = core.clone();
-for (const e of extensions) for (const n of e.ast.nodes) full.append(n.clone());
+for (const e of extensions.filter(e => !seen.has(e.name))) for (const n of e.ast.nodes) full.append(n.clone());
 
 // Build-time scope generation: scope only selector rules, not document-wide keyframes.
 // The outermost marker owns initialization; nested markers inherit instead of resetting.
