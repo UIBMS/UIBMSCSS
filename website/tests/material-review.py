@@ -242,7 +242,9 @@ try:
             check(page.locator("html").get_attribute("data-material")=="liquid-silicone","sitewide material "+slug)
             check(page.locator("#site-appearance-form select").count()==len(profiles),"configuration coverage "+slug)
             check_width(page,"mobile "+slug)
-            check(page.locator("[data-site-preview]").count()==page.locator("[data-site-preview-context]").count(),"preview inheritance labels "+slug)
+            # The gallery shows components directly. Reference previews explain their local settings.
+            expected_labels=0 if slug=="components" else page.locator("[data-site-preview]").count()
+            check(page.locator("[data-site-preview-context]").count()==expected_labels,"preview inheritance labels "+slug)
             page.set_viewport_size({"width":1280,"height":900})
             set_profile(page,material="default")
             check_width(page,"desktop "+slug)
