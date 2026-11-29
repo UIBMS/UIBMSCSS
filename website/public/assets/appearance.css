@@ -27,3 +27,5 @@
 #site-appearance-panel label { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); align-items:center; gap:var(--_site-appearance-gap); overflow-wrap:anywhere; }
 #site-appearance-panel select { inline-size:100%; }
 #site-appearance-status:empty { display:none; }
+
+#site-appearance-customizer { display:flex; align-items:center; min-block-size:var(--target-size); border-block-start:var(--border-width) solid var(--color-border); font-weight:650; }

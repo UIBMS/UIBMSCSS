@@ -145,5 +145,16 @@ for(const demo of demos){
   for(const stylesheet of demo.stylesheets)assert(html.includes('engines/'+stylesheet+'?v='));
  }
 }
+const customizer=allPages.find(p=>p.slug==='customizer');
+assert(customizer?.customizer&&customizer.standalone);
+for(const base of ['/','/UIBMSCSS/']){
+ const html=renderHtml(customizer,base);
+ assertPreferredMarkup(html,'theme customizer');
+ assertDocumentReferences(html,'theme customizer '+base);
+ assert(html.includes('id="customizer-data"')&&html.includes('uibms-custom.css'));
+ assert(html.includes('assets/theme-customizer.js?v=')&&html.includes('assets/theme-customizer.css?v='));
+ assert(html.includes('framework/uibms.full.min.css?v=')&&!html.includes('<iframe'));
+ for(const page of [...pages,...demos])assert(renderHtml(page,base).includes('href="'+basePath(base)+'customizer/"'),page.slug+' missing full customizer link');
+}
 assert(codeBlock('<button>Copy</button>').includes('token tag'));
 console.log(JSON.stringify({pages:pages.length,documentationPages:docPages.length,groups:groups.length,codeExamples,liveExamples,checks},null,2));
