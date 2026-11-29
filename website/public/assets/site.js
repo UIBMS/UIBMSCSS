@@ -96,7 +96,7 @@ function setupComponentDirectory(){
  }
  form.hidden=false;query.addEventListener('input',render);category.addEventListener('change',render);
  form.addEventListener('submit',e=>e.preventDefault());
- form.addEventListener('reset',()=>queueMicrotask(render));render();
+ form.addEventListener('reset',()=>requestAnimationFrame(render));render();
 }
 function setupSectionNavigation(){
  const links=$$(':is(#site-toc-nav,#site-mobile-toc-nav) a[href^="#"]');if(!links.length)return;
