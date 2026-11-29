@@ -62,7 +62,10 @@
 @layer defaults {
     @scope (:where([data-uibms]:not([data-uibms] [data-uibms]))) {
         :where(:scope,:scope *):where(:scope) {
-            --shadow: 0 0.2rem 0.9rem light-dark(rgb(32 44 67 / 0.08), rgb(0 0 0 / 0.35));
+            --_uibms-shadow-scale: 1;
+        }
+        :where(:scope,:scope *):where(:scope,[data-shadow="none"],[data-shadow="subtle"],[data-shadow="default"],[data-shadow="strong"]) {
+            --shadow: 0 calc(0.2rem * var(--_uibms-shadow-scale)) calc(0.9rem * var(--_uibms-shadow-scale)) light-dark( oklch(29.365713% 0.04538195 262.787466 / calc(0.08 * var(--_uibms-shadow-scale))), oklch(0% 0 0 / min(0.55, calc(0.35 * var(--_uibms-shadow-scale)))) );
         }
     }
 }
@@ -187,6 +190,22 @@
                 --border-subtle-intensity: 100%;
                 --border-intensity: 100%;
             }
+        }
+    }
+}
+@layer configuration {
+    @scope (:where([data-uibms]:not([data-uibms] [data-uibms]))) {
+        :where(:scope,:scope *):where([data-shadow="none"]) {
+            --_uibms-shadow-scale: 0;
+        }
+        :where(:scope,:scope *):where([data-shadow="subtle"]) {
+            --_uibms-shadow-scale: 0.5;
+        }
+        :where(:scope,:scope *):where([data-shadow="default"]) {
+            --_uibms-shadow-scale: 1;
+        }
+        :where(:scope,:scope *):where([data-shadow="strong"]) {
+            --_uibms-shadow-scale: 1.75;
         }
     }
 }

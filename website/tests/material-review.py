@@ -372,6 +372,8 @@ try:
         page.reload(wait_until="load")
         page.wait_for_selector("html[data-site-ready]",state="attached")
         check(page.locator("html").get_attribute("data-shadow")=="none","shadow preference persists")
+        page.locator("#site-appearance summary").click()
+        page.locator("#appearance-shadow").select_option("default")
         page.goto(url,wait_until="load")
         page.wait_for_selector("html[data-site-ready]",state="attached")
         set_profile(page,material="liquid-silicone",shadow="default")
