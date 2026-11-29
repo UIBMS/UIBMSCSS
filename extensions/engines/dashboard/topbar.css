@@ -2,6 +2,7 @@
 :is(.dashboard-topbar,.app-shell > header) {
   box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
   gap:calc(var(--space)*.5);padding:calc(var(--space)*.65);
+  padding-inline:max(calc(var(--space)*.65),calc(var(--radius) - var(--border-width)));
   min-inline-size:0;color:var(--color-text);background-color:var(--color-surface);
   border-block-end:var(--border-width) solid var(--color-border);
 }

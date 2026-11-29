@@ -5,6 +5,7 @@
   max-inline-size:min(18rem,36ch,var(--_uibms-floating-max-width,calc(100dvw - 24px)));
   max-block-size:var(--_uibms-floating-max-height,calc(100dvh - 24px));
   padding:calc(var(--space) * .45) calc(var(--space) * .65);
+  padding-inline:max(calc(var(--space)*.65),calc(var(--radius) - var(--border-width)));
   border-radius:var(--radius);background-color:var(--color-surface);color:var(--color-text);
   border:var(--border-width) solid var(--color-border-strong);box-shadow:var(--shadow);
   font-size:.875em;line-height:1.45;overflow-wrap:anywhere;overflow:auto;pointer-events:auto;

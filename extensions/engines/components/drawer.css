@@ -8,7 +8,9 @@ dialog.drawer {
   position:fixed;inset:auto;inset-block:0;inset-inline-end:0;margin:0;
   box-sizing:border-box;inline-size:min(var(--drawer-width,28rem),100dvw);min-inline-size:0;max-inline-size:100dvw;
   block-size:100dvh;max-block-size:100dvh;
-  padding:var(--_uibms-drawer-padding);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;
+  padding:var(--_uibms-drawer-padding);
+  padding-inline-start:max(var(--_uibms-drawer-padding),calc(var(--_uibms-drawer-side-radius) - var(--border-width)));
+  overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;
   border-radius:0;border-start-start-radius:var(--_uibms-drawer-side-radius);border-end-start-radius:var(--_uibms-drawer-side-radius);
   background-color:var(--color-surface);color:var(--color-text);
   transform:translateX(var(--_uibms-drawer-shift));
@@ -20,6 +22,8 @@ dialog.drawer {
   &:dir(rtl) { --_uibms-drawer-shift:-100%; }
   &.drawer-start {
     --_uibms-drawer-shift:-100%;inset-inline-end:auto;inset-inline-start:0;
+    padding-inline-start:var(--_uibms-drawer-padding);
+    padding-inline-end:max(var(--_uibms-drawer-padding),calc(var(--_uibms-drawer-side-radius) - var(--border-width)));
     border-radius:0;border-start-end-radius:var(--_uibms-drawer-side-radius);border-end-end-radius:var(--_uibms-drawer-side-radius);
 
     &:dir(rtl) { --_uibms-drawer-shift:100%; }
@@ -27,6 +31,7 @@ dialog.drawer {
   &.drawer-bottom {
     inset-block-start:auto;inset-block-end:0;inset-inline:0;
     inline-size:100dvw;block-size:auto;max-block-size:var(--drawer-bottom-max,82dvh);
+    padding-inline:max(var(--_uibms-drawer-padding),calc(var(--_uibms-drawer-radius) - var(--border-width)));
     border-radius:var(--_uibms-drawer-radius) var(--_uibms-drawer-radius) 0 0;
     transform:translateY(100%);
     padding-block-end:calc(var(--space) + env(safe-area-inset-bottom,0px));
