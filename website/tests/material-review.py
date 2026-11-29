@@ -345,10 +345,15 @@ try:
         # Every palette in both explicit schemes; the background role and foreground
         # of a primary button must remain different from the passive surface.
         for theme in ["light","dark"]:
+            neutral=None
             for palette in ["natural","ocean","gold","forest","bordeaux","slate","royal","terracotta","cobalt-archive","glacier-ember","peach-reactor","midnight-marigold","graphite-punch"]:
                 set_profile(page,material="default",theme=theme,palette=palette,shape="default",border="subtle",effects="none")
                 page.wait_for_function("sel=>!document.querySelector(sel).hasAttribute('data-uibms-material-host')",arg=primary)
                 before={s:surface(page,s) for s in [primary,card]}
+                backgrounds=(surface(page,"html")["background"],before[card]["background"])
+                if neutral is None:
+                    neutral=backgrounds
+                check(backgrounds==neutral,f"neutral foundation {theme}/{palette}",backgrounds)
                 set_profile(page,material="liquid-silicone")
                 for s in [primary,card]:
                     a=before[s]
