@@ -1,12 +1,10 @@
-import {setupAppearance} from './appearance.js';
-import {loadDrawerFallback} from './appearance-engines.js';
-
-setupAppearance(JSON.parse(document.getElementById('demo-appearance-profiles').textContent));
+const revision = new URL(import.meta.url).search;
+const {loadDrawerFallback, setupDemoAppearance} = await import('./appearance-engines.js' + revision);
+setupDemoAppearance(revision);
 
 const header = document.getElementById('journal-header');
 const drawer = document.getElementById('journal-drawer');
 const trigger = document.getElementById('journal-menu');
-const revision = new URL(import.meta.url).search;
 await loadDrawerFallback(() => import('../engines/components/drawer.mjs' + revision));
 trigger.hidden = false;
 

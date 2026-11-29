@@ -8,7 +8,7 @@ import {profiles,esc,href,asset,titleCase,jsonScript} from '../lib/config.mjs';
 const components=['tabs','segmented','dropdown','tooltip','drawer','toast','stepper','pagination','chips','command'];
 const dashboard=['app-shell','sidebar','topbar','page-header','split-workspace','metrics','widget-grid','quick-actions','sparkline','progress-ring'];
 export const demos=[
-  {slug:'demos/admin',title:'Administration dashboard',description:'A complete project operations workspace with records, reports, creation workflow and configurable appearance.',kind:'application',standalone:true,sections:[],documentation:'docs/dashboard',entry:'admin-demo',stylesheets:[...components.map(n=>'components/'+n+'.css'),...dashboard.map(n=>'dashboard/'+n+'.css'),'liquid-silicone.css','forms.css'],features:['Responsive app shell and navigation','Project records and local search','KPI widgets and reporting','Forms, workflow and notifications','All appearance profiles']},
+  {slug:'demos/admin',title:'Administration dashboard',description:'A complete project operations workspace with records, reports, creation workflow and configurable appearance.',kind:'application',standalone:true,sections:[],documentation:'docs/dashboard',entry:'admin-demo',stylesheets:[...components.map(n=>'components/'+n+'.css'),...dashboard.map(n=>'dashboard/'+n+'.css')],features:['Responsive app shell and navigation','Project records and local search','KPI widgets and reporting','Forms, workflow and notifications','All appearance profiles']},
   ...authDemos,
   tableDemo,
   blogDemo
