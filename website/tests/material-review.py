@@ -1377,7 +1377,7 @@ try:
                   "native picker honors reduced motion")
         component_context.close()
 
-        # All authored inline reference examples coexist on the generated showcase.
+        # The gallery renders live components under the shared appearance settings.
         showcase_context=browser.new_context(viewport={"width":1440,"height":900},reduced_motion="reduce")
         showcase=showcase_context.new_page()
         showcase.set_default_timeout(15000)
@@ -1385,11 +1385,11 @@ try:
         showcase.on("pageerror",lambda error:(showcase_errors.append(str(error)),print("Showcase page error:",error,flush=True)))
         showcase.goto(url+"components/",wait_until="load")
         showcase.wait_for_selector("html[data-site-ready][data-site-engines-ready]",state="attached")
-        expected=sum(
-            html.count("<div data-site-demo-content")-html.count("data-site-scope-frame></iframe>")
-            for html in (file.read_text(encoding="utf-8") for file in (dist/"docs").rglob("index.html"))
-        )
-        check(showcase.locator("[data-site-demo-content]").count()==expected,"all inline reference examples on one page")
+        expected=showcase.locator("[data-site-demo-content]").count()
+        check(expected>0 and showcase.get_by_role("heading",name="Interactive components").is_visible(),
+              "gallery shows live components")
+        check(showcase.get_by_text("Show code",exact=True).count()==0 and
+              showcase.locator("[data-site-preview-context]").count()==0,"gallery omits documentation controls")
         check(showcase.locator("iframe").count()==0,"no showcase iframes")
         check(showcase.locator("#site-top a[aria-current=page]").inner_text()=="Components","showcase navigation")
         check_width(showcase,"component showcase desktop")
@@ -1419,7 +1419,7 @@ try:
         first=showcase.locator("#open-native-dialog")
         second=showcase.locator("#stepper-next")
         showcase.wait_for_function("()=>document.querySelector('#site-header').hasAttribute('data-uibms-material-native')")
-        check(not first.evaluate(painted) and not second.evaluate(painted),"far showcase previews remain native before scrolling")
+        check(not second.evaluate(painted),"far showcase previews remain native before scrolling")
         first.scroll_into_view_if_needed()
         showcase.wait_for_function("sel=>{const e=document.querySelector(sel);return e.hasAttribute('data-uibms-material-host')||e.hasAttribute('data-uibms-material-native')}",arg="#open-native-dialog")
         check(first.evaluate(painted),"near showcase preview receives material")

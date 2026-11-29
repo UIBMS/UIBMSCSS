@@ -51,10 +51,8 @@ function previewContext(e){
  if(/style="[^"]*--[a-z-]+\s*:/.test(e.html))overrides.push('local CSS tokens');
  return overrides.length?'Local overrides: '+overrides.join(' · ')+'. Other settings inherit.':'Inherits the current site appearance.';
 }
-function example(e,base,sourcePage){
- const heading=sourcePage?'h4':'h3';
+function example(e,base,sourcePage,showLabel=true){
  const substitute=s=>s.replaceAll('{{base}}',basePath(base));
- const code=[e,...(e.scripts||[])].map(source=>codeBlock(substitute(source.code),source.lang)).join('');
  const frame=e.frame?'<iframe src="'+asset(base,'assets/scoped-demo.html')+'" title="Scoped framework versus unstyled host" loading="lazy" sandbox="allow-same-origin" data-site-scope-frame></iframe>':'';
  // Fragment links to reference sections cannot point at a section that was not
  // copied into the showcase. Keep native control targets untouched.
@@ -63,12 +61,14 @@ function example(e,base,sourcePage){
      ?'href="'+esc(href(base,sourcePage.slug)+fragment)+'"':match):e.html;
  const live=liveHtml||frame;
  const scroll=e.html&&/<table(?:\s|>)/i.test(e.html)?` data-site-table-scroll role="region" tabindex="0" aria-label="${esc(e.label)}"`:'';
- const preview=live?`<div data-site-preview${e.run?` data-site-demo-run="${esc(e.run)}"`:''}><div data-site-demo-content${scroll}>${liveHtml?substitute(liveHtml):frame}</div><output data-site-demo-status role="status" aria-live="polite"></output><p data-site-preview-context>${esc(previewContext(e))}</p></div>`:'';
+ const preview=live?`<div data-site-preview${e.run?` data-site-demo-run="${esc(e.run)}"`:''}><div data-site-demo-content${scroll}>${liveHtml?substitute(liveHtml):frame}</div><output data-site-demo-status role="status" aria-live="polite"></output>${sourcePage?'':`<p data-site-preview-context>${esc(previewContext(e))}</p>`}</div>`:'';
+ if(sourcePage)return `<section data-site-example>${showLabel?`<h4>${esc(e.label)}</h4>`:''}${preview}</section>`;
+ const code=[e,...(e.scripts||[])].map(source=>codeBlock(substitute(source.code),source.lang)).join('');
  const source=live?`<details><summary><span>Show code</span><span>Hide code</span></summary>${code}</details>`:code;
- return `<section data-site-example><${heading}>${esc(e.label)}</${heading}>${e.note?`<p><small>${esc(e.note)}</small></p>`:''}${preview}${source}</section>`;
+ return `<section data-site-example><h3>${esc(e.label)}</h3>${e.note?`<p><small>${esc(e.note)}</small></p>`:''}${preview}${source}</section>`;
 }
 function showcaseContent(page,base){
- return page.sections.map(group=>`<section data-site-section id="${slugify(group.title)}"><h2>${esc(group.title)}</h2>${group.topics.map(({source,examples})=>`<section><h3>${esc(source.title)}</h3><p><small>${link(base,source.slug,'Full reference: '+source.title)}</small></p>${examples.map(e=>example(e,base,source)).join('')}</section>`).join('')}</section>`).join('');
+ return page.sections.map(group=>`<section data-site-section id="${slugify(group.title)}"><h2>${esc(group.title)}</h2>${group.topics.map(({source,examples})=>`<section><h3>${link(base,source.slug,source.title)}</h3>${examples.map(e=>example(e,base,source,examples.length>1)).join('')}</section>`).join('')}</section>`).join('');
 }
 function content(page,base){if(page.componentShowcase)return showcaseContent(page,base);return page.sections.map(s=>`<section data-site-section id="${slugify(s.title)}"><h2>${esc(s.title)}</h2>${s.body.replaceAll('{{base}}',basePath(base))}${s.swatches?`<div class="grid" data-site-swatches>${s.swatches.map(role=>`<div class="panel stack"><span data-site-swatch style="background-color:var(--color-${role})" aria-hidden="true"></span><code>--color-${role}</code><output data-site-swatch-value aria-label="Resolved color"></output></div>`).join('')}</div>`:''}${s.manifest?manifestTable(s.manifest,base):''}${s.examples.map(e=>example(e,base)).join('')}</section>`).join('');}
 function pager(page,base){const i=docPages.findIndex(p=>p.slug===page.slug);if(i<0)return '';return `<nav id="site-pager" aria-label="Documentation pagination">${i>0?`<a href="${href(base,docPages[i-1].slug)}"><small>Previous</small><strong>${esc(docPages[i-1].title)}</strong></a>`:'<span></span>'}${i<docPages.length-1?`<a href="${href(base,docPages[i+1].slug)}"><small>Next</small><strong>${esc(docPages[i+1].title)}</strong></a>`:''}</nav>`;}
