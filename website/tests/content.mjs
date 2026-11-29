@@ -74,15 +74,25 @@ for(const p of pages){
   const actual=[...html.matchAll(/href="[^"]*\/engines\/(dashboard\/[a-z-]+\.css)\?v=/g)].map(m=>m[1]).sort();
   assert.deepEqual(actual,(p.stylesheets||[]).filter(s=>s.startsWith('dashboard/')).sort(),p.slug+' dashboard asset scope');
 }
-// The combined page must contain every inline reference example exactly once.
-const referenceExamples=groups.flatMap(group=>group.pages.flatMap(source=>
-  source.sections.flatMap(section=>section.examples).filter(e=>e.html&&!e.frame)));
-const showcaseExamples=componentShowcase.sections.flatMap(section=>section.topics.flatMap(topic=>topic.examples));
-assert.deepEqual(showcaseExamples,referenceExamples,'showcase is derived from the reference catalogue');
+// The gallery embeds component markup from the reference catalogue.
+const showcaseTopics=componentShowcase.sections.flatMap(section=>section.topics);
+const showcaseExamples=showcaseTopics.flatMap(topic=>topic.examples);
+assert.equal(new Set(showcaseTopics.map(topic=>topic.source.slug)).size,showcaseTopics.length);
+for(const {source,examples} of showcaseTopics){
+ const reference=source.sections.flatMap(section=>section.examples);
+ assert(examples.every(example=>reference.includes(example)&&example.html&&!example.frame),source.slug);
+}
+for(const slug of ['buttons','text-inputs','card','panel','dialogs','tabs','drawer','stepper','pagination','app-shell']){
+ assert(showcaseTopics.some(topic=>topic.source.slug==='docs/'+slug),'gallery missing '+slug);
+}
+for(const group of ['Configuration','Effects & materials','Layouts','Optional engines']){
+ assert(!componentShowcase.sections.some(section=>section.title===group),'reference-only group '+group);
+}
 assert(topLinks.some(([name,slug])=>name==='Components'&&slug===componentShowcase.slug));
 for(const base of ['/','/UIBMSCSS/']){
  const html=renderHtml(componentShowcase,base);
- assert.equal((html.match(/<section data-site-example>/g)||[]).length,referenceExamples.length);
+ assert.equal((html.match(/<section data-site-example>/g)||[]).length,showcaseExamples.length);
+ assert(!/Show code|data-site-preview-context/.test(html),'gallery displays live components directly');
  assert(!/<iframe\b/i.test(html),'showcase must not embed iframes');
  assertDocumentReferences(html,'component showcase '+base);
  for(const stylesheet of requiredStyles(html))assert(html.includes('engines/'+stylesheet+'?v='),'showcase missing '+stylesheet);

@@ -48,6 +48,15 @@
   background:var(--color-surface); padding:var(--space); min-inline-size:0;
 }
 [data-site-demo-content] { min-inline-size:0; max-inline-size:100%; }
+/* The comparison grid owns spacing between its panels. */
+#mathematically-derived-contextual-geometry [data-site-demo-content] > .grid > details {
+  margin-block: 0;
+}
+
+#mathematically-derived-contextual-geometry [data-site-demo-content] > .grid > details > label {
+  margin-block-start: var(--space);
+}
+
 [data-site-preview-context] { color:var(--color-text-muted);font-size:.875em;overflow-wrap:anywhere;margin-block:var(--space) 0; }
 [data-site-preview] + details {
   background:var(--color-surface-subtle); border:var(--border-width) solid var(--color-border);

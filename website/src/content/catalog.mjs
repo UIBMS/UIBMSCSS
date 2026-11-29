@@ -71,16 +71,18 @@ group('Foundation',[
 }`,'css')
   ]),
   section('Mathematically derived contextual geometry','<p>GEO-002 is an approved engineering principle. Derive related sizes from existing typography, density, shape, border and target-size tokens. Use native logical CSS, intrinsic layouts and bounded math instead of independent magic numbers. A shared inset corner has radius max(0, outer radius - padding - border); single-line optical spacing follows the actual font metrics. Keep native controls and accessible hit areas intact, respect explicit overrides, and use ordinary CSS fallbacks. This is not a new class system or geometry runtime.</p>',[
-    example('Shared inset corner and line-based editing space',`<div class="grid" data-shape="organic">
+    example('Project notes at two densities',`<div class="grid" data-shape="organic">
   <details open data-density="compact">
-    <summary>Compact inset corner</summary>
-    <p>The summary radius follows its enclosing details.</p>
-    <label>Notes <textarea>Four lines of editing space.</textarea></label>
+    <summary>Compact</summary>
+    <label class="stack">Project notes
+      <textarea rows="4" placeholder="Add a note…"></textarea>
+    </label>
   </details>
   <details open data-density="spacious">
-    <summary>Spacious inset corner</summary>
-    <p>More padding reduces the shared inner radius.</p>
-    <label>Notes <textarea>The field follows its font and density.</textarea></label>
+    <summary>Spacious</summary>
+    <label class="stack">Project notes
+      <textarea rows="4" placeholder="Add a note…"></textarea>
+    </label>
   </details>
 </div>`),
     snippet('Concentric corner relationship',`:where(details) {
@@ -924,15 +926,37 @@ const home=page('','UIBMS CSS','Native CSS. Meaningful HTML. Living interfaces.'
 ],{home:true});
 export const groups=docs;
 export const docPages=docs.flatMap(g=>g.pages.map(p=>({...p,group:g.title})));
-// The showcase is a view of the existing reference content, not a second component registry.
-// Only authored inline live examples are included; the scoped-adoption frame stays in its reference.
-const showcaseSections=groups.map(group=>{
-  const topics=group.pages.map(source=>({
-    source,examples:source.sections.flatMap(section=>section.examples).filter(example=>example.html&&!example.frame)
-  })).filter(topic=>topic.examples.length);
-  return section(group.title,'',[],{topics});
-}).filter(section=>section.topics.length);
-export const componentShowcase=page('components','Components','Explore every live reference example on one page. Change the shared appearance, interact with native controls, and reveal the original source code.',showcaseSections,{
+// Use authored reference markup for each component. Choose multiple examples
+// only when a reference covers different kinds of controls or media.
+const nativePreviews = {
+  buttons: ['Button states'],
+  'text-inputs': ['Text fields'],
+  selection: ['Selection', 'Choice controls', 'Native range'],
+  'special-inputs': ['Specialized inputs', 'Local file and color'],
+  'form-validation': ['Validation demo'],
+  tables: ['Project table'],
+  disclosure: ['Expandable content'],
+  dialogs: ['Open and close a modal'],
+  popovers: ['Toggle a popover'],
+  indicators: ['Indicators'],
+  media: ['Responsive image', 'Native video', 'Native audio']
+};
+const previewGroups = [
+  ['Native controls and content', 'Native elements', nativePreviews],
+  ['Surfaces', 'Styling', {card: ['Self-contained surface'], panel: ['Structured surface']}],
+  ['Interactive components', 'Components'],
+  ['Dashboard components', 'Dashboard']
+];
+const showcaseSections = previewGroups.map(([title, group, selections]) => {
+  const topics = groups.find(source => source.title === group).pages.flatMap(source => {
+    const slug = source.slug.slice('docs/'.length);
+    const live = source.sections.flatMap(section => section.examples).filter(example => example.html && !example.frame);
+    const examples = selections ? live.filter(example => selections[slug]?.includes(example.label)) : live.slice(0, 1);
+    return examples.length && slug !== 'dashboard' ? [{source, examples}] : [];
+  });
+  return section(title, '', [], {topics});
+});
+export const componentShowcase=page('components','Components','Try the framework’s native controls, surfaces, interactive components, and dashboard widgets.',showcaseSections,{
   componentShowcase:true,
   stylesheets:[...new Set(showcaseSections.flatMap(section=>section.topics.flatMap(({source})=>source.stylesheets||[])))]
 });
