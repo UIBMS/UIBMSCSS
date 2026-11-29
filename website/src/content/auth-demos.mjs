@@ -29,18 +29,19 @@ const flows = [
 export const authDemos = flows.map(({route,title,intro,features}) => ({
   slug:'demos/'+route, title, description:intro, kind:'application', standalone:true,
   sections:[], documentation:'docs/form-validation', entry:'auth-demo',
-  stylesheets:['icons/icons.css'], features
+  stylesheets:['icons/icons.css'], appearance:true, features
 }));
 
-export function renderAuthDemo(base, page) {
+export function renderAuthDemo(base, page, appearance) {
   const flow = flows.find(({route}) => page.slug === 'demos/'+route);
   const isReset = flow.route === 'reset-password';
-  return `<header id="auth-header">
+  return `<header id="auth-header" class="cluster">
   <a href="${href(base,'demos')}"><img src="${asset(base,'assets/brand.svg')}" alt="" width="32" height="32"> UIBMS CSS</a>
   <a href="${href(base,'demos')}">All demos</a>
+  ${appearance}
 </header>
 <main id="auth-main">
-  <section aria-labelledby="auth-title">
+  <section class="card" aria-labelledby="auth-title">
     <header>
       <span data-icon="${flow.icon}" aria-hidden="true"></span>
       <h1 id="auth-title">${flow.title}</h1>
