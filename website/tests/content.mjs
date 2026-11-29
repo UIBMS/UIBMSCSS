@@ -67,7 +67,7 @@ for(const p of pages){
       }
     }
   }
-  for(const base of ['/','/UIBMSCSS/']){const html=renderHtml(p,base);assert(html.includes(`href="${basePath(base)}framework/uibms.full.min.css?v=`));assert(html.includes('id="site-doc-nav"'));for(const id of ['site-main-menu-drawer','site-doc-drawer','site-toc-drawer']){assert(html.includes('id="'+id+'" class="drawer'));assert(html.includes('commandfor="'+id+'" command="show-modal"'));}assert(!html.includes('data-site-menu-open')&&!html.includes('data-site-mobile-open'));assert(html.includes('id="site-appearance"'));assert(!html.includes('{{base}}'));assertDocumentReferences(html,p.slug+' '+base);for(const name of styles)assert(html.includes('engines/'+name+'?v='),p.slug+' missing component stylesheet '+name);checks+=6;}
+  for(const base of ['/','/UIBMSCSS/']){const html=renderHtml(p,base);assert(html.includes(`href="${basePath(base)}framework/uibms.full.min.css?v=`));assert(html.includes('id="site-doc-nav"'));for(const id of ['site-main-menu-drawer','site-doc-drawer',...(p.componentShowcase?[]:['site-toc-drawer'])]){assert(html.includes('id="'+id+'" class="drawer'));assert(html.includes('commandfor="'+id+'" command="show-modal"'));}assert(!html.includes('data-site-menu-open')&&!html.includes('data-site-mobile-open'));assert(html.includes('id="site-appearance"'));assert(!html.includes('{{base}}'));assertDocumentReferences(html,p.slug+' '+base);for(const name of styles)assert(html.includes('engines/'+name+'?v='),p.slug+' missing component stylesheet '+name);checks+=6;}
 }
 for(const p of pages){
   const html=renderHtml(p,'/UIBMSCSS/');
@@ -103,6 +103,8 @@ for(const base of ['/','/UIBMSCSS/']){
  assert.equal((html.match(/<section data-site-example>/g)||[]).length,showcaseExamples.length);
  assert(!/Show code|data-site-preview-context/.test(html),'gallery displays live components directly');
  assert(!/<iframe\b/i.test(html),'showcase must not embed iframes');
+ assert(!html.includes('id="site-toc"')&&!html.includes('id="site-toc-drawer"'),'gallery uses the inline directory');
+ assert(html.includes('id="component-index"')&&html.includes('href="#component-tabs"'),'gallery links directly to live components');
  assertDocumentReferences(html,'component showcase '+base);
  for(const stylesheet of requiredStyles(html))assert(html.includes('engines/'+stylesheet+'?v='),'showcase missing '+stylesheet);
  // Duplicate radio names across examples would couple otherwise independent groups.

@@ -928,12 +928,12 @@ export const groups=docs;
 export const docPages=docs.flatMap(g=>g.pages.map(p=>({...p,group:g.title})));
 // Gallery sections follow the tasks people use these components for.
 const previewGroups = [
-  ['Forms and input', ['buttons', 'text-inputs', 'selection', 'special-inputs', 'form-validation', 'chips']],
-  ['Navigation and workflows', ['topbar', 'dashboard-sidebar', 'tabs', 'segmented', 'pagination', 'stepper', 'quick-actions']],
-  ['Overlays and notifications', ['dialogs', 'popovers', 'drawer', 'dropdown', 'tooltip', 'toast', 'command-palette']],
+  ['Navigation and workflows', ['tabs', 'segmented', 'pagination', 'stepper', 'topbar', 'dashboard-sidebar', 'quick-actions']],
   ['Cards and expandable content', ['card', 'panel', 'disclosure']],
+  ['Overlays and notifications', ['dialogs', 'popovers', 'drawer', 'dropdown', 'tooltip', 'toast', 'command-palette']],
   ['Tables, metrics and charts', ['tables', 'kpi-cards', 'statistic-cards', 'indicators', 'progress-rings', 'sparklines']],
   ['Page and workspace layouts', ['app-shell', 'page-header', 'split-workspace', 'widget-grid']],
+  ['Forms and input', ['buttons', 'text-inputs', 'selection', 'special-inputs', 'form-validation', 'chips']],
   ['Images and media', ['media']]
 ];
 // Use more than one reference example where each shows a distinct control or media type.

@@ -1423,8 +1423,16 @@ try:
             s.borderEndEndRadius===s.borderStartStartRadius;
         }"""),"gallery preview closes its own surface")
         check_width(showcase,"component showcase desktop")
-        showcase.locator("#site-toc").get_by_role("link",name="Tables, metrics and charts").click()
+        directory=showcase.get_by_role("navigation",name="Browse components")
+        check(showcase.locator("#site-main > section[data-site-section]").first.get_attribute("id")==
+              "navigation-and-workflows","gallery starts with navigation")
+        directory.get_by_role("link",name="Tables, metrics and charts").click()
         check(showcase.url.endswith("#tables-metrics-and-charts"),"gallery navigation links to the category")
+        directory.get_by_text("All components A–Z",exact=True).click()
+        names=directory.locator("details a").all_text_contents()
+        check(len(names)==34 and names==sorted(names,key=str.casefold),"gallery has an alphabetical component index")
+        directory.get_by_role("link",name="Tabs",exact=True).click()
+        check(showcase.url.endswith("#component-tabs"),"alphabetical index links to the live preview")
         showcase.locator("#workspace-activity").click()
         check(showcase.locator("#workspace-activity-panel").is_visible(),"showcase tabs activate")
         showcase.locator("#stepper-next").click()
@@ -1442,6 +1450,8 @@ try:
         showcase.set_viewport_size({"width":390,"height":844})
         frame(showcase)
         check_width(showcase,"component showcase mobile")
+        check(directory.get_by_role("link",name="Forms and input").is_visible(),"gallery categories are visible on mobile")
+        directory.locator("summary").click()
         # Optical rendering is viewport-windowed, but the complete DOM and
         # native controls remain available. Verify enhancement and release
         # without replacing controls or forcing every surface to be painted.
