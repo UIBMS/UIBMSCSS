@@ -3,9 +3,9 @@
 @layer defaults.contexts;
 @layer configuration {
     :where([data-palette="ocean"]) {
-        --color-accent: light-dark(oklch(40.168809% 0.07194898 234.289449), oklch(87.12563% 0.06061274 229.39876));
-        --color-on-accent: light-dark(oklch(99.999999% 0 0), oklch(26.230564% 0.0056682 121.841815));
-        --color-accent-ink: var(--color-accent);
+        --color-accent: light-dark(oklch(73% 0.14 235), oklch(45% 0.095 235));
+        --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(100% 0 0));
+        --color-accent-ink: light-dark(oklch(41% 0.08 235), oklch(80% 0.11 235));
     }
 }
 @layer defaults.contexts {

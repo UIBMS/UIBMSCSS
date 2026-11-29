@@ -3,9 +3,9 @@
 @layer defaults.contexts;
 @layer configuration {
     :where([data-palette="slate"]) {
-        --color-accent: light-dark(oklch(40.824065% 0.03885533 255.7429), oklch(87.813999% 0.03275815 258.369979));
-        --color-on-accent: light-dark(oklch(99.999999% 0 0), oklch(26.230564% 0.0056682 121.841815));
-        --color-accent-ink: var(--color-accent);
+        --color-accent: light-dark(oklch(47% 0.085 253), oklch(43% 0.075 253));
+        --color-on-accent: light-dark(oklch(100% 0 0), oklch(100% 0 0));
+        --color-accent-ink: light-dark(oklch(43% 0.075 253), oklch(81% 0.045 253));
     }
 }
 @layer defaults.contexts {
