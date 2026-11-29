@@ -40,16 +40,22 @@
         }
     }
 
-    /* Optical edge correction for a native, visible label span. The nominal
-       inner half-height includes the minimum target and border. Margins leave
-       the ordinary padding intact when a custom radius is not a length. */
+    /* Optical edge correction for plain text and a native visible label span.
+       The nominal inner half-height includes the target and border. The same
+       bounded single-line approximation works without a mandatory span;
+       wrapped text and unsupported arithmetic retain ordinary native layout. */
     @supports (margin-inline: calc(1cap + 1px * (1px / 1px) * (1 - pi / 4))) {
+        :where(button:not(:has(> *)), input:is([type="button"], [type="submit"], [type="reset"])),
         :where(button:has(> span:not([aria-hidden="true"], .visually-hidden)):not(:has(> svg[aria-hidden="true"]:is([width], [height])))) {
             --_button-half: max(calc(0.5lh + var(--space) * 0.5), calc(var(--target-size) * 0.5 - var(--border-width)));
             --_button-r: clamp(0px, calc(var(--radius) - var(--border-width)), var(--_button-half));
             --_button-curve: calc(var(--_button-r) / var(--_button-half));
             --_button-text-edge: calc(var(--_button-r) * (1 - pi / 4) * var(--_button-curve));
             --_button-icon-edge: calc((var(--_button-half) - 0.5lh - var(--space)) * var(--_button-curve));
+
+            &:where(:not(:has(> *))) {
+                padding-inline: calc(var(--space) + var(--_button-text-edge));
+            }
 
             & > :where(span:not([aria-hidden="true"], .visually-hidden)) {
                 margin-inline: var(--_button-text-edge);

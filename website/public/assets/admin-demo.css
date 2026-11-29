@@ -71,7 +71,7 @@ a.visually-hidden[href="#admin-main"]:focus { position:fixed;inset:var(--space) 
 
 #admin-main > section .metric-card { --_uibms-surface-padding:var(--space); }
 #admin-shell .metric-card > dt {
-  flex-wrap:nowrap;gap:calc(var(--space) * .4);font-size:.875em;font-weight:600;
+  flex-wrap:nowrap;
   & svg {
     flex:none;
     box-sizing:content-box;

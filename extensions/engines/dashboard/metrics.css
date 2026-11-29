@@ -2,10 +2,12 @@
 @layer features {
   :where(.metric-card) {
     min-inline-size:0;overflow-wrap:anywhere;
-    &:where(.stack) { gap:calc(var(--space)*.65); }
+    /* A metric's label/value pair has a type-bounded rhythm, independent
+       of whether it is authored as an article or a description list. */
+    &:where(.stack) { gap:calc(var(--space)*.5);gap:min(calc(var(--space)*.5),.5lh); }
     & > :where(dl) {
       margin:0;
-      & > :where(dd) { margin-inline:0;margin-block-end:calc(var(--space)*.25); }
+      & > :where(dd) { margin-inline:0;margin-block-end:calc(var(--space)*.25);margin-block-end:min(calc(var(--space)*.25),.25lh); }
       & > :where(dd:last-child) { margin-block-end:0; }
     }
 
@@ -13,7 +15,7 @@
       margin-block:0;
 
       & > :where(dd) {
-        margin:0;display:grid;gap:calc(var(--space)*.25);
+        margin:0;display:grid;gap:calc(var(--space)*.25);gap:min(calc(var(--space)*.25),.25lh);
 
         & > :where(small) { display:block; }
       }
@@ -29,6 +31,12 @@
   :where(.metric-value,article.metric-card > strong,dl.metric-card > dd:not(:has(> *)),dl.metric-card > dd > strong) {
     display:block;font-size:var(--dashboard-metric-size,1.75em);
     line-height:var(--heading-line-height);font-variant-numeric:tabular-nums;
+  }
+  :where(.metric-card > .metric-label,article.metric-card > small:first-child,dl.metric-card > dt) {
+    font-size:.875em;font-weight:600;
+  }
+  :where(dl.metric-card > dt.cluster) {
+    gap:calc(var(--space)*.5);gap:min(calc(var(--space)*.5),.5lh);
   }
   :where(.metric-label,.metric-context,article.metric-card > small,dl.metric-card > dt,dl.metric-card > dd > small) { color:var(--color-text-muted); }
 

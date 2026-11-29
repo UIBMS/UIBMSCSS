@@ -1,12 +1,11 @@
 /* UIBMS optional Form Engine. Internal selectors are not public layout classes. */
-/* A stack is an explicit vertical layout. Keep its field labels and the
-   entire field aligned, without turning checkbox/radio labels into rows
-   of full-width controls or imposing widths on other application layouts. */
-:where(.stack > label:has(> :is(input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="image"]),select,textarea,[data-uibms-form-control]))) {
-  display:flex;flex-direction:column;align-items:stretch;gap:calc(var(--space,1rem)*.25);min-inline-size:0;max-inline-size:100%;
-}
-:where(.stack > label > :is(input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="image"],[type="color"]),select,textarea,[data-uibms-form-control])) {
-  box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:100%;
+/* Native stacked fields are handled by core. Apply the same logical
+   text rail and line-height bound to the optional composite field only. */
+:where(.stack > label, label.stack):where(:not(.grid,.flex,.cluster,.sidebar,.split,.center)):where(:has(> [data-uibms-form-control])) {
+  display:flex;flex-direction:column;align-items:stretch;
+  gap:calc(var(--space,1rem)*.25);gap:min(calc(var(--space,1rem)*.25),.25lh);
+  min-inline-size:0;max-inline-size:100%;
+  & > :where([data-uibms-form-control]) { box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:100%; }
 }
 /* Enhanced inputs share a single visual field rather than two separate layout items. */
 :where([data-uibms-form-control]) {

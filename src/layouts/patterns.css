@@ -7,6 +7,12 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
             gap: var(--space);
+
+            /* An explicit layout owns its inter-item rhythm. */
+            & > :where(h1, h2, h3, h4, h5, h6, p, dl, figure, details) {
+                margin-block: 0;
+                min-inline-size: 0;
+            }
         }
 
         &:where(.flex:not(.grid, .stack, .cluster, .sidebar, .split)) {
@@ -40,6 +46,14 @@
             & > * {
                 flex: 0 1 auto;
                 max-inline-size: 100%;
+            }
+
+            /* Document heading margins would displace a centered header or
+               action group. Align line boxes; let long text wrap. */
+            & > :where(h1, h2, h3, h4, h5, h6, p) {
+                margin-block: 0;
+                min-inline-size: 0;
+                overflow-wrap: anywhere;
             }
         }
 
@@ -78,6 +92,26 @@
             place-items: center;
         }
 
+    }
+
+    /* A wrapping label in an explicit stack owns the relationship between
+       its text and native field. Keep the two on the same logical text rail.
+       A quarter line is the upper bound; compact density can make it tighter.
+       Choice controls keep their native inline layout and target sizes. */
+    :where(.stack > label, label.stack):where(:not(.grid, .flex, .cluster, .sidebar, .split, .center)):where(:has(> :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea))):where(:not(:has(> input:is([type="checkbox"], [type="radio"])))) {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: calc(var(--space) * 0.25);
+        gap: min(calc(var(--space) * 0.25), 0.25lh);
+        min-inline-size: 0;
+        max-inline-size: 100%;
+
+        & > :where(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="color"]), select, textarea) {
+            inline-size: 100%;
+            min-inline-size: 0;
+            max-inline-size: 100%;
+        }
     }
 
     :where(.container) {

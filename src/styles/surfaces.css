@@ -8,6 +8,19 @@
         border-radius: var(--_uibms-surface-radius);
         padding: var(--_uibms-surface-padding);
 
+        /* The padded surface already establishes its text inset. Remove
+           only document margins at the outer edges of authored content,
+           retaining the hierarchy and all internal prose/list spacing. */
+        & > :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, figure, blockquote):where(:first-child),
+        & > :where(header:first-child) > :where(h1, h2, h3, h4, h5, h6, p):where(:first-child) {
+            margin-block-start: 0;
+        }
+
+        & > :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, figure, blockquote):where(:last-child),
+        & > :where(footer:last-child) > :where(h1, h2, h3, h4, h5, h6, p):where(:last-child) {
+            margin-block-end: 0;
+        }
+
         /* Only a sole media child shares all four inset corners. Do not
            force rounding on unrelated descendants or independent controls. */
         & > :where(:is(img, video):only-child) {

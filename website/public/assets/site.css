@@ -77,11 +77,6 @@
 :where([data-site-preview] > [data-site-demo-content]) > :where(.card:not(.panel),.panel:not(.card)):where(:only-child:not([data-shape])) {
   --_uibms-surface-radius:min(calc(var(--radius)*2),var(--_site-preview-inner-radius));
 }
-/* The comparison grid owns spacing between its panels. */
-#mathematically-derived-contextual-geometry [data-site-demo-content] > .grid > details {
-  margin-block: 0;
-}
-
 #mathematically-derived-contextual-geometry [data-site-demo-content] > .grid > details > label {
   margin-block-start: var(--space);
 }
