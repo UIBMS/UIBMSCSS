@@ -238,7 +238,7 @@ with sync_playwright() as p:
                 marker='data-uibms' if scoped else ''
                 for scheme in ('light','dark'):
                     label=file+' Natural '+scheme+' / '
-                    markup=f'<main {marker} data-palette="natural" data-theme="{scheme}" data-effects="none" id="natural"><article class="card" id="natural-card">Card</article><section class="panel" id="natural-panel">Panel</section><input id="natural-field" aria-label="Name"><div class="cluster"><button id="primary">Save</button><button id="secondary" data-variant="secondary">Cancel</button><button id="flat" data-variant="flat">More</button><button id="disabled" disabled>Disabled</button><a id="link" href="#natural">Read guide</a></div></main>'
+                    markup=f'<!doctype html><link rel="stylesheet" href="/dist/{file}"><main {marker} data-palette="natural" data-theme="{scheme}" data-effects="none" id="natural"><article class="card" id="natural-card">Card</article><section class="panel" id="natural-panel">Panel</section><input id="natural-field" aria-label="Name"><div class="cluster"><button id="primary">Save</button><button id="secondary" data-variant="secondary">Cancel</button><button id="flat" data-variant="flat">More</button><button id="disabled" disabled>Disabled</button><a id="link" href="#natural">Read guide</a></div></main>'
                     page.mouse.move(1279,899)
                     load([file],scoped,markup)
                     surface='rgb(255, 255, 255)' if scheme=='light' else 'rgb(34, 34, 34)'
