@@ -6,7 +6,17 @@
         --_uibms-surface-radius: calc(var(--radius) * 2);
         --_uibms-surface-padding: var(--space);
         border-radius: var(--_uibms-surface-radius);
-        padding: var(--_uibms-surface-padding);
+        --_uibms-surface-inline-padding: max(var(--_uibms-surface-padding), calc(var(--_uibms-surface-radius) - var(--border-width)));
+        padding-block: var(--_uibms-surface-padding);
+        padding-inline: var(--_uibms-surface-inline-padding);
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+
+        /* Layout-only frames retain a concentric structural inset. The
+           text-bearing tiles calculate their own rail from their own radius. */
+        &:where(:has(> :is(img, video):only-child), :has(> .grid:only-child:not(.card, .panel, .flex, .stack, .cluster, .sidebar, .split):has(> :is(.card, .panel)):not(:has(> :not(:is(.card, .panel)))))) {
+            --_uibms-surface-inline-padding: var(--_uibms-surface-padding);
+        }
 
         /* The padded surface already establishes its text inset. Remove
            only document margins at the outer edges of authored content,
@@ -24,7 +34,7 @@
         /* Only a sole media child shares all four inset corners. Do not
            force rounding on unrelated descendants or independent controls. */
         & > :where(:is(img, video):only-child) {
-            border-radius: max(0px, calc(var(--_uibms-surface-radius) - var(--_uibms-surface-padding) - var(--border-width)));
+            border-radius: max(0px, calc(var(--_uibms-surface-radius) - max(var(--_uibms-surface-padding), var(--_uibms-surface-inline-padding)) - var(--border-width)));
         }
 
         &:where(.card) {
@@ -42,7 +52,7 @@
        their own local properties. Uniform tiles retain one shape when wrapping.
        Mixed-content grids and explicit local shape profiles stay independent. */
     :where(.card:not(.panel), .panel:not(.card)) > :where(.grid:last-child:not(.card, .panel, .flex, .stack, .cluster, .sidebar, .split):has(> :is(.card, .panel)):not(:has(> :not(:is(.card, .panel))))) {
-        --_uibms-grid-inset-radius: max(0px, calc(var(--_uibms-surface-radius) - var(--_uibms-surface-padding) - var(--border-width)));
+        --_uibms-grid-inset-radius: max(0px, calc(var(--_uibms-surface-radius) - max(var(--_uibms-surface-padding), var(--_uibms-surface-inline-padding)) - var(--border-width)));
 
         & > :where(.card:not(.panel), .panel:not(.card)):where(:not([data-shape])) {
             --_uibms-surface-radius: min(calc(var(--radius) * 2), var(--_uibms-grid-inset-radius));

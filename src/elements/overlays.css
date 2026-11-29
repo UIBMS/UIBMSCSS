@@ -7,8 +7,10 @@
         /* Bound the outer curve by the control shape and the actual inset.
            Sharp remains sharp, independently positioned controls keep their own radius. */
         --_uibms-overlay-padding: var(--space);
-        border-radius: min(calc(var(--radius) * 2), calc(var(--radius) + var(--_uibms-overlay-padding) + var(--border-width)));
+        --_uibms-overlay-radius: min(calc(var(--radius) * 2), calc(var(--radius) + var(--_uibms-overlay-padding) + var(--border-width)));
+        border-radius: var(--_uibms-overlay-radius);
         padding: var(--_uibms-overlay-padding);
+        padding-inline: max(var(--_uibms-overlay-padding), calc(var(--_uibms-overlay-radius) - var(--border-width)));
         max-inline-size: min(36rem, calc(100% - var(--space) * 2));
         max-block-size: calc(100% - var(--space) * 2);
         overflow: auto;

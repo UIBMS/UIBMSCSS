@@ -9,6 +9,7 @@
         border-radius: var(--radius);
         --_uibms-field-block-padding: calc(var(--space) * 0.5);
         padding: var(--_uibms-field-block-padding) calc(var(--space) * 0.75);
+        padding-inline: max(calc(var(--space) * 0.75), calc(var(--radius) - var(--border-width)));
         min-block-size: var(--target-size);
         max-inline-size: 100%;
 
@@ -105,6 +106,7 @@
         margin-inline: 0;
         margin-block: var(--space);
         padding: var(--space);
+        padding-inline: max(var(--space), calc(var(--radius) - var(--border-width)));
         border: var(--border-width) solid var(--color-border);
         border-radius: var(--radius);
     }
@@ -174,6 +176,8 @@
             :where(select:not([multiple], [size]:not([size="1"])) option) {
                 min-block-size: var(--target-size);
                 padding: calc(var(--space) * 0.4) calc(var(--space) * 0.65);
+                /* The structural popup inset and every option share one text rail. */
+                padding-inline: max(calc(var(--space) * 0.65), var(--radius), var(--_uibms-picker-inner-radius));
                 border-radius: var(--radius);
                 white-space: normal;
                 overflow-wrap: anywhere;
