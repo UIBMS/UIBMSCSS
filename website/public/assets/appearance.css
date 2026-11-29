@@ -18,7 +18,7 @@
   max-block-size:max(0px, calc(100dvb - var(--site-header-size, var(--target-size)) - var(--space) - var(--_site-appearance-gap)));
   overflow:auto; overscroll-behavior:contain; padding:var(--space);
   background:var(--color-surface); border:var(--border-width) solid var(--color-border);
-  border-radius:calc(var(--radius)*2); box-shadow:var(--shadow);
+  border-radius:min(calc(var(--radius)*2),calc(var(--radius) + var(--space) + var(--border-width))); box-shadow:var(--shadow);
 }
 #site-appearance-panel h2 { font-size:1.125em; margin:0; }
 #site-appearance-panel form { gap:calc(var(--space)*.55); }

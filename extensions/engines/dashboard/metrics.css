@@ -2,12 +2,18 @@
 @layer features {
   :where(.metric-card) {
     min-inline-size:0;overflow-wrap:anywhere;
+    &:where(.stack) { gap:calc(var(--space)*.65); }
+    & > :where(dl) {
+      margin:0;
+      & > :where(dd) { margin-inline:0;margin-block-end:calc(var(--space)*.25); }
+      & > :where(dd:last-child) { margin-block-end:0; }
+    }
 
     &:where(dl) {
       margin-block:0;
 
       & > :where(dd) {
-        margin:0;
+        margin:0;display:grid;gap:calc(var(--space)*.25);
 
         & > :where(small) { display:block; }
       }

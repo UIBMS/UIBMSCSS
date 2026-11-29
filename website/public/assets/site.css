@@ -51,10 +51,17 @@
 [data-site-section] > p { max-inline-size:80ch; }
 [data-site-example] { margin-block:calc(var(--space)*1.5); min-inline-size:0; }
 [data-site-example] > :is(h3,h4) { margin-block-start:0; }
+[data-site-preview], [data-site-preview] + details {
+  /* The documentation frame owns its padding and outer curve. The same
+     local values are consumed by its attached disclosure and inset tiles. */
+  --_site-preview-padding:var(--space);
+  --_site-preview-radius:min(calc(var(--radius)*3),calc(var(--radius) + var(--_site-preview-padding) + var(--border-width)));
+  --_site-preview-inner-radius:max(0px,calc(var(--_site-preview-radius) - var(--_site-preview-padding) - var(--border-width)));
+}
 [data-site-preview] {
   border:var(--border-width) solid var(--color-border);
-  border-radius:calc(var(--radius)*1.5);
-  background:var(--color-surface); padding:var(--space); min-inline-size:0;
+  border-radius:var(--_site-preview-radius);
+  background:var(--color-surface); padding:var(--_site-preview-padding); min-inline-size:0;
 }
 /* Only reference previews with an attached code disclosure share an edge. */
 [data-site-preview]:has(+ details) {
@@ -63,6 +70,13 @@
   border-end-end-radius:0;
 }
 [data-site-demo-content] { min-inline-size:0; max-inline-size:100%; }
+/* A homogeneous tile group shares the frame's inset. Its children have
+   one derived radius even when the intrinsic grid wraps. Leave independent
+   controls and explicitly configured shape examples untouched. */
+:where([data-site-preview] > [data-site-demo-content]) > :where(.grid:only-child:has(> :is(.card,.panel)):not(:has(> :not(:is(.card,.panel)))), .split-workspace:only-child) > :where(.card:not(.panel),.panel:not(.card)):where(:not([data-shape])),
+:where([data-site-preview] > [data-site-demo-content]) > :where(.card:not(.panel),.panel:not(.card)):where(:only-child:not([data-shape])) {
+  --_uibms-surface-radius:min(calc(var(--radius)*2),var(--_site-preview-inner-radius));
+}
 /* The comparison grid owns spacing between its panels. */
 #mathematically-derived-contextual-geometry [data-site-demo-content] > .grid > details {
   margin-block: 0;
@@ -75,13 +89,13 @@
 [data-site-preview-context] { color:var(--color-text-muted);font-size:.875em;overflow-wrap:anywhere;margin-block:var(--space) 0; }
 [data-site-preview] + details {
   background:var(--color-surface-subtle); border:var(--border-width) solid var(--color-border);
-  border-radius:0 0 calc(var(--radius)*1.5) calc(var(--radius)*1.5); margin:0; padding:0;
+  border-radius:0 0 var(--_site-preview-radius) var(--_site-preview-radius); margin:0; padding:0;
 }
 [data-site-preview] + details > summary {
   display:flex; align-items:center; justify-content:space-between; gap:var(--space); list-style:none;
   color:var(--color-text); font-size:.875em; padding-inline:var(--space);
   border:0; outline-offset:-3px;
-  border-radius:0 0 max(0px,calc(var(--radius)*1.5 - var(--border-width))) max(0px,calc(var(--radius)*1.5 - var(--border-width)));
+  border-radius:0 0 max(0px,calc(var(--_site-preview-radius) - var(--border-width))) max(0px,calc(var(--_site-preview-radius) - var(--border-width)));
 }
 [data-site-preview] + details > summary::-webkit-details-marker { display:none; }
 [data-site-preview] + details > summary::after {

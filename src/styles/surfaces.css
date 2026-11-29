@@ -24,4 +24,16 @@
         }
     }
 
+    /* A final, full-width grid of surfaces shares its parent's inset edge.
+       Calculate once on the layout wrapper, before its child surfaces set
+       their own local properties. Uniform tiles retain one shape when wrapping.
+       Mixed-content grids and explicit local shape profiles stay independent. */
+    :where(.card:not(.panel), .panel:not(.card)) > :where(.grid:last-child:not(.card, .panel, .flex, .stack, .cluster, .sidebar, .split):has(> :is(.card, .panel)):not(:has(> :not(:is(.card, .panel))))) {
+        --_uibms-grid-inset-radius: max(0px, calc(var(--_uibms-surface-radius) - var(--_uibms-surface-padding) - var(--border-width)));
+
+        & > :where(.card:not(.panel), .panel:not(.card)):where(:not([data-shape])) {
+            --_uibms-surface-radius: min(calc(var(--radius) * 2), var(--_uibms-grid-inset-radius));
+        }
+    }
+
 }

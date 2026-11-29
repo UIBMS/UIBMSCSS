@@ -3,7 +3,7 @@ dialog.command-palette {
   inline-size:min(var(--command-width,38rem),calc(100dvw - var(--space)*2));
   min-inline-size:0;max-inline-size:calc(100dvw - var(--space)*2);max-block-size:calc(100dvh - var(--space)*2);
   --_uibms-command-padding:var(--space);
-  --_uibms-command-radius:calc(var(--radius)*3);
+  --_uibms-command-radius:min(calc(var(--radius)*2),calc(var(--radius) + var(--_uibms-command-padding) + var(--border-width)));
   margin:auto;padding:var(--_uibms-command-padding);border-radius:var(--_uibms-command-radius);overflow:auto;overscroll-behavior:contain;
 }
 :where(.command-palette) {
