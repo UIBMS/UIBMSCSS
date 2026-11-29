@@ -88,16 +88,56 @@ def check_width(page, label):
     check(sizes["scroll"]<=sizes["width"]+1,"no horizontal overflow "+label,sizes)
 
 def review_standalone_demos(browser,cp):
-    cp.goto(url+"demos/signup/",wait_until="load")
-    name=cp.get_by_label("Full name")
-    password=cp.get_by_label("New password",exact=True)
-    check(name.evaluate("e=>e.validity.valueMissing"),"signup uses native required-field validation")
-    name.fill("Demo User")
-    cp.get_by_label("Email address").fill("demo@example.com")
-    password.fill("sample-password")
-    cp.get_by_role("button",name="Create demo account").click()
-    cp.get_by_role("status").get_by_text("Demo sign-up complete.").wait_for()
-    check(password.input_value()=="","signup clears the sample password")
+    # Standalone demos use the same saved material and real physical contours.
+    auth_context=browser.new_context(viewport={"width":1280,"height":900})
+    auth=auth_context.new_page()
+    auth.set_default_timeout(10000)
+    auth.goto(url+"demos/signup/",wait_until="load")
+    submit=auth.get_by_role("button",name="Create demo account")
+    auth.locator("#site-appearance > summary").click()
+    auth.locator("#appearance-material").select_option("liquid-silicone")
+    auth.locator("#site-appearance > summary").press("Escape")
+    auth.wait_for_selector("#auth-main .card[data-uibms-material-host]")
+    layer=submit.locator("[data-uibms-material-layer]")
+    layer.wait_for()
+    resting_path=layer.locator("svg path").get_attribute("d")
+    submit.hover(position={"x":40,"y":10})
+    auth.wait_for_function("""()=>Number(document.querySelector('#auth-main button > [data-uibms-material-layer]')?.style
+      .getPropertyValue('--_uibms-material-force')) > .04""")
+    check(layer.locator("svg path").get_attribute("d")!=resting_path,"sign-up button deforms on hover")
+    auth.mouse.down()
+    auth.wait_for_function("""()=>Number(document.querySelector('#auth-main button > [data-uibms-material-layer]')?.style
+      .getPropertyValue('--_uibms-material-force')) < -.04""")
+    auth.mouse.up()
+    check(auth.locator("#auth-name").evaluate("e=>e.validity.valueMissing"),
+          "sign-up retains native validation with Silicone")
+    auth.locator("#auth-name").fill("Demo User")
+    auth.locator("#auth-email").fill("demo@example.com")
+    auth.locator("#auth-new-password").fill("sample-password")
+    submit.click()
+    check(auth.locator("#auth-result").inner_text()=="Demo sign-up complete." and
+          auth.locator("#auth-new-password").input_value()=="","sign-up submits and clears the sample password")
+    for route in ["login","reset-password","blog/archive"]:
+        auth.goto(url+"demos/"+route+"/",wait_until="load")
+        auth.wait_for_selector("header [data-uibms-material-host]",state="attached")
+        check(auth.locator("html").get_attribute("data-material")=="liquid-silicone",
+              "standalone route inherits saved Silicone "+route)
+    auth.set_viewport_size({"width":320,"height":640})
+    check_width(auth,"Journal archive with Silicone")
+    auth.goto(url+"demos/signup/",wait_until="load")
+    for direction in ["ltr","rtl"]:
+        auth.locator("html").evaluate("(e,dir)=>e.dir=dir",direction)
+        auth.locator("#site-appearance > summary").click()
+        check_width(auth,"sign-up appearance "+direction)
+        check(auth.locator("#site-appearance-panel").evaluate("""e=>{
+          const r=e.getBoundingClientRect(); return r.left>=0 && r.right<=innerWidth;
+        }"""),"sign-up appearance panel fits "+direction)
+        auth.locator("#site-appearance > summary").press("Escape")
+    auth.locator("#site-appearance > summary").click()
+    auth.locator("#appearance-material").select_option("default")
+    auth.wait_for_selector("#auth-main .card[data-uibms-material-host]",state="detached")
+    check(auth.locator("html").get_attribute("data-material")=="default","auth appearance turns Silicone off")
+    auth_context.close()
 
     # Desktop and mobile menus use the same set of native links.
     cp.set_viewport_size({"width":1280,"height":900})
@@ -1177,7 +1217,6 @@ try:
         actions=cp.locator("[data-site-demo-content] .quick-actions")
         check(actions.get_by_role("link").count()==3 and actions.evaluate("e=>e.classList.contains('cluster')"),"quick actions preserve native links and core cluster")
         check_width(cp,"quick actions mobile")
-        # Desktop and mobile menus use the same set of native links.
         review_standalone_demos(browser,cp)
 
         # A standalone application must not depend on documentation markup or

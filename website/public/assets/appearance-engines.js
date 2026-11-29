@@ -1,4 +1,6 @@
 // Optional browser enhancements; native controls remain authoritative.
+import {setupAppearance} from './appearance.js';
+
 const optIn='[data-material="liquid-silicone"]';
 
 // A supported browser needs neither a drawer controller nor its network request.
@@ -7,6 +9,16 @@ export function loadDrawerFallback(load,root=document){
   const doc=root.ownerDocument||root,button=doc.createElement('button');
   if('commandForElement' in button&&'command' in button&&'closedBy' in doc.createElement('dialog'))return;
   return load().then(({mountDrawers})=>mountDrawers(root));
+}
+
+export function setupDemoAppearance(revision,filter=element=>!element.closest('#site-appearance')){
+  setupAppearance(JSON.parse(document.getElementById('demo-appearance-profiles').textContent));
+  return loadAppearanceEngines({
+    loadMaterial:()=>import('../engines/material.mjs'+revision),
+    loadForms:()=>import('../engines/forms.mjs'+revision),
+    loadMedia:()=>import('../engines/media-deformation.mjs'+revision),
+    filter
+  });
 }
 
 // All previews remain ordinary, rendered HTML. Only costly optical decoration

@@ -8,7 +8,7 @@ import { profiles, initialAttributes, esc, jsonScript, href, asset, basePath, ti
 import { codeBlock } from './code.mjs';
 import { framework } from './contract.mjs';
 import { renderAdminDemo } from '../content/demos.mjs';
-const demoRenderers={'admin-demo':renderAdminDemo,'auth-demo':renderAuthDemo,'table-demo':base=>renderTableDemo(base,appearance(true)),'blog-demo':(base,page)=>renderBlogDemo(base,appearance(true),page)};
+const demoRenderers={'admin-demo':renderAdminDemo,'auth-demo':(base,page)=>renderAuthDemo(base,page,appearance(true)),'table-demo':base=>renderTableDemo(base,appearance(true)),'blog-demo':(base,page)=>renderBlogDemo(base,appearance(true),page)};
 
 const frameworkAsset=(base,name)=>asset(base,'framework/'+name)+'?v='+manifest.files[name].sha256;
 const revision=encodeURIComponent(process.env.GITHUB_SHA||manifest.files['uibms.full.min.css'].sha256);
@@ -22,8 +22,9 @@ const searchIndex=pages.map(p=>({slug:p.slug,title:p.title,group:p.group||'Websi
 const boot=()=>`(()=>{const profiles=${jsonScript(profiles)};let saved={};try{saved=JSON.parse(localStorage.getItem('uibmscss:appearance:v1')||'{}')||{}}catch{};for(const p of profiles){document.documentElement.setAttribute('data-'+p.key,p.values.includes(saved[p.key])?saved[p.key]:p.default)}})();`;
 export function renderHead(page,base){
  if(page.standalone){
-  // Full-page applications deliberately do not load site.css/site.js or the documentation shell.
-  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(page.title)} | UIBMS CSS Demos</title><meta name="description" content="${esc(page.description)}">${process.env.SITE_PUBLIC==='1'?'':'<meta name="robots" content="noindex, nofollow">'}<script>${boot()}</script><link rel="icon" href="${asset(base,'assets/brand.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${frameworkAsset(base,'uibms.full.min.css')}"><link rel="stylesheet" href="${siteAsset(base,'expressive-palettes.css')}">${[...new Set(page.stylesheets)].map(name=>'<link rel="stylesheet" href="'+engineAsset(base,name)+'">').join('')}${page.appearance?`<link rel="stylesheet" href="${siteAsset(base,'appearance.css')}">`:''}<link rel="stylesheet" href="${siteAsset(base,page.entry+'.css')}"><script type="module" src="${siteAsset(base,page.entry+'.js')}"></script>`;
+  // Standalone demos share the framework and material styles without the documentation shell.
+  const optionalStyles=[...new Set([...page.stylesheets,'liquid-silicone.css','forms.css'])];
+  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(page.title)} | UIBMS CSS Demos</title><meta name="description" content="${esc(page.description)}">${process.env.SITE_PUBLIC==='1'?'':'<meta name="robots" content="noindex, nofollow">'}<script>${boot()}</script><link rel="icon" href="${asset(base,'assets/brand.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${frameworkAsset(base,'uibms.full.min.css')}"><link rel="stylesheet" href="${siteAsset(base,'expressive-palettes.css')}">${optionalStyles.map(name=>'<link rel="stylesheet" href="'+engineAsset(base,name)+'">').join('')}${page.appearance?`<link rel="stylesheet" href="${siteAsset(base,'appearance.css')}">`:''}<link rel="stylesheet" href="${siteAsset(base,page.entry+'.css')}"><script type="module" src="${siteAsset(base,page.entry+'.js')}"></script>`;
  }
 
  // All optional component dependencies belong to the catalogue.

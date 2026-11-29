@@ -19,3 +19,7 @@ for (const [index, form] of forms.entries()) {
     }
   });
 }
+
+const revision = new URL(import.meta.url).search;
+const {setupDemoAppearance} = await import('./appearance-engines.js' + revision);
+setupDemoAppearance(revision);
