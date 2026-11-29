@@ -19,6 +19,11 @@ assert(docPages.find(p=>p.slug==='docs/buttons').sections.some(s=>s.examples.som
 assert.equal(expressivePalettes.length,5);
 for(const p of expressivePalettes){assert.deepEqual(paletteRoles(p,p.scheme),p.colors);assert.deepEqual(paletteRoles(p,p.scheme==='light'?'dark':'light'),[p.colors[1],p.colors[0],p.colors[2]]);for(const color of p.colors)assert(expressiveStyles().includes(oklch(color)));assert(expressiveStyles(true).includes('[data-palette="'+p.id+'"]'));}
 for(const p of profiles){assert(p.values.includes(p.default),p.key);assert.deepEqual(p.values,configDetails[p.key].values.map(([v])=>v));if(p.key!=='material')for(const v of p.values)assert(css.includes('[data-'+p.key+'="'+v+'"]'),`Missing supported profile ${p.key}/${v}`);}
+// The gallery and standalone apps share the visible Natural palette option.
+for(const page of [componentShowcase,...demos]){
+ const html=renderHtml(page,'/UIBMSCSS/');
+ assert(html.includes('<option value="natural" selected>Natural (yellow accent)</option>'),page.slug);
+}
 // Dashboard stylesheet dependencies are authored once in the catalogue.
 const dashboardPages=docPages.filter(p=>p.group==='Dashboard');
 for(const p of dashboardPages){
