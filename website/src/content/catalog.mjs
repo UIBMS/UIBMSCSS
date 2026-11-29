@@ -257,7 +257,7 @@ mountDataTable(document.querySelector('table'), {
   ])
  ]),
  doc('disclosure','Details & summary','Native, accessible expandable content.',[
-  section('Disclosure','<p>Details receives border, radius and spacing. Summary retains native keyboard and pointer activation. Where supported, content expands and collapses with CSS motion that respects reduced-motion preferences.</p>',[example('Expandable content',`<details>\n  <summary>How do I get started?</summary>\n  <p>Choose a distribution and include it in your document.</p>\n</details>\n<details open>\n  <summary>Initially open</summary>\n  <p>No JavaScript is needed for disclosure.</p>\n</details>`)]),
+  section('Disclosure','<p>Details receives border, radius and spacing. Summary retains native keyboard and pointer activation with no default hover treatment. Where supported, content expands and collapses with CSS motion that respects reduced-motion preferences.</p>',[example('Expandable content',`<details>\n  <summary>How do I get started?</summary>\n  <p>Choose a distribution and include it in your document.</p>\n</details>\n<details open>\n  <summary>Initially open</summary>\n  <p>No JavaScript is needed for disclosure.</p>\n</details>`)]),
   section('Semantics','<p>Keep the summary as the first child and give it a meaningful label. Do not hide required instructions solely inside a collapsed section.</p>')
  ]),
  doc('dialogs','Dialogs','Native modal dialogs, focus and dismissal.',[

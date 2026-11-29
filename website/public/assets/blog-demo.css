@@ -75,8 +75,8 @@
 }
 
 #journal-header nav details[open] > summary,
-#journal-header nav :is(a, summary):hover,
-#journal-drawer nav :is(a, summary):hover {
+#journal-header nav a:hover,
+#journal-drawer nav a:hover {
   background: var(--color-surface-subtle);
   border-radius: var(--radius);
 }
