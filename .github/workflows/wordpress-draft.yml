@@ -10,7 +10,7 @@ on:
       - 'examples/wordpress.html'
       - 'tests/wordpress.py'
       - 'tests/wordpress-theme.py'
-      - 'tests/wordpress-blocks.html'
+      - 'tests/wordpress-blocks.js'
       - 'tests/wordpress-inventory.php'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
@@ -129,7 +129,7 @@ jobs:
           wp post create --post_type=post --post_status=publish --post_title="Catalogue entry one" --post_content="Post one" --porcelain
           wp post create --post_type=post --post_status=publish --post_title="Catalogue entry two" --post_content="Post two" --porcelain
           wp eval 'if (!wp_is_block_theme()) { throw new Exception("Expected block theme"); }'
-          page_id=$(wp post create --post_type=page --post_status=publish --post_title="Compatibility fixture" --post_content="$(cat tests/wordpress-blocks.html)" --porcelain)
+          page_id=$(wp post create --post_type=page --post_status=publish --post_title="Compatibility fixture" --post_content="" --porcelain)
           wp option update show_on_front page
           wp option update page_on_front "$page_id"
           echo "WP_TEST_PAGE=$page_id" >> "$GITHUB_ENV"

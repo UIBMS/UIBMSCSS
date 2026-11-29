@@ -5,12 +5,14 @@ The browser checks the real cascade (including WordPress global/block styles),
 not a synthetic simulation of the WordPress editor. No production site used.
 """
 import os
-from playwright.sync_api import sync_playwright
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
 
 base = os.environ["WP_BASE"]
 post = os.environ["WP_TEST_PAGE"]
 user = os.environ["WP_TEST_USER"]
 password = os.environ["WP_TEST_PASSWORD"]
+fixture_script = (Path(__file__).parent / "wordpress-blocks.js").read_text().strip().removesuffix(";")
 
 STYLE = """e => {
     const s = getComputedStyle(e);
@@ -37,6 +39,21 @@ with sync_playwright() as p:
     page = context.new_page()
     page.set_default_timeout(45000)
     try:
+        page.goto(base + "/wp-login.php", wait_until="domcontentloaded")
+        page.locator("#user_login").fill(user)
+        page.locator("#user_pass").fill(password)
+        page.locator("#wp-submit").click()
+        page.wait_for_url("**/wp-admin/**")
+        page.goto(base + "/wp-admin/post.php?post=" + post + "&action=edit", wait_until="domcontentloaded")
+        page.wait_for_function("""() => !!window.wp?.blocks?.getBlockType('core/accordion-heading') &&
+            !!window.wp?.blocks?.getBlockType('core/query-pagination') &&
+            !!window.wp?.apiFetch && !!window.wp?.data?.select('core/editor')?.getCurrentPostId?.()""", timeout=90000)
+        # Disable the welcome overlay in the disposable test account. This is
+        # an editor preference, not a change to the reference theme.
+        page.evaluate("""() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false)""")
+        generated = page.evaluate(fixture_script, int(post))
+        assert generated["count"] >= 25, generated
+        print("Gutenberg serialized and parsed", generated["count"], "native block instances without invalid markup.")
         page.goto(base + "/", wait_until="networkidle")
         assert page.title()
         assert page.locator("main").count() == 1
@@ -51,6 +68,7 @@ with sync_playwright() as p:
         actual.evaluate(ADD_NATIVE)
         native = page.locator("#uibms-reference-native")
         assert_parity(actual, native, "WordPress frontend default")
+        native.evaluate("e => e.remove()")
         # Check actual WordPress inline color and radius override the defaults.
         custom = page.locator(".wp-block-button__link", has_text="Custom appearance")
         assert custom.evaluate("e => getComputedStyle(e).borderRadius") == "3px"
@@ -97,32 +115,39 @@ with sync_playwright() as p:
         assert accordion.get_attribute("aria-controls") == panel.get_attribute("id")
         assert accordion.get_attribute("aria-expanded") == "false"
         accordion.click()
-        from playwright.sync_api import expect
         expect(accordion).to_have_attribute("aria-expanded", "true", timeout=10000)
         expect(panel).to_be_visible(timeout=10000)
         accordion.click()
         expect(accordion).to_have_attribute("aria-expanded", "false", timeout=10000)
+        page.mouse.move(0, 0)
         page.screenshot(path="wordpress-reference-frontend.png", full_page=True)
 
-        page.goto(base + "/wp-login.php", wait_until="domcontentloaded")
-        page.locator("#user_login").fill(user)
-        page.locator("#user_pass").fill(password)
-        page.locator("#wp-submit").click()
-        page.wait_for_url("**/wp-admin/**")
         page.goto(base + "/wp-admin/post.php?post=" + post + "&action=edit", wait_until="domcontentloaded")
         # The core-block-only 6.9 post editor should use an iframe; do not
         # silently substitute the outer admin DOM for the actual editor.
         canvas = page.frame_locator('iframe[name="editor-canvas"]')
         editable = canvas.locator(".wp-block-button__link", has_text="Continue").first
         editable.wait_for(timeout=90000)
+        page.wait_for_function("""() => {
+            const list = window.wp?.data?.select('core/block-editor')?.getBlocks();
+            return list && list.length >= 11;
+        }""", timeout=90000)
+        invalid = page.evaluate("""() => {
+            const flatten = list => list.flatMap(b => [b, ...flatten(b.innerBlocks || [])]);
+            return flatten(wp.data.select('core/block-editor').getBlocks()).filter(b => b.isValid === false).map(b => b.name);
+        }""")
+        assert not invalid, ("Gutenberg invalid saved content", invalid)
+        page.evaluate("""() => wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false)""")
         assert editable.evaluate("e => !!getComputedStyle(e).getPropertyValue('--color-accent').trim()")
         # The admin shell must not inherit the core tokens.
         assert not page.locator("body").evaluate("e => !!getComputedStyle(e).getPropertyValue('--color-accent').trim()")
         editable.evaluate(ADD_NATIVE)
         editor_native = canvas.locator("#uibms-reference-native")
         assert_parity(editable, editor_native, "Gutenberg editor default")
+        editor_native.evaluate("e => e.remove()")
         assert canvas.locator(".wp-block-search").count() >= 1
         assert canvas.locator(".wp-block-columns").count() >= 1
+        assert canvas.get_by_text("Block contains unexpected or invalid content.", exact=False).count() == 0
         page.screenshot(path="wordpress-reference-editor.png")
         print("Installed WordPress theme: native actions, user overrides, search, download, columns, social links, query pagination, interactive accordion, editor parity and admin isolation passed.")
     except Exception:

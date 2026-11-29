@@ -77,8 +77,9 @@ or force rules with !important.
 
 Native outline and other block variants, broader editor/frontend parity, and
 additional theme/plugin compatibility remain release gates. The standalone
-fixture approximates markup; the reference-theme CI also installs real
-WordPress and checks rendered blocks. The CSS adapter is not a replacement
+fixture approximates markup; the reference-theme CI installs real WordPress,
+generates the saved fixture through Gutenberg's native serialization API,
+checks block validity before and after storage, and checks rendered blocks. The CSS adapter is not a replacement
 for WordPress block-library styles, server rendering, or its Interactivity API. Anchor links
 remain links, and CSS cannot implement disabled link behavior.
 
