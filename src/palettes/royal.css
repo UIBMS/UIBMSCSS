@@ -2,9 +2,10 @@
 @layer configuration {
 
     :where([data-palette="royal"]) {
-        --color-accent: light-dark(oklch(39.123648% 0.11635459 296.933512), oklch(85.646998% 0.07520791 301.2091));
-        --color-on-accent: light-dark(oklch(99.999999% 0 0), oklch(26.230564% 0.0056682 121.841815));
-        --color-accent-ink: var(--color-accent);
+        --color-accent: light-dark(oklch(48% 0.23 295), oklch(44% 0.21 295));
+        --color-on-accent: light-dark(oklch(100% 0 0), oklch(100% 0 0));
+        /* Ink remains readable independently of the filled action. */
+        --color-accent-ink: light-dark(var(--color-accent), oklch(80% 0.105 295));
     }
 
 }

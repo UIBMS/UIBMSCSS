@@ -142,7 +142,7 @@ group('Configuration',[
   <article class="card"><h3>Inherited none</h3><p>Flat card.</p></article>
   <article class="card" data-shadow="default"><h3>Default restored</h3><p>Local elevation.</p></article>
 </section>`)])]:[]),
-  ...(p.key==='palette'?[section('Natural — functional color foundation','<p>Natural is the first redesigned palette. White page, card, panel, header and field surfaces in light mode; achromatic dark surfaces in dark mode. Neutral borders and text remain independent of the yellow primary accent. Color follows function, not a 60/30/10 quota.</p>',[example('Natural color hierarchy',`<section class="card stack" data-palette="natural">
+  ...(p.key==='palette'?[section('Natural — functional color foundation','<p>Natural is the first redesigned palette. White page, card, panel, header and field surfaces in light mode; near-black page and slightly raised neutral surfaces in dark mode. Softer dark borders preserve structural clarity; keyboard focus remains distinct. Neutral borders and text remain independent of the yellow primary accent. Color follows function, not a 60/30/10 quota.</p>',[example('Natural color hierarchy',`<section class="card stack" data-palette="natural">
   <h3>Workspace settings</h3>
   <p>White structural surfaces, neutral borders, accent actions.</p>
   <section class="panel stack">

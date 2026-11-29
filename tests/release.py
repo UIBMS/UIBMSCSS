@@ -102,10 +102,10 @@ with sync_playwright() as p:
                 page.set_viewport_size({'width':1280,'height':900});page.mouse.move(1279,899);page.emulate_media(reduced_motion='no-preference',forced_colors='none');load([name],scoped)
                 check(pre+'actual stylesheet loaded',page.evaluate('document.styleSheets[0].cssRules.length > 20'))
                 check(pre+'dark foreground',srgb_color(css('#app','color')),'rgb(245, 245, 245)')
-                check(pre+'dark palette accent',accent_color('#button'),'rgb(172, 221, 245)' if full else 'rgb(247, 194, 0)')
+                check(pre+'dark palette accent',accent_color('#button'),'rgb(1, 93, 130)' if full else 'rgb(247, 194, 0)')
                 check(pre+'dark palette button surface',css('#button','background-color'),resting_button_color('#button'))
                 check(pre+'nested marker inherits',css('#nested-button','background-color'),css('#button','background-color'))
-                check(pre+'nested light accent independently',accent_color('#light-button'),'rgb(23, 78, 105)' if full else 'rgb(247, 194, 0)')
+                check(pre+'nested light accent independently',accent_color('#light-button'),'rgb(51, 180, 242)' if full else 'rgb(247, 194, 0)')
                 check(pre+'nested light button surface',css('#light-button','background-color'),resting_button_color('#light-button'))
                 check(pre+'unknown palette inherits',css('#unknown-button','background-color'),css('#button','background-color'))
                 check(pre+'palette accent restore',accent_color('#restore'),'rgb(247, 194, 0)')
@@ -254,8 +254,8 @@ with sync_playwright() as p:
                     markup=f'<!doctype html><link rel="stylesheet" href="/dist/{file}"><main {marker} data-palette="natural" data-theme="{scheme}" data-effects="none" id="natural"><article class="card" id="natural-card">Card</article><section class="panel" id="natural-panel">Panel</section><input id="natural-field" aria-label="Name"><div class="cluster"><button id="primary">Save</button><button id="secondary" data-variant="secondary">Cancel</button><button id="flat" data-variant="flat">More</button><button id="disabled" disabled>Disabled</button><a id="link" href="#natural">Read guide</a></div></main>'
                     page.mouse.move(1279,899)
                     load([file],scoped,markup)
-                    surface='rgb(255, 255, 255)' if scheme=='light' else 'rgb(34, 34, 34)'
-                    check(label+'page foundation',srgb_color(css('#natural','background-color')),'rgb(255, 255, 255)' if scheme=='light' else 'rgb(23, 23, 23)')
+                    surface='rgb(255, 255, 255)' if scheme=='light' else 'rgb(23, 23, 23)'
+                    check(label+'page foundation',srgb_color(css('#natural','background-color')),'rgb(255, 255, 255)' if scheme=='light' else 'rgb(13, 13, 13)')
                     for sel in ('#natural-card','#natural-panel','#natural-field','#secondary'):
                         check(label+sel+' neutral surface',srgb_color(css(sel,'background-color')),surface)
                     check(label+'full primary accent',srgb_color(css('#primary','background-color')),'rgb(247, 194, 0)')
@@ -307,6 +307,8 @@ with sync_playwright() as p:
             const ctx=c.getContext('2d',{willReadFrequently:true});
             const pixel=value=>{ctx.clearRect(0,0,1,1);ctx.fillStyle='#ff00ff';ctx.fillStyle=value;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data]};
             const close=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<=1);
+            const lum=v=>v.slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+            const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
             let count=0,maxDelta=0;
             for(const e of document.querySelectorAll('[data-test-palette]')){
                 const id=e.dataset.testPalette,theme=e.dataset.theme,i=theme==='dark'?1:0;
@@ -317,6 +319,20 @@ with sync_playwright() as p:
                     const cs=getComputedStyle(probe),raw=cs.getPropertyValue('--color-'+role),actual=pixel(cs.color),expected=pixel(pair[i]);
                     count++;maxDelta=Math.max(maxDelta,...actual.map((x,j)=>Math.abs(x-expected[j])));
                     if(!raw.includes('oklch(')||!close(actual,expected))failures.push({id,theme,role,actual,expected,raw});
+                }
+                // Approved action fills are retained exactly; require AA for every
+                // button state, AAA for accent ink, and a visible control boundary.
+                const resolve=expression=>{probe.style.color=expression;return pixel(getComputedStyle(probe).color)};
+                const ink=resolve('var(--color-accent-ink)'),on=resolve('var(--color-on-accent)');
+                const strong=resolve('var(--color-border-strong)');
+                for(const role of ['background','surface','surface-subtle']){
+                    const surface=resolve('var(--color-'+role+')');
+                    if(contrast(strong,surface)<3)failures.push({id,theme,role,check:'control boundary contrast'});
+                    if(contrast(ink,surface)<7)failures.push({id,theme,role,check:'accent ink AAA contrast'});
+                }
+                for(const expression of ['var(--color-accent)','color-mix(in oklab, var(--color-accent), oklch(0% 0 0) 5%)','color-mix(in oklab, var(--color-accent), oklch(0% 0 0) 12%)']){
+                    const fill=resolve(expression);
+                    if(contrast(fill,on)<4.5)failures.push({id,theme,expression,check:'action label AA contrast'});
                 }
                 for(const [profile,subtle,normal] of [['default',.22,.5],['subtle',.12,.28],['strong',1,1]]){
                     e.dataset.border=profile;
@@ -335,7 +351,7 @@ with sync_playwright() as p:
         check(file+' complete palette comparison',result['count'],260)
         print('Palette maximum rendered channel delta',result['maxDelta'],flush=True)
     # All 40 independent extensions in their actual global/scoped and readable/minified files.
-    accent={'ocean':'rgb(23, 78, 105)','gold':'rgb(105, 71, 0)','forest':'rgb(33, 83, 55)','bordeaux':'rgb(112, 36, 62)','slate':'rgb(60, 75, 95)','royal':'rgb(77, 52, 123)','terracotta':'rgb(121, 64, 44)'}
+    accent={'ocean':'rgb(51, 180, 242)','forest':'rgb(45, 203, 101)','gold':'rgb(248, 157, 21)','bordeaux':'rgb(174, 4, 64)','royal':'rgb(109, 40, 205)','slate':'rgb(54, 93, 137)','terracotta':'rgb(253, 124, 90)'}
     for scoped in (False,True):
         for mini in (False,True):
             mode=('.scoped' if scoped else '')+('.min' if mini else '')+'.css'
