@@ -1,0 +1,49 @@
+name: Reproduce functional color distributions (temporary branch)
+on:
+  push:
+    branches:
+      - feat/neutral-color-foundation
+    paths:
+      - '.github/workflows/neutral-color-reproduce.yml'
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm --prefix tools install --no-audit --no-fund
+      - run: npm --prefix tools run build
+      - name: Export exact packager deltas
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, difflib, hashlib, json, pathlib, re, subprocess
+          paths = subprocess.check_output(['git', 'diff', '--name-only', '--', 'dist/'], text=True).splitlines()
+          result = {}
+          for name in paths:
+              old = subprocess.check_output(['git', 'show', 'HEAD:' + name]).decode('utf-8')
+              new = pathlib.Path(name).read_bytes().decode('utf-8')
+              a = re.split(r'(?<=[{};])', old)
+              b = re.split(r'(?<=[{};])', new)
+              offsets = [0]
+              for part in a:
+                  offsets.append(offsets[-1] + len(part))
+              edits = []
+              for tag, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+                  if tag != 'equal':
+                      edits.append([offsets[i], offsets[j] - offsets[i], ''.join(b[k:l])])
+              blob = new.encode('utf-8')
+              oid = hashlib.sha1(('blob %d\0' % len(blob)).encode('utf-8') + blob).hexdigest()
+              result[name] = {'old': len(old), 'edits': edits, 'blob': oid}
+          payload = base64.b64encode(json.dumps(result, ensure_ascii=True,separators=(',',':')).encode()).decode()
+          print('COLOR_COUNT:' + str(len(result)))
+          for i in range(0,len(payload),3000):
+              print('COLOR_DELTA:%06d:%s' % (i,payload[i:i+3000]))
+          PY
