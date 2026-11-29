@@ -12,6 +12,7 @@
             --signature-lift: none;
             --signature-press: none;
             --signature-scroll: auto;
+            scroll-behavior: var(--signature-scroll);
         }
     }
 

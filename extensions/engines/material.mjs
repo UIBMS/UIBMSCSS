@@ -89,7 +89,7 @@ const engine = (function materialEngine() {
     return {hover:profile==='minimal'?0:1,press:profile==='minimal'?.35:1,speed:Number.isFinite(ms)&&ms>0?clamp(180/ms,.45,2.5):1,instant:false};
   }
   function motion(el){
-    const profile=el.closest('[data-effects="default"],[data-effects="none"],[data-effects="minimal"],[data-effects="fluid"],[data-effects="dynamic"]')?.getAttribute('data-effects')||'default';
+    const profile=el.closest('[data-effects="default"],[data-effects="none"],[data-effects="minimal"],[data-effects="fluid"],[data-effects="dynamic"]')?.getAttribute('data-effects')||'minimal';
     const cs=getComputedStyle(el);
     return motionProfile(profile,cs.getPropertyValue('--signature-time').trim()||cs.getPropertyValue('--motion-duration').trim()||'180ms');
   }

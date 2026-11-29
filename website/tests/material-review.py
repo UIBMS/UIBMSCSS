@@ -95,6 +95,7 @@ def review_standalone_demos(browser,cp):
     auth.goto(url+"demos/signup/",wait_until="load")
     submit=auth.get_by_role("button",name="Create demo account")
     auth.locator("#site-appearance > summary").click()
+    auth.locator("#appearance-effects").select_option("default")
     auth.locator("#appearance-material").select_option("liquid-silicone")
     auth.locator("#site-appearance > summary").press("Escape")
     auth.wait_for_selector("#auth-main .card[data-uibms-material-host]")
@@ -245,7 +246,10 @@ def review_standalone_demos(browser,cp):
     appearance.click()
     check(cp.locator("#appearance-theme").input_value()=="dark","the demo customiser reads the saved theme")
     cp.get_by_role("button",name="Restore defaults").click()
-    check(cp.locator("html").get_attribute("data-theme")=="auto","the demo restores appearance defaults")
+    defaults={"theme":"auto","palette":"default","density":"compact","shape":"soft","border":"subtle",
+              "shadow":"none","effects":"minimal","material":"default"}
+    for key,value in defaults.items():
+        check(cp.locator("html").get_attribute("data-"+key)==value,"Restore defaults applies "+key)
     cp.keyboard.press("Escape")
     check(appearance.evaluate("e=>!e.parentElement.open && e===document.activeElement"),"Escape closes and refocuses appearance")
 

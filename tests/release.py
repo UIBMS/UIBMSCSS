@@ -157,15 +157,15 @@ with sync_playwright() as p:
                 check(pre+'nested technical sets reading width',css('#technical-profile','--reading-width'),'72ch')
                 check(pre+'unknown typography inherits width',css('#unknown-typography','--reading-width'),'72ch')
                 check(pre+'default typography restores width',css('#default-typography','--reading-width'),'65ch')
-                check(pre+'profile duration',css('#button','transition-duration'),'0.22s' if full else '0.18s')
+                check(pre+'profile duration',css('#button','transition-duration'),'0.22s' if full else '0.1s')
                 hover('#lift','0px -4px');check(pre+'explicit lift',css('#lift','translate'),'0px -4px')
                 # Hit-test the translated button after the hover transition, not its old coordinates.
                 hit=rect('#lift');page.mouse.move(hit['x']+hit['width']/2,hit['y']+hit['height']/2)
                 page.mouse.down()
                 try:
                     check(pre+'press reaches intended button',page.locator('#lift').evaluate('e=>e.matches(":active")'))
-                    page.wait_for_function('expected=>getComputedStyle(document.querySelector("#lift")).translate===expected',arg='0px 2px' if full else '0px 1px',timeout=3000)
-                    check(pre+'independent default press',css('#lift','translate'),'0px 2px' if full else '0px 1px')
+                    page.wait_for_function('expected=>getComputedStyle(document.querySelector("#lift")).translate===expected',arg='0px 2px' if full else '0px 0.5px',timeout=3000)
+                    check(pre+'independent default press',css('#lift','translate'),'0px 2px' if full else '0px 0.5px')
                 finally:page.mouse.up()
                 hover('#none-hover','none');check(pre+'individual none wins',css('#none-hover','translate'),'none')
                 hover('#none-default','none');check(pre+'context none',css('#none-default','translate'),'none')
@@ -188,6 +188,16 @@ with sync_playwright() as p:
                     page.set_viewport_size({'width':width,'height':850});page.wait_for_timeout(40);check(pre+'reflow '+str(width),page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
                 set_attr('html','dir','rtl');page.set_viewport_size({'width':320,'height':850});page.wait_for_timeout(40);check(pre+'RTL reflow',page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
                 page.set_viewport_size({'width':1280,'height':900});print('Checked',name,flush=True)
+                marker='data-uibms' if scoped else ''
+                baseline=f'<link rel="stylesheet" href="/dist/{name}"><main {marker}><article class="card"><button id="baseline">Default action</button></article></main>'
+                load([name],scoped,baseline)
+                check(pre+'baseline spacing',css('#baseline','--space'),'0.75rem')
+                check(pre+'baseline soft corners',css('#baseline','border-radius'),'4px')
+                check(pre+'baseline subtle borders',css('#baseline','--border-intensity'),'28%')
+                check(pre+'baseline no elevation',css('#baseline','--_uibms-shadow-scale'),'0')
+                check(pre+'baseline minimal timing',css('#baseline','transition-duration'),'0.1s')
+                check(pre+'baseline does not lift',css('#baseline','--signature-lift'),'none')
+                check(pre+'baseline natural accent',accent_color('#baseline'),'rgb(247, 194, 0)')
     # Verify contextual elevation in every principal distribution, including
     # zero-alpha composition, unknown inheritance, reset and explicit overrides.
     for scoped in (False,True):
