@@ -65,3 +65,5 @@ The original scope and layer contracts remain unchanged. Physical optics, true c
 ## Border intensity
 
 Use `data-border="default|subtle|strong"` on the adoption root or a nested region (choose one value). The standard and full distributions include this profile. Decorative borders follow the inherited setting; functional control boundaries retain `--color-border-strong`.
+
+Use `data-shadow="none|subtle|default|strong"` on an adoption root, region or individual elevated component. Both standard and full distributions include it. Existing shadow consumers share the inherited `--shadow` value; panels stay flat, focus and inset effects stay independent. The default retains the original elevation.
