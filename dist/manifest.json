@@ -3,44 +3,44 @@
   "optionalModules": 10,
   "files": {
     "uibms.css": {
-      "bytes": 43374,
-      "gzip": 6633,
-      "sha256": "78e0680e4f9001215b874abc4c2e2e54eff3d53c60f28ed93b7a927ae0bf7366"
+      "bytes": 48040,
+      "gzip": 7215,
+      "sha256": "6575358a9ed5520c60c0abb1c11a9c07c891a4f66767493e30f94fffa87e2df4"
     },
     "uibms.min.css": {
-      "bytes": 32104,
-      "gzip": 6076,
-      "sha256": "170f40037aa388b89781e8f97e467c2f0dc779ec7762167858b8b9b1679a900f"
+      "bytes": 35589,
+      "gzip": 6580,
+      "sha256": "46e4e73533446b2c46611f01befdd7cd27064b1af6d157e1dd85feb6a89802fa"
     },
     "uibms.full.css": {
-      "bytes": 50938,
-      "gzip": 7359,
-      "sha256": "8238b5162926ce5aa7acdf8a7b0034162c6d8d6602218ee1710cb0444e3db406"
+      "bytes": 55604,
+      "gzip": 7944,
+      "sha256": "3e3d37391cbd1a0521fa3575ff275d5854698ab625f51e048bd57504084923cd"
     },
     "uibms.full.min.css": {
-      "bytes": 38200,
-      "gzip": 6629,
-      "sha256": "53a7259580865bd1aceece9414edfa2bb58b5e6ad703cfa1e5fc2f9dc749fb67"
+      "bytes": 41685,
+      "gzip": 7262,
+      "sha256": "92bc559ca80e1a889f124fa8a597d3c86dc1d65c301032ee41171aacf1a9cb74"
     },
     "uibms.scoped.css": {
-      "bytes": 54110,
-      "gzip": 6878,
-      "sha256": "110522ca3397c1fa6fe9ae3d127565cac1dce85c097105e3aff1d6c992cb4132"
+      "bytes": 59481,
+      "gzip": 7477,
+      "sha256": "008a43b93b6b87d9c931be681ec3d018e836facb09ad0c39525360159ff1724d"
     },
     "uibms.scoped.min.css": {
-      "bytes": 38399,
-      "gzip": 6210,
-      "sha256": "a189e409ee6942df6117b7e90a21ffe62bb61de001eaefd70177668d28e6b90d"
+      "bytes": 42229,
+      "gzip": 6741,
+      "sha256": "00721f94d82b8d0f636b2d69ac8e68e3cb1a5cd0c4ca12a8f6d3801f4e02dfb1"
     },
     "uibms.scoped.full.css": {
-      "bytes": 63934,
-      "gzip": 7627,
-      "sha256": "f487eed571304e5566981923f77e7e64d837311bd026cbf5b999e9d6fc7bcb82"
+      "bytes": 69305,
+      "gzip": 8221,
+      "sha256": "faaa28f2f12368c04326386bf6da595e1bd5362518629caabc3f05122c5d7ced"
     },
     "uibms.scoped.full.min.css": {
-      "bytes": 45940,
-      "gzip": 6898,
-      "sha256": "09d077ba7814d1049b91fc33689b5050fc23a538eac7696920a341960c6cd8d4"
+      "bytes": 49770,
+      "gzip": 7449,
+      "sha256": "5b6216e70c5c908b213442b36a3172b020b0634e849819d3e8e981a4dff494a7"
     },
     "extensions/palettes/ocean.css": {
       "bytes": 1105,

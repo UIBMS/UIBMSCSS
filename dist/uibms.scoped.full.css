@@ -706,12 +706,19 @@
             color: var(--color-text);
             background-color: var(--color-surface);
             border: var(--border-width) solid var(--color-border);
-            border-radius: calc(var(--radius) * 3);
-            padding: var(--space);
+            --_uibms-overlay-padding: var(--space);
+            border-radius: min(calc(var(--radius) * 2), calc(var(--radius) + var(--_uibms-overlay-padding) + var(--border-width)));
+            padding: var(--_uibms-overlay-padding);
             max-inline-size: min(36rem, calc(100% - var(--space) * 2));
             max-block-size: calc(100% - var(--space) * 2);
             overflow: auto;
             box-shadow: var(--shadow);
+        }
+        :where(:scope,:scope *):where(dialog,[popover])>:where(:first-child) {
+            margin-block-start: 0;
+        }
+        :where(:scope,:scope *):where(dialog,[popover])>:where(:last-child) {
+            margin-block-end: 0;
         }
         :where(:scope,:scope *):where(dialog)::backdrop {
             background-color: rgb(0 0 0 / 0.45);
@@ -725,6 +732,54 @@
             max-inline-size: 100%;
             block-size: 1em;
             vertical-align: middle;
+        }
+        @media (forced-colors: none) {
+            @supports (selector(progress::-webkit-progress-bar)) or (selector(progress::-moz-progress-bar)) {
+                :where(:scope,:scope *):where(progress[value],meter) {
+                    --_uibms-indicator-thickness: max(0.5em, calc(2 * var(--border-width) + 2px));
+                    --_uibms-indicator-radius: min(var(--radius), calc(var(--_uibms-indicator-thickness) / 2));
+                    appearance: none;
+                    block-size: var(--_uibms-indicator-thickness);
+                    background-color: var(--color-surface-subtle);
+                    border: var(--border-width) solid var(--color-border-strong);
+                    border-radius: var(--_uibms-indicator-radius);
+                    overflow: hidden;
+                }
+                :where(:scope,:scope *):where(progress[value])::-webkit-progress-bar {
+                    background: transparent;
+                }
+                :where(:scope,:scope *):where(progress[value])::-webkit-progress-value {
+                    background-color: var(--color-accent);
+                    border-radius: max(0px, calc(var(--_uibms-indicator-radius) - var(--border-width)));
+                }
+                :where(:scope,:scope *):where(progress[value])::-moz-progress-bar {
+                    background-color: var(--color-accent);
+                    border-radius: max(0px, calc(var(--_uibms-indicator-radius) - var(--border-width)));
+                }
+                :where(:scope,:scope *):where(meter)::-webkit-meter-bar {
+                    background: transparent;
+                    border: 0;
+                    border-radius: 0;
+                }
+                :where(:scope,:scope *):where(meter)::-webkit-meter-optimum-value {
+                    background: var(--color-success);
+                }
+                :where(:scope,:scope *):where(meter)::-webkit-meter-suboptimum-value {
+                    background: var(--color-warning);
+                }
+                :where(:scope,:scope *):where(meter)::-webkit-meter-even-less-good-value {
+                    background: var(--color-danger);
+                }
+                :where(:scope,:scope *):where(meter):-moz-meter-optimum::-moz-meter-bar {
+                    background: var(--color-success);
+                }
+                :where(:scope,:scope *):where(meter):-moz-meter-sub-optimum::-moz-meter-bar {
+                    background: var(--color-warning);
+                }
+                :where(:scope,:scope *):where(meter):-moz-meter-sub-sub-optimum::-moz-meter-bar {
+                    background: var(--color-danger);
+                }
+            }
         }
     }
 }
@@ -788,6 +843,10 @@
                 display: grid;
                 grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
                 gap: var(--space);
+                &>:where(h1,h2,h3,h4,h5,h6,p,dl,figure,details) {
+                    margin-block: 0;
+                    min-inline-size: 0;
+                }
             }
             &:where(.flex:not(.grid,.stack,.cluster,.sidebar,.split)) {
                 display: flex;
@@ -815,6 +874,11 @@
                 &>* {
                     flex: 0 1 auto;
                     max-inline-size: 100%;
+                }
+                &>:where(h1,h2,h3,h4,h5,h6,p) {
+                    margin-block: 0;
+                    min-inline-size: 0;
+                    overflow-wrap: anywhere;
                 }
             }
             &:where(.sidebar:not(.grid,.flex,.stack,.cluster,.split)) {
@@ -846,6 +910,20 @@
                 place-items: center;
             }
         }
+        :where(:scope,:scope *):where(.stack>label,label.stack):where(:not(.grid,.flex,.cluster,.sidebar,.split,.center)):where(:has(>:is(input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="image"]),select,textarea))):where(:not(:has(>input:is([type="checkbox"],[type="radio"])))) {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: calc(var(--space) * 0.25);
+            gap: min(calc(var(--space) * 0.25), 0.25lh);
+            min-inline-size: 0;
+            max-inline-size: 100%;
+            &>:where(input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="image"],[type="color"]),select,textarea) {
+                inline-size: 100%;
+                min-inline-size: 0;
+                max-inline-size: 100%;
+            }
+        }
         :where(:scope,:scope *):where(.container) {
             inline-size: 100%;
             max-inline-size: 72rem;
@@ -863,6 +941,12 @@
             --_uibms-surface-padding: var(--space);
             border-radius: var(--_uibms-surface-radius);
             padding: var(--_uibms-surface-padding);
+            &>:where(h1,h2,h3,h4,h5,h6,p,ul,ol,dl,figure,blockquote):where(:first-child),&>:where(header:first-child)>:where(h1,h2,h3,h4,h5,h6,p):where(:first-child) {
+                margin-block-start: 0;
+            }
+            &>:where(h1,h2,h3,h4,h5,h6,p,ul,ol,dl,figure,blockquote):where(:last-child),&>:where(footer:last-child)>:where(h1,h2,h3,h4,h5,h6,p):where(:last-child) {
+                margin-block-end: 0;
+            }
             &>:where(:is(img,video):only-child) {
                 border-radius: max(0px, calc(var(--_uibms-surface-radius) - var(--_uibms-surface-padding) - var(--border-width)));
             }
@@ -872,6 +956,12 @@
             }
             &:where(.panel) {
                 background-color: var(--color-surface-subtle);
+            }
+        }
+        :where(:scope,:scope *):where(.card:not(.panel),.panel:not(.card))>:where(.grid:last-child:not(.card,.panel,.flex,.stack,.cluster,.sidebar,.split):has(>:is(.card,.panel)):not(:has(>:not(:is(.card,.panel))))) {
+            --_uibms-grid-inset-radius: max(0px, calc(var(--_uibms-surface-radius) - var(--_uibms-surface-padding) - var(--border-width)));
+            &>:where(.card:not(.panel),.panel:not(.card)):where(:not([data-shape])) {
+                --_uibms-surface-radius: min(calc(var(--radius) * 2), var(--_uibms-grid-inset-radius));
             }
         }
     }
