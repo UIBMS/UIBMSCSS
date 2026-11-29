@@ -15,7 +15,7 @@ parser.add_argument("--executable")
 args = parser.parse_args()
 OPTIONAL = [
     "components/chips.css", "components/segmented.css", "components/dropdown.css",
-    "components/stepper.css", "components/pagination.css", "components/command.css",
+    "components/stepper.css", "components/pagination.css", "components/command.css", "components/toast.css",
     "dashboard/app-shell.css", "dashboard/sidebar.css", "dashboard/topbar.css",
     "dashboard/split-workspace.css", "dashboard/progress-ring.css",
     "dashboard/sparkline.css", "dashboard/metrics.css", "forms.css",
@@ -39,7 +39,8 @@ def case_markup(i, case, optional):
     extra = f'''<div class="segmented" role="radiogroup" aria-label="Period">
       <label><input type="radio" name="period-{i}" checked> Daily</label><label><input type="radio" name="period-{i}"> Weekly</label></div>
       <div class="dropdown" role="menu" popover="manual" aria-label="Menu"><button role="menuitem">First</button><button role="menuitem">Middle</button><button role="menuitem">Last</button></div>
-      <dialog class="command-palette" aria-label="Command"><ul id="command-{i}"><li><button type="button">Action</button></li></ul></dialog>
+      <dialog class="command-palette" aria-label="Command"><ul id="command-{i}"><li><button type="button">First action</button></li><li><button type="button">Last visible action</button></li><li hidden><button type="button">Filtered action</button></li></ul></dialog>
+      <div class="toasts"><article class="toast">Saved</article></div>
       <ul class="chips"><li>Removable <button type="button" name="remove-chip" aria-label="Remove">×</button></li></ul>
       <ol class="stepper"><li><button type="button">Step</button></li></ol>
       <nav class="pagination" aria-label="Pages"><ul><li><a href="#top" aria-label="Previous">{ICON}</a></li></ul></nav>
@@ -80,6 +81,7 @@ CORE_CHECKS = r"""()=>{
       if(CSS.supports('appearance','base-select')&&CSS.supports('selector(::picker(select))')){
         const select=q('select'),picker=getComputedStyle(select,'::picker(select)'),
           inset=Math.max(0,px(picker,'borderTopLeftRadius')-px(picker,'paddingTop')-px(picker,'borderTopWidth'));
+        equal(id,'picker gap follows its inset',px(picker,'marginBlockStart'),px(picker,'paddingBlockStart'));
         equal(id,'picker edge radius',px(s(q('option:first-child')),'borderStartStartRadius'),inset);
         equal(id,'picker middle radius stays independent',px(s(q('option:nth-child(2)')),'borderStartStartRadius'),radius);
         equal(id,'picker last radius',px(s(q('option:last-child')),'borderEndEndRadius'),inset);
@@ -102,13 +104,19 @@ OPTIONAL_CHECKS = r"""()=>{
       equal(id,'menu first corner',px(s(q('.dropdown > :first-child')),'borderStartStartRadius'),inner);
       equal(id,'menu middle radius independent',px(s(q('.dropdown > :nth-child(2)')),'borderStartStartRadius'),radius);
       equal(id,'menu last corner',px(s(q('.dropdown > :last-child')),'borderEndEndRadius'),inner);
-      const command=s(q('.command-palette')),result=s(q('.command-palette button'));
-      equal(id,'command result radius bound',px(result,'borderTopLeftRadius'),Math.min(radius,Math.max(0,px(command,'borderTopLeftRadius')-px(command,'paddingTop')-px(command,'borderTopWidth'))));
+      const command=s(q('.command-palette')),first=s(q('.command-palette li:first-child button')),last=s(q('.command-palette li:nth-child(2) button'));
+      equal(id,'command viewport margin follows density',px(command,'maxBlockSize'),innerHeight-2*space);
+      equal(id,'command first keeps independent corners',px(first,'borderEndEndRadius'),radius);
+      equal(id,'command last keeps independent upper corners',px(last,'borderStartStartRadius'),radius);
+      equal(id,'last visible command shares lower edge',px(last,'borderEndEndRadius'),Math.max(0,px(command,'borderEndEndRadius')-px(command,'paddingBlockEnd')-px(command,'borderBlockEndWidth')));
+      const toasts=s(q('.toasts'));
+      equal(id,'toast clearance follows its viewport offset',px(toasts,'maxBlockSize'),innerHeight-space-px(toasts,'insetBlockEnd'));
       const chip=s(q('.chips > li')),remove=q('.chips button'),rs=s(remove);
       equal(id,'logical remove edge',px(rs,'marginInlineEnd'),space*.2-px(chip,'paddingInlineEnd'));
       equal(id,'logical remove start',px(rs,'marginInlineStart'),0);
-      equal(id,'remove block margin',px(rs,'marginBlockStart'),-px(chip,'paddingBlockStart'));
-      equal(id,'remove corner bound',px(rs,'borderTopLeftRadius'),Math.max(0,px(chip,'borderTopLeftRadius')-space*.2-px(chip,'borderTopWidth')));
+      equal(id,'remove block inset matches inline end',px(rs,'marginBlockStart')+px(chip,'paddingBlockStart'),px(rs,'marginInlineEnd')+px(chip,'paddingInlineEnd'));
+      equal(id,'remove inset corner',px(rs,'borderStartEndRadius'),Math.max(0,px(chip,'borderStartEndRadius')-space*.2-px(chip,'borderBlockStartWidth')));
+      equal(id,'remove independent corner',px(rs,'borderStartStartRadius'),radius);
       equal(id,'remove target width',Math.max(44,box(remove).width),box(remove).width);
       equal(id,'remove target height',Math.max(44,box(remove).height),box(remove).height);
       const step=q('.stepper button'),pseudo=getComputedStyle(step,'::before');

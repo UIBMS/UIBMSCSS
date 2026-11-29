@@ -3,44 +3,44 @@
   "optionalModules": 10,
   "files": {
     "uibms.css": {
-      "bytes": 43371,
+      "bytes": 43374,
       "gzip": 6633,
-      "sha256": "07f4eb3799bbf936c23998d3ed7e5f70371c45d2b46a16cb5e72a19fcef25eb2"
+      "sha256": "78e0680e4f9001215b874abc4c2e2e54eff3d53c60f28ed93b7a927ae0bf7366"
     },
     "uibms.min.css": {
-      "bytes": 32101,
+      "bytes": 32104,
       "gzip": 6076,
-      "sha256": "a9179c8a406d2c1fe54e5acf39a4593bff4fcac7ffa74e86303792cb1ca01cc9"
+      "sha256": "170f40037aa388b89781e8f97e467c2f0dc779ec7762167858b8b9b1679a900f"
     },
     "uibms.full.css": {
-      "bytes": 50935,
+      "bytes": 50938,
       "gzip": 7359,
-      "sha256": "84b16c58cb7e6e778abc70e68336f25480d118d72a209254530df54e6c08416d"
+      "sha256": "8238b5162926ce5aa7acdf8a7b0034162c6d8d6602218ee1710cb0444e3db406"
     },
     "uibms.full.min.css": {
-      "bytes": 38197,
+      "bytes": 38200,
       "gzip": 6629,
-      "sha256": "a47ee0374de5b1d77b8bac728af13707ae75ac221abdbe1af9849fa7302071a9"
+      "sha256": "53a7259580865bd1aceece9414edfa2bb58b5e6ad703cfa1e5fc2f9dc749fb67"
     },
     "uibms.scoped.css": {
-      "bytes": 54107,
+      "bytes": 54110,
       "gzip": 6878,
-      "sha256": "3ad44e0f47593330e8db4a5ebf293d0e78f477c4bda306895255bbf97b42a4bd"
+      "sha256": "110522ca3397c1fa6fe9ae3d127565cac1dce85c097105e3aff1d6c992cb4132"
     },
     "uibms.scoped.min.css": {
-      "bytes": 38396,
+      "bytes": 38399,
       "gzip": 6210,
-      "sha256": "38516f289ddedc0814856ad91176b0cdd3aa9f8ef29653c5457ec1a26fd14605"
+      "sha256": "a189e409ee6942df6117b7e90a21ffe62bb61de001eaefd70177668d28e6b90d"
     },
     "uibms.scoped.full.css": {
-      "bytes": 63931,
+      "bytes": 63934,
       "gzip": 7627,
-      "sha256": "d9b872b1dae9d49e7e542b38db5ea50b211c4c67b8f970f441810d0c43129d8c"
+      "sha256": "f487eed571304e5566981923f77e7e64d837311bd026cbf5b999e9d6fc7bcb82"
     },
     "uibms.scoped.full.min.css": {
-      "bytes": 45937,
+      "bytes": 45940,
       "gzip": 6898,
-      "sha256": "6b53284b5f12b8b62d65aed20e01af9657380ff7f66c61e5f03f6e2b6e905c4d"
+      "sha256": "09d077ba7814d1049b91fc33689b5050fc23a538eac7696920a341960c6cd8d4"
     },
     "extensions/palettes/ocean.css": {
       "bytes": 1105,

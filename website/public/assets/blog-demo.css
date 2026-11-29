@@ -80,12 +80,6 @@
   border-radius: var(--radius);
 }
 
-#journal-header #site-appearance-panel {
-  inline-size: min(24rem, calc(100vi - 2 * var(--space)));
-  min-inline-size: 0;
-  max-inline-size: none;
-}
-
 #journal-header > #journal-menu { display: none; }
 #journal-drawer > header { justify-content: space-between; }
 #journal-drawer nav details > ul { padding-inline-start: var(--space); }

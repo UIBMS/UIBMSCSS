@@ -138,7 +138,7 @@
                     position-area: block-end span-inline-end;
                     position-try-order: normal;
                     position-try-fallbacks: flip-block;
-                    margin-block: calc(var(--space) * 0.25);
+                    margin-block: var(--_uibms-picker-padding);
                     box-shadow: var(--shadow);
                     overscroll-behavior: contain;
                 }

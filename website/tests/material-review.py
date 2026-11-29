@@ -170,6 +170,18 @@ try:
         page.wait_for_function("()=>document.querySelector('[data-uibms-form-popup]')?.getAttribute('data-palette')==='forest'")
         check(pop.get_attribute("data-shape")=="organic","open picker refreshes")
         source=page.locator('[data-site-demo-run="form-engine"] input[name="date"]').first
+        source.evaluate("""e=>{
+          e.style.cssText+=';--space:1.25rem;--radius:12px;--border-width:3px;--target-size:52px;font-size:18px';
+          e.parentElement.dir='rtl';
+        }""")
+        set_profile(page,border="strong")
+        page.wait_for_function("""()=>getComputedStyle(document.querySelector('[data-uibms-form-popup]')).direction==='rtl'""")
+        check(pop.evaluate("""e=>{
+          const s=getComputedStyle(e);
+          return s.fontSize==='18px' && s.paddingBlockStart==='20px' &&
+            s.borderBlockStartWidth==='3px' && s.borderStartStartRadius==='36px' &&
+            getComputedStyle(e.querySelector('button[data-uibms-form-choice]')).minBlockSize==='52px';
+        }"""),"open picker follows explicit field geometry")
         old=source.input_value()
         pop.locator('button[data-uibms-form-choice][aria-pressed="false"]:not(:disabled)').first.click()
         check(source.input_value()!=old,"native date updated")
@@ -1394,6 +1406,11 @@ try:
               showcase.locator("[data-site-preview-context]").count()==0,"gallery omits documentation controls")
         check(showcase.locator("iframe").count()==0,"no showcase iframes")
         check(showcase.locator("#site-top a[aria-current=page]").inner_text()=="Components","showcase navigation")
+        check(showcase.locator("[data-site-preview]").first.evaluate("""e=>{
+          const s=getComputedStyle(e);
+          return s.borderBlockEndWidth===s.borderBlockStartWidth &&
+            s.borderEndEndRadius===s.borderStartStartRadius;
+        }"""),"gallery preview closes its own surface")
         check_width(showcase,"component showcase desktop")
         showcase.locator("#workspace-activity").click()
         check(showcase.locator("#workspace-activity-panel").is_visible(),"showcase tabs activate")
