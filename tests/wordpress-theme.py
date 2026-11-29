@@ -65,6 +65,42 @@ with sync_playwright() as p:
         page.mouse.move(0, 0)
         page.locator(".wp-block-details summary").click()
         assert page.locator(".wp-block-details").evaluate("e => e.open")
+        # Real server-rendered blocks, not synthetic DOM: search, posts,
+        # WordPress-generated pagination, a file block and the 6.9 accordion.
+        search = page.locator("form.wp-block-search").first
+        assert search.locator("input[type=search][name=s]").count() == 1
+        assert search.locator("button[type=submit]").count() == 1
+        search_input = search.locator("input[type=search]")
+        assert search_input.evaluate("e => !!document.querySelector('label[for='+CSS.escape(e.id)+']')")
+        download = page.locator(".wp-block-file__button[download]")
+        assert download.count() == 1
+        assert download.evaluate("e => !!getComputedStyle(e).getPropertyValue('--_uibms-button-fill').trim()")
+        assert page.locator(".wp-block-columns > .wp-block-column").count() == 2
+        social = page.locator(".wp-block-social-links a[href]").first
+        assert social.evaluate("e => e.getBoundingClientRect().width >= 44 && e.getBoundingClientRect().height >= 44")
+        pagination = page.locator(".wp-block-query-pagination").first
+        current = pagination.locator(".page-numbers[aria-current=page]")
+        assert current.inner_text().strip() == "1"
+        assert current.evaluate("e => getComputedStyle(e).display") == "grid"
+        assert current.evaluate("e => e.getBoundingClientRect().height >= 44")
+        assert page.locator(".wp-block-post-template").evaluate("e => getComputedStyle(e).listStyleType") == "none"
+        next_link = pagination.locator("a.wp-block-query-pagination-next")
+        assert next_link.count() == 1
+        page2 = page.context.new_page()
+        page2.goto(next_link.evaluate("e => e.href"), wait_until="networkidle")
+        assert page2.locator(".wp-block-query-pagination .page-numbers[aria-current=page]").inner_text().strip() == "2"
+        page2.close()
+        accordion = page.locator(".wp-block-accordion-heading__toggle")
+        panel = page.locator(".wp-block-accordion-panel")
+        assert accordion.count() == 1 and panel.count() == 1
+        assert accordion.get_attribute("aria-controls") == panel.get_attribute("id")
+        assert accordion.get_attribute("aria-expanded") == "false"
+        accordion.click()
+        from playwright.sync_api import expect
+        expect(accordion).to_have_attribute("aria-expanded", "true", timeout=10000)
+        expect(panel).to_be_visible(timeout=10000)
+        accordion.click()
+        expect(accordion).to_have_attribute("aria-expanded", "false", timeout=10000)
         page.screenshot(path="wordpress-reference-frontend.png", full_page=True)
 
         page.goto(base + "/wp-login.php", wait_until="domcontentloaded")
@@ -84,8 +120,10 @@ with sync_playwright() as p:
         editable.evaluate(ADD_NATIVE)
         editor_native = canvas.locator("#uibms-reference-native")
         assert_parity(editable, editor_native, "Gutenberg editor default")
+        assert canvas.locator(".wp-block-search").count() >= 1
+        assert canvas.locator(".wp-block-columns").count() >= 1
         page.screenshot(path="wordpress-reference-editor.png")
-        print("Installed WordPress theme: frontend, user overrides, button states, editor parity and admin isolation passed.")
+        print("Installed WordPress theme: native actions, user overrides, search, download, columns, social links, query pagination, interactive accordion, editor parity and admin isolation passed.")
     except Exception:
         page.screenshot(path="wordpress-reference-failure.png", full_page=True)
         raise

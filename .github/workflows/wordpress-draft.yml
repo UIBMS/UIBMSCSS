@@ -11,6 +11,7 @@ on:
       - 'tests/wordpress.py'
       - 'tests/wordpress-theme.py'
       - 'tests/wordpress-blocks.html'
+      - 'tests/wordpress-inventory.php'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
 
@@ -124,6 +125,9 @@ jobs:
           cp -R extensions/wordpress/generated/uibms-reference "$WP_ROOT/wp-content/themes/"
           wp theme activate uibms-reference
           wp theme is-active uibms-reference
+          php tests/wordpress-inventory.php "$WP_ROOT"
+          wp post create --post_type=post --post_status=publish --post_title="Catalogue entry one" --post_content="Post one" --porcelain
+          wp post create --post_type=post --post_status=publish --post_title="Catalogue entry two" --post_content="Post two" --porcelain
           wp eval 'if (!wp_is_block_theme()) { throw new Exception("Expected block theme"); }'
           page_id=$(wp post create --post_type=page --post_status=publish --post_title="Compatibility fixture" --post_content="$(cat tests/wordpress-blocks.html)" --porcelain)
           wp option update show_on_front page
