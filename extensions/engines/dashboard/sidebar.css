@@ -34,7 +34,7 @@
   & :where(summary)::after { content:'+';margin-inline-start:auto;flex:none; }
   & :where(details[open] > summary)::after { content:'−'; }
   @media (hover:hover) {
-    & :where(a[href],summary):where(:hover) {
+    & :where(a[href]:hover) {
       background-color:color-mix(in oklab,var(--color-panel,var(--color-surface-subtle)),var(--color-text) var(--_uibms-hover-strength,5%));
       color:inherit;text-decoration:none;
     }

@@ -120,7 +120,12 @@ const engine = (function materialEngine() {
   const disabled=el=>el.matches(':disabled,[readonly]')||!!el.closest('[inert],[aria-disabled=true]');
   const interactive=el=>!disabled(el)&&!el.matches('table,'+tableParts+','+overlays+','+mediaElements)&&el.matches(activeSelector);
   const visible=el=>el.isConnected&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
-  const muted=(el,channel)=>el.closest('[data-effects="default"],[data-effects="none"],[data-effects="minimal"],[data-effects="fluid"],[data-effects="dynamic"]')?.getAttribute('data-effects')==='none'||el.getAttribute('data-'+channel)?.split(/\s+/).includes('none');
+  function muted(el,channel){
+    const explicit=el.getAttribute('data-'+channel)?.split(/\s+/);
+    if(el.closest('[data-effects="default"],[data-effects="none"],[data-effects="minimal"],[data-effects="fluid"],[data-effects="dynamic"]')?.getAttribute('data-effects')==='none'||explicit?.includes('none'))return true;
+    // Disclosures keep their native state and focus cues without hover attraction.
+    return channel==='hover'&&el.matches('details,summary')&&!explicit?.some(value=>value==='lift'||value==='glow');
+  }
   function decoration(kind){
     const layer=document.createElement('span');layer.setAttribute('data-uibms-'+kind,'');layer.setAttribute('aria-hidden','true');
     const fill=document.createElement('span');fill.setAttribute('data-uibms-material-fill','');

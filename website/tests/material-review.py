@@ -1563,6 +1563,20 @@ try:
         # without replacing controls or forcing every surface to be painted.
         showcase.evaluate("()=>{document.activeElement?.blur();window.scrollTo(0,0)}")
         set_profile(showcase,material="liquid-silicone")
+        disclosure=showcase.locator("#component-disclosure details").first
+        disclosure.locator("summary").scroll_into_view_if_needed()
+        disclosure.wait_for(state="visible")
+        showcase.wait_for_function("""()=>document.querySelector('#component-disclosure details')
+          .hasAttribute('data-uibms-material-native')""")
+        set_profile(showcase,effects="default")
+        disclosure.locator("summary").hover()
+        frame(showcase)
+        check(disclosure.evaluate("""e=>[e,e.querySelector('summary')].every(target=>
+          Number(target.style.getPropertyValue('--_uibms-material-force'))===0)"""),
+              "disclosures stay still on hover under Liquid Silicone")
+        showcase.mouse.move(0,0)
+        showcase.evaluate("()=>{document.activeElement?.blur();window.scrollTo(0,0)}")
+        frame(showcase)
         painted="e=>e.hasAttribute('data-uibms-material-host')||e.hasAttribute('data-uibms-material-native')"
         first=showcase.locator("#open-native-dialog")
         second=showcase.locator("#standalone-project-split textarea")
