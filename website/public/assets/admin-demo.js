@@ -1,4 +1,5 @@
 // Standalone application behavior only. CSS owns all presentation and layout.
+import {setupPreferenceControls} from './appearance.js';
 const revision=new URL(import.meta.url).search;
 const appearanceModule=import('./appearance-engines.js'+revision);
 const [
@@ -30,25 +31,7 @@ mountCommandPalette($('admin-commands'),{shortcut:true});
 const wizard=mountStepper($('admin-create-steps'));
 const notify=(title,message='',tone='success')=>notifications.show({title,message,tone});
 const root=document.documentElement;
-const profileForm=$('admin-appearance-form'),appearanceKey='uibmscss:appearance:v1';
-function syncAppearance(){
-  for(const p of profiles){const value=root.getAttribute('data-'+p.key);profileForm.elements.namedItem(p.key).value=p.values.includes(value)?value:p.default;}
-}
-function saveAppearance(){
-  const values=Object.fromEntries(profiles.map(p=>[p.key,root.getAttribute('data-'+p.key)]));
-  try{localStorage.setItem(appearanceKey,JSON.stringify(values));$('admin-appearance-status').textContent='Appearance saved for this browser.';}
-  catch{$('admin-appearance-status').textContent='Appearance applied for this page.';}
-}
-syncAppearance();
-profileForm.addEventListener('change',e=>{const p=profiles.find(p=>p.key===e.target.name);if(p&&p.values.includes(e.target.value)){root.setAttribute('data-'+p.key,e.target.value);saveAppearance();}});
-profileForm.addEventListener('submit',e=>e.preventDefault());
-$('admin-appearance-reset').addEventListener('click',()=>{for(const p of profiles)root.setAttribute('data-'+p.key,p.default);syncAppearance();saveAppearance();});
-window.addEventListener('storage',e=>{
-  if(e.key!==appearanceKey&&e.key!==null)return;
-  let saved={};try{saved=JSON.parse(localStorage.getItem(appearanceKey)||'{}')||{};}catch{}
-  for(const p of profiles)root.setAttribute('data-'+p.key,p.values.includes(saved[p.key])?saved[p.key]:p.default);
-  syncAppearance();
-});
+setupPreferenceControls(profiles,{form:$('admin-appearance-form'),reset:$('admin-appearance-reset'),status:$('admin-appearance-status')});
 
 // Native links supply real fragment destinations. Only application view
 // selection, history and focus require the controller.

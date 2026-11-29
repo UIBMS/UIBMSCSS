@@ -112,6 +112,7 @@ function setupLiveContext(){
  }
  for(const frame of frames)frame.addEventListener('load',()=>syncFrame(frame));
  new MutationObserver(update).observe(root,{attributes:true,attributeFilter:data.profiles.map(p=>'data-'+p.key)});
+ root.addEventListener('uibms:appearancechange',update);
  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',update);update();
 }
 setupAppearance(data.profiles);setupNavigation();setupSearch();setupCopy();setupDemos();setupLiveContext();
