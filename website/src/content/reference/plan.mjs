@@ -1,0 +1,405 @@
+// Approved information architecture. Every authored topic has exactly one canonical home.
+export const plan=[
+  [
+    "Getting started",
+    [
+      [
+        "introduction",
+        "Introduction",
+        [
+          "introduction"
+        ]
+      ],
+      [
+        "quick-start",
+        "Quick start & installation",
+        [
+          "quick-start",
+          "installation",
+          "scoped"
+        ]
+      ],
+      [
+        "/downloads",
+        "Downloads & distributions",
+        [
+          "distributions",
+          "extensions"
+        ]
+      ]
+    ]
+  ],
+  [
+    "Foundations",
+    [
+      [
+        "html-semantics",
+        "HTML & semantics",
+        [
+          "elements",
+          "structure",
+          "lists"
+        ]
+      ],
+      [
+        "architecture",
+        "Architecture & cascade",
+        [
+          "architecture",
+          "cascade"
+        ]
+      ],
+      [
+        "tokens",
+        "Design tokens",
+        [
+          "tokens"
+        ]
+      ],
+      [
+        "accessibility",
+        "Accessibility",
+        [
+          "accessibility",
+          "visually-hidden"
+        ]
+      ],
+      [
+        "compatibility",
+        "Browser compatibility",
+        [
+          "compatibility"
+        ]
+      ]
+    ]
+  ],
+  [
+    "Appearance",
+    [
+      [
+        "configuration",
+        "Appearance & customization",
+        [
+          "configuration",
+          "customization"
+        ]
+      ],
+      [
+        "themes",
+        "Themes & palettes",
+        [
+          "theme",
+          "palette"
+        ]
+      ],
+      [
+        "typography",
+        "Typography & text",
+        [
+          "typography",
+          "headings",
+          "text-elements",
+          "technical",
+          "lead",
+          "truncate"
+        ]
+      ],
+      [
+        "geometry",
+        "Geometry & density",
+        [
+          "density",
+          "shape",
+          "border",
+          "shadow"
+        ]
+      ],
+      [
+        "effects",
+        "Effects & motion",
+        [
+          "effects",
+          "individual-effects",
+          "active",
+          "entrance",
+          "exit",
+          "focus",
+          "hover",
+          "scroll"
+        ]
+      ],
+      [
+        "materials",
+        "Materials",
+        [
+          "materials",
+          "material"
+        ]
+      ]
+    ]
+  ],
+  [
+    "Layout & surfaces",
+    [
+      [
+        "layouts",
+        "Layouts",
+        [
+          "layouts",
+          "grid",
+          "flex",
+          "stack",
+          "cluster",
+          "sidebar",
+          "split",
+          "center",
+          "container"
+        ]
+      ],
+      [
+        "surfaces",
+        "Cards & panels",
+        [
+          "styling",
+          "card",
+          "panel"
+        ]
+      ]
+    ]
+  ],
+  [
+    "Components",
+    [
+      [
+        "buttons",
+        "Buttons & links",
+        [
+          "buttons",
+          "links"
+        ]
+      ],
+      [
+        "command-palette",
+        "Command palette",
+        [
+          "command-palette"
+        ]
+      ],
+      [
+        "dialogs",
+        "Dialogs & popovers",
+        [
+          "dialogs",
+          "popovers"
+        ]
+      ],
+      [
+        "disclosure",
+        "Disclosure",
+        [
+          "disclosure"
+        ]
+      ],
+      [
+        "drawer",
+        "Drawers",
+        [
+          "drawer"
+        ]
+      ],
+      [
+        "dropdown",
+        "Dropdown menus",
+        [
+          "dropdown"
+        ]
+      ],
+      [
+        "form-validation",
+        "Forms & validation",
+        [
+          "form-validation"
+        ]
+      ],
+      [
+        "media",
+        "Images & media",
+        [
+          "media"
+        ]
+      ],
+      [
+        "input-fields",
+        "Input fields",
+        [
+          "text-inputs",
+          "special-inputs"
+        ]
+      ],
+      [
+        "pagination",
+        "Pagination",
+        [
+          "pagination"
+        ]
+      ],
+      [
+        "progress-charts",
+        "Progress & charts",
+        [
+          "indicators",
+          "sparklines",
+          "progress-rings"
+        ]
+      ],
+      [
+        "segmented",
+        "Segmented controls",
+        [
+          "segmented"
+        ]
+      ],
+      [
+        "selection",
+        "Selection controls",
+        [
+          "selection"
+        ]
+      ],
+      [
+        "stepper",
+        "Stepper",
+        [
+          "stepper"
+        ]
+      ],
+      [
+        "tables",
+        "Tables",
+        [
+          "tables"
+        ]
+      ],
+      [
+        "tabs",
+        "Tabs",
+        [
+          "tabs"
+        ]
+      ],
+      [
+        "chips",
+        "Tags & chips",
+        [
+          "chips"
+        ]
+      ],
+      [
+        "toast",
+        "Toast notifications",
+        [
+          "toast"
+        ]
+      ],
+      [
+        "tooltip",
+        "Tooltips",
+        [
+          "tooltip"
+        ]
+      ]
+    ]
+  ],
+  [
+    "Application patterns",
+    [
+      [
+        "application-shell",
+        "Application shell",
+        [
+          "dashboard",
+          "app-shell"
+        ]
+      ],
+      [
+        "navigation-actions",
+        "Navigation & page actions",
+        [
+          "dashboard-sidebar",
+          "topbar",
+          "page-header",
+          "quick-actions"
+        ]
+      ],
+      [
+        "workspace-layouts",
+        "Workspace layouts",
+        [
+          "split-workspace",
+          "widget-grid"
+        ]
+      ],
+      [
+        "metrics",
+        "Metrics & statistic cards",
+        [
+          "kpi-cards",
+          "statistic-cards"
+        ]
+      ]
+    ]
+  ],
+  [
+    "Optional engines",
+    [
+      [
+        "form-engine",
+        "Form Engine",
+        [
+          "form-engine"
+        ]
+      ],
+      [
+        "liquid-silicone",
+        "Liquid Silicone",
+        [
+          "liquid-silicone"
+        ]
+      ],
+      [
+        "icons",
+        "SVG icons",
+        [
+          "icons"
+        ]
+      ]
+    ]
+  ],
+  [
+    "Development",
+    [
+      [
+        "contributing",
+        "Source & contributing",
+        [
+          "source"
+        ]
+      ],
+      [
+        "building-testing",
+        "Building & testing",
+        [
+          "building",
+          "testing"
+        ]
+      ],
+      [
+        "performance",
+        "Performance",
+        [
+          "performance"
+        ]
+      ]
+    ]
+  ]
+];

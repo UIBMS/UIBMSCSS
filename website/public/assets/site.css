@@ -262,3 +262,20 @@ html { scroll-padding-block-start:calc(var(--site-header-size) + .75rem); }
 /* Explicit navigational CTA keeps its anchor semantics and uses the same accent transformation as primary controls. */
 @media (hover:hover) { #site-hero [data-site-primary]:hover { background-color:color-mix(in oklab,var(--color-accent),oklch(0% 0 0) var(--_uibms-hover-strength)); } }
 #site-hero [data-site-primary]:active { background-color:color-mix(in oklab,var(--color-accent),oklch(0% 0 0) var(--_uibms-press-strength)); }
+
+/* Canonical reference topics and section navigation, website only. */
+[data-site-topic] { min-inline-size:0; margin-block:calc(var(--space)*2); scroll-margin-block-start:var(--space); }
+[data-site-topic] > header { border-block-end:var(--border-width) solid var(--color-border); padding-block-end:var(--space); }
+[data-site-topic] > header :is(h2,p) { margin-block:0; }
+[data-site-topic] > header small,[data-site-implementation],[data-site-legacy] { color:var(--color-text-muted); }
+[data-site-topic] > [data-site-section] > h3 { margin-block-start:0; }
+[data-site-comparison] { align-items:start; }
+[data-site-comparison] > [data-site-example] { margin-block:0; }
+:is(#site-toc-nav,#site-mobile-toc-nav) ul ul { padding-inline-start:calc(var(--space)*.65); }
+:is(#site-toc-nav,#site-mobile-toc-nav) a[aria-current="location"] { color:var(--color-text); border-inline-start-color:var(--color-accent-ink); background:var(--color-selection); font-weight:650; }
+#component-filter { margin-block:var(--space); }
+#component-filter > .cluster { align-items:end; }
+#component-filter label { display:grid; align-items:stretch; gap:calc(var(--space)*.35); flex:1 1 11rem; min-inline-size:0; }
+#component-filter :is(input,select) { inline-size:100%; min-inline-size:0; }
+#component-filter-count { color:var(--color-text-muted); }
+[data-site-component][hidden],[data-site-component-category][hidden],#component-index li[hidden],#component-filter[hidden] { display:none !important; }
