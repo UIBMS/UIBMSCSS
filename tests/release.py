@@ -279,6 +279,7 @@ with sync_playwright() as p:
                       return {contrast:(Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05),lum:bg,width:el.offsetWidth,height:el.offsetHeight};
                     }'''
                     check(label+'link text contrast',page.evaluate(contrast,'#link')['contrast']>=7)
+                    check(label+'neutral link ink',srgb_color(css('#link','color')),'rgb(0, 0, 0)' if scheme=='light' else 'rgb(255, 255, 255)')
                     for selector in ('#primary','#secondary'):
                         page.mouse.move(1279,899)
                         rest=page.evaluate(contrast,selector)
@@ -299,7 +300,7 @@ with sync_playwright() as p:
     for scoped in (False,True):
         file='uibms'+('.scoped' if scoped else '')+'.full.min.css'
         marker='data-uibms' if scoped else ''
-        cases=''.join(f'<section data-test-palette="{name}" data-palette="{name}" data-theme="{theme}"><span></span></section>' for name in (*palette_baseline,'default','root') for theme in ('light','dark'))
+        cases=''.join(f'<section data-test-palette="{name}" data-palette="{name}" data-theme="{theme}"><span></span><a href="#link-test">Link</a><div data-palette="natural"><a href="#link-test">Nested natural</a><div data-palette="ocean"><a href="#link-test">Nested ocean</a></div></div></section>' for name in (*palette_baseline,'default','root') for theme in ('light','dark'))
         markup=f'<!doctype html><link rel="stylesheet" href="/dist/{file}"><main {marker}>{cases}</main>'
         load([file],scoped,markup)
         result=page.evaluate('''baseline=>{
@@ -324,6 +325,16 @@ with sync_playwright() as p:
                 // button state, AAA for accent ink, and a visible control boundary.
                 const resolve=expression=>{probe.style.color=expression;return pixel(getComputedStyle(probe).color)};
                 const ink=resolve('var(--color-accent-ink)'),on=resolve('var(--color-on-accent)');
+                const neutral=['root','natural','default'].includes(id);
+                const link=pixel(getComputedStyle(e.querySelector(':scope > a')).color);
+                const neutralInk=pixel(theme==='light'?'#000000':'#ffffff');
+                if(!close(link,neutral?neutralInk:ink))failures.push({id,theme,check:'link ink',link});
+                const nestedNatural=e.querySelector(':scope > div > a');
+                if(!close(pixel(getComputedStyle(nestedNatural).color),neutralInk))failures.push({id,theme,check:'nested natural link'});
+                const nestedOcean=e.querySelector(':scope > div > div > a');
+                const oceanLink=pixel(getComputedStyle(nestedOcean).color);
+                const oceanExpected=pixel(theme==='light'?'oklch(41% 0.08 235)':'oklch(80% 0.11 235)');
+                if(!close(oceanLink,oceanExpected))failures.push({id,theme,check:'nested ocean link'});
                 const strong=resolve('var(--color-border-strong)');
                 for(const role of ['background','surface','surface-subtle']){
                     const surface=resolve('var(--color-'+role+')');
