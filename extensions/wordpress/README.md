@@ -30,17 +30,31 @@ Scoped adoption uses `uibms.scoped.min.css` and
 `uibms.wordpress.scoped.min.css` inside the existing `data-uibms` boundary.
 No new WordPress classes, runtime or geometry tokens are introduced.
 
-## Mapping inventory (initial scope)
+## Mapping inventory (batch 4)
 
-| Gutenberg block / markup | UIBMS source | Draft status |
-| --- | --- | --- |
-| core/button — a.wp-block-button__link | Native button declarations, interactions and preferences, generated alias | Implemented for anchor and Gutenberg RichText markup; actual button element already uses core |
-| core/buttons — .wp-block-buttons | Cluster layout rule projected to the block when no recognized WordPress layout class exists | Implemented as fallback; explicit layouts remain WordPress-owned |
-| core/table — .wp-block-table wrapping table | Native table, figure, caption + wrapper overflow | Implemented |
-| core/details — details.wp-block-details | Native details / summary | Core, no duplicate mapping |
-| core/paragraph, heading, list, quote, image, audio, video, code, separator | Native semantic elements | Core baseline; block-specific variants not yet audited |
-| core/columns, group, gallery, cover, media-text | WordPress layout + UIBMS tokens | Deferred; no blind layout aliases |
-| core/navigation, search, query, post-template, query-pagination, comments, social-links | Native children plus WordPress-specific behavior/structure | Deferred |
+The [machine-readable catalogue](catalogue.json) classifies every **106** block
+metadata entry shipped by WordPress 6.9. It is checked against the installed
+version's `wp-includes/blocks/blocks-json.php` in CI. The categories describe
+styling ownership, not a claim that every variation was visually tested.
+
+| Category | Count | Meaning |
+| --- | ---: | --- |
+| Projected | 12 | Build-time aliases from native/optional UIBMS components |
+| Structural | 13 | Narrow wrapper, control role, or intrinsic layout adaptation |
+| Native | 55 | Semantic HTML covered by existing core rules |
+| WordPress | 12 | Native layouts and interactions retained; descendants use core |
+| External | 4 | External or arbitrary content; preserve its own renderer |
+| Legacy | 5 | Legacy/compatibility markup remains WordPress-owned |
+| Nonvisual | 5 | Editor/control-flow/composition block, not a new CSS component |
+
+The new mapped blocks include file downloads and both query and comments
+pagination. The pagination adapter projects the existing optional pagination
+component onto Gutenberg's native direct links and number wrappers; no
+duplicate geometry, native behavior changes or runtime dependencies.
+Search, social links, navigation, the 6.9 accordion heading and collection
+wrappers receive narrow, low-specificity structural adaptations. Column,
+gallery and media-text dimensions remain author/WordPress-owned. Ordinary
+Read More, post, comment and taxonomy links stay links, not action buttons.
 
 A selector projection retains the original declarations, cascade layer,
 conditional rules, nested states and GEO-002 mathematics. The adapter
@@ -61,10 +75,11 @@ an explicit, tested theme.json/cascade integration that preserves structural
 block CSS and user customizations; do not strip the block library wholesale
 or force rules with !important.
 
-Native outline/other block style variants, editor iframe styles, theme.json
-token mapping, full block inventory, actual WordPress-generated fixtures and
-theme/plugin compatibility remain release gates. The fixture approximates
-saved markup only; it is not a live Gutenberg installation. Anchor links
+Native outline and other block variants, broader editor/frontend parity, and
+additional theme/plugin compatibility remain release gates. The standalone
+fixture approximates markup; the reference-theme CI also installs real
+WordPress and checks rendered blocks. The CSS adapter is not a replacement
+for WordPress block-library styles, server rendering, or its Interactivity API. Anchor links
 remain links, and CSS cannot implement disabled link behavior.
 
 Official references:
@@ -126,7 +141,8 @@ these are reference-theme layout choices, not new framework geometry tokens.
 Dynamic UIBMS palette swatches in the WordPress color picker, appearance
 settings UI, outline variants, touch-state parity and custom style variations
 remain future integration work. The core is not changed. The theme and bridge
-are experimental pending the real WordPress smoke checks and wider testing.
+are experimental. A real WordPress smoke test validates selected core paths;
+full block/variation and cross-version visual parity remain future work.
 
 See [WordPress global styles](https://developer.wordpress.org/themes/global-settings-and-styles/styles/applying-styles/)
 and [editor asset loading](https://developer.wordpress.org/block-editor/how-to-guides/enqueueing-assets-in-the-editor/).

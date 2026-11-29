@@ -1,16 +1,18 @@
 /* Draft WordPress selector adapter. Component declarations remain in src/. */
 const path = require('node:path');
 
-module.exports = ({ read, src, selectors, header }) => {
+module.exports = ({ read, src, postcss, selectors, header }) => {
     // Gutenberg RichText uses editable non-anchor elements in the editor.
-    const button = '.wp-block-button__link:not(button, input)';
-    const group = '.wp-block-buttons:not(.is-layout-flex, .is-layout-grid, .is-layout-flow, .is-layout-constrained)';
+    const button = ':is(.wp-block-button__link, .wp-block-file__button):not(button, input)';
+    const group = ':is(.wp-block-buttons, .wp-block-social-links, .wp-block-query-pagination, .wp-block-comments-pagination):not(.is-layout-flex, .is-layout-grid, .is-layout-flow, .is-layout-constrained, .is-layout-default, .is-vertical, .no-wrap)';
+    const hiddenText = ':where(.wp-block-search, .wp-block-social-links, .wp-block-navigation, .wp-block-calendar, .wp-block-file, .wp-block-comments) .screen-reader-text';
     // Deliberately allowlist source modules. Do not globally substitute tags or
     // rewrite nested component markup; native elements already use core rules.
     const sources = [
         ['reset/reset.css', 'tag', 'button', button],
         ['elements/buttons.css', 'tag', 'button', button],
         ['layouts/patterns.css', 'class', 'cluster', group],
+        ['styles/accessibility.css', 'class', 'visually-hidden', hiddenText],
         ['effects/channels.css', 'tag', 'button', button],
         ['effects/interactions.css', 'tag', 'button', button],
         ['preferences/native-elements.css', 'tag', 'button', button],
@@ -68,6 +70,7 @@ module.exports = ({ read, src, selectors, header }) => {
         }
         if (!found) throw Error('Review WordPress selector mapping: ' + file);
     }
+    require('./wordpress-pagination.cjs')({ read, src, postcss, result });
     const adapter = read(path.join(src, 'integrations/wordpress.css'));
     for (const node of adapter.nodes) result.append(node.clone());
     return result;
