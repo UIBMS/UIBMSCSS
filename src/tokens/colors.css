@@ -1,22 +1,29 @@
-/* OKLCH palette colors retain the original sRGB appearance. */
+/* Natural: achromatic foundation and functional yellow accent. */
 @layer defaults {
 
     :where(:root) {
         color-scheme: light dark;
+        --_uibms-hover-strength: 5%;
+        --_uibms-press-strength: 12%;
 
-        --color-background: light-dark(oklch(97.22948% 0.00740438 260.731528), oklch(21.482038% 0.00491978 145.401346));
-        --color-surface: light-dark(oklch(99.999999% 0 0), oklch(26.025793% 0.00703114 145.369523));
-        --color-surface-subtle: light-dark(oklch(95.291262% 0.01253726 255.50596), oklch(30.510676% 0.00676042 145.407087));
-        --color-text: light-dark(oklch(29.365713% 0.04538195 262.787466), oklch(96.855391% 0.00410022 121.5607));
-        --color-text-muted: light-dark(oklch(46.738469% 0.04395156 258.343063), oklch(82.736281% 0.01182012 128.620539));
-        --color-accent: light-dark(oklch(48.435041% 0.11229445 256.539369), oklch(89.576093% 0.01425782 138.713984));
-        --color-on-accent: light-dark(oklch(99.999999% 0 0), oklch(26.230564% 0.0056682 121.841815));
-        --color-border-strong: light-dark(oklch(62.64848% 0.0370643 259.394757), oklch(67.753055% 0.01652011 136.111362));
-        --color-focus: light-dark(oklch(50.22004% 0.13119813 257.072717), oklch(87.180601% 0.05385949 246.730709));
+        --color-background: light-dark(oklch(100% 0 0), oklch(20.462653% 0 0));
+        --color-surface: light-dark(oklch(100% 0 0), oklch(25.196475% 0 0));
+        --color-surface-subtle: light-dark(oklch(96.715329% 0 0), oklch(30.918563% 0 0));
+        --color-text: light-dark(oklch(20.462653% 0 0), oklch(97.015077% 0 0));
+        --color-text-muted: light-dark(oklch(43.860476% 0 0), oklch(79.837237% 0 0));
+        --color-accent: light-dark(oklch(83.771849% 0.17119772 88.66836), oklch(83.771849% 0.17119772 88.66836));
+        --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
+        --color-border-strong: light-dark(oklch(39.792681% 0 0), oklch(80.465802% 0 0));
+        --color-focus: light-dark(oklch(37.149494% 0 0), oklch(92.190601% 0 0));
         --color-success: light-dark(oklch(40.093766% 0.07884396 153.097195), oklch(87.296439% 0.058666 152.674204));
         --color-warning: light-dark(oklch(43.043127% 0.09339085 69.743624), oklch(88.647944% 0.08243916 82.059915));
         --color-danger: light-dark(oklch(43.982755% 0.13734896 24.791703), oklch(85.4602% 0.07896079 18.826635));
         --color-info: light-dark(oklch(48.435041% 0.11229445 256.539369), oklch(87.180601% 0.05385949 246.730709));
+        --color-panel: var(--color-surface);
+        --color-field: var(--color-surface);
+        /* Strong ink is distinct from the filled action color. */
+        --color-accent-ink: light-dark(oklch(45.367632% 0.0935042 81.899792), var(--color-accent));
+        --color-selection: color-mix(in oklab, var(--color-surface), var(--color-accent) 18%);
     }
 
 }

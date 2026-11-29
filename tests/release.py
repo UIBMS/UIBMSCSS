@@ -87,7 +87,7 @@ with sync_playwright() as p:
         return 'rgb('+', '.join(map(str,channels[:3]))+')' if channels[3]==255 else str(channels)
     def accent_color(selector): return srgb_color(resolved_color(selector, 'var(--color-accent)'))
     def resting_button_color(selector):
-        return resolved_color(selector, 'color-mix(in oklab, var(--color-surface), var(--color-accent) 9%)')
+        return resolved_color(selector, 'var(--color-accent)')
     def set_attr(selector,key,val): page.locator(selector).first.evaluate('(e,p)=>e.setAttribute(p[0],p[1])',[key,val])
     def hover(selector, expected_translate):
         page.locator(selector).hover()
@@ -101,14 +101,14 @@ with sync_playwright() as p:
                 pre=name+' / '
                 page.set_viewport_size({'width':1280,'height':900});page.mouse.move(1279,899);page.emulate_media(reduced_motion='no-preference',forced_colors='none');load([name],scoped)
                 check(pre+'actual stylesheet loaded',page.evaluate('document.styleSheets[0].cssRules.length > 20'))
-                check(pre+'dark foreground',srgb_color(css('#app','color')),'rgb(244, 245, 242)')
-                check(pre+'dark palette accent',accent_color('#button'),'rgb(172, 221, 245)' if full else 'rgb(216, 223, 214)')
+                check(pre+'dark foreground',srgb_color(css('#app','color')),'rgb(244, 245, 242)' if full else 'rgb(245, 245, 245)')
+                check(pre+'dark palette accent',accent_color('#button'),'rgb(172, 221, 245)' if full else 'rgb(247, 194, 0)')
                 check(pre+'dark palette button surface',css('#button','background-color'),resting_button_color('#button'))
                 check(pre+'nested marker inherits',css('#nested-button','background-color'),css('#button','background-color'))
-                check(pre+'nested light accent independently',accent_color('#light-button'),'rgb(23, 78, 105)' if full else 'rgb(49, 95, 157)')
+                check(pre+'nested light accent independently',accent_color('#light-button'),'rgb(23, 78, 105)' if full else 'rgb(247, 194, 0)')
                 check(pre+'nested light button surface',css('#light-button','background-color'),resting_button_color('#light-button'))
                 check(pre+'unknown palette inherits',css('#unknown-button','background-color'),css('#button','background-color'))
-                check(pre+'palette accent restore',accent_color('#restore'),'rgb(216, 223, 214)')
+                check(pre+'palette accent restore',accent_color('#restore'),'rgb(247, 194, 0)')
                 check(pre+'palette restored button surface',css('#restore','background-color'),resting_button_color('#restore'))
                 check(pre+'compact token',css('#app','--space'),'0.75rem')
                 check(pre+'restore density',css('#restore','--space'),'1rem')
@@ -228,7 +228,7 @@ with sync_playwright() as p:
                     return failures;
                 }''')
                 check(file+' inherited shadow levels and independent material composition',result,[])
-    # Frozen pre-migration sRGB reference: verify every original color role,
+    # Reference colors: revised Natural plus unchanged legacy palettes; verify every original color role,
     # both schemes, scoped/global adoption, and all border opacity profiles.
     palette_baseline=json.loads((ROOT/'tests'/'palette-baseline.json').read_text())
     for scoped in (False,True):
@@ -266,7 +266,7 @@ with sync_playwright() as p:
             }
             return {count,maxDelta,failures};
         }''',palette_baseline)
-        check(file+' all original palette colors and alpha preserved',result['failures'],[])
+        check(file+' all reference palette colors and alpha preserved',result['failures'],[])
         check(file+' complete palette comparison',result['count'],260)
         print('Palette maximum rendered channel delta',result['maxDelta'],flush=True)
     # All 40 independent extensions in their actual global/scoped and readable/minified files.

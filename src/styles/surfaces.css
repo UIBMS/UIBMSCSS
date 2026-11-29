@@ -2,7 +2,7 @@
 
     :where(.card:not(.panel), .panel:not(.card)) {
         color: var(--color-text);
-        border: var(--border-width) solid var(--color-border-subtle);
+        border: var(--border-width) solid var(--color-border);
         --_uibms-surface-radius: calc(var(--radius) * 2);
         --_uibms-surface-padding: var(--space);
         border-radius: var(--_uibms-surface-radius);
@@ -44,7 +44,7 @@
         }
 
         &:where(.panel) {
-            background-color: var(--color-surface-subtle);
+            background-color: var(--color-panel, var(--color-surface-subtle));
         }
     }
 

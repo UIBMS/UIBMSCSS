@@ -1,40 +1,40 @@
 {
   "natural": {
     "background": [
-      "#f3f6fb",
-      "#181a18"
+      "#ffffff",
+      "#171717"
     ],
     "surface": [
       "#ffffff",
-      "#222522"
+      "#222222"
     ],
     "surface-subtle": [
-      "#eaf0f8",
-      "#2d302d"
+      "#f4f4f4",
+      "#303030"
     ],
     "accent": [
-      "#315f9d",
-      "#d8dfd6"
+      "#f7c200",
+      "#f7c200"
     ],
     "on-accent": [
-      "#ffffff",
-      "#242522"
+      "#171717",
+      "#171717"
     ],
     "text": [
-      "#202c43",
-      "#f4f5f2"
+      "#171717",
+      "#f5f5f5"
     ],
     "text-muted": [
-      "#4b5b73",
-      "#c4c8c0"
+      "#525252",
+      "#bdbdbd"
     ],
     "border-strong": [
-      "#7b899f",
-      "#939a90"
+      "#474747",
+      "#bfbfbf"
     ],
     "focus": [
-      "#2d63ad",
-      "#b9d9f7"
+      "#404040",
+      "#e5e5e5"
     ],
     "success": [
       "#205433",
