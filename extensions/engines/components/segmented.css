@@ -24,18 +24,18 @@
       max-inline-size:none;max-block-size:none;opacity:0;cursor:pointer;z-index:1;
     }
     & > :where(label:has(> input[type="radio"]:checked)) {
-      background-color:var(--color-surface-subtle);border-color:var(--color-border);font-weight:650;
+      background-color:var(--color-selection,var(--color-surface-subtle));border-color:var(--color-border);font-weight:650;
     }
     @media (hover:hover) {
       & > :where(label:has(> input[type="radio"]:not(:disabled)):hover) {
-        background-color:color-mix(in oklab,var(--color-surface) 94%,var(--color-text));
+        background-color:color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-hover-strength,5%));
       }
       & > :where(label:has(> input[type="radio"]:checked:not(:disabled)):hover) {
-        background-color:color-mix(in oklab,var(--color-surface-subtle) 94%,var(--color-text));
+        background-color:color-mix(in oklab,var(--color-selection,var(--color-surface-subtle)),var(--color-text) var(--_uibms-hover-strength,5%));
       }
     }
     & > :where(label:has(> input[type="radio"]:not(:disabled)):active) {
-      background-color:var(--color-loud,var(--color-accent));color:var(--color-on-loud,var(--color-on-accent));
+      background-color:color-mix(in oklab,var(--color-surface),var(--color-text) var(--_uibms-press-strength,12%));color:var(--color-text);
     }
     & > :where(label:has(> input[type="radio"]:disabled)) {
       cursor:not-allowed;color:var(--color-text-muted);

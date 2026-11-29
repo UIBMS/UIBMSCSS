@@ -150,14 +150,14 @@ const engine = (function formEngine(){
     function mark(parent,b){for(const q of parent.querySelectorAll('button[aria-pressed]'))q.setAttribute('aria-pressed',String(q===b));}
     function toolbar(parent,title,previous,next){
       const row=node('div',{'data-uibms-form-toolbar':''});
-      const a=node('button',{type:'button','aria-label':'Previous'},'‹'),b=node('button',{type:'button','aria-label':'Next'},'›');
+      const a=node('button',{type:'button','data-variant':'flat','aria-label':'Previous'},'‹'),b=node('button',{type:'button','data-variant':'flat','aria-label':'Next'},'›');
       a.addEventListener('click',previous);b.addEventListener('click',next);row.append(a,node('strong',{},title),b);parent.append(row);
     }
     function render(){
       if(!current)return;
       const c=current,el=c.el,p=node('div',{'data-uibms-form-content':''});c.popup.replaceChildren(p);
       const title=node('div',{'data-uibms-form-toolbar':''});title.append(node('strong',{},label(el)));
-      const done=node('button',{type:'button','aria-label':'Close picker'},'Done');done.addEventListener('click',()=>close());title.append(done);p.append(title);
+      const done=node('button',{type:'button','data-variant':'secondary','aria-label':'Close picker'},'Done');done.addEventListener('click',()=>close());title.append(done);p.append(title);
       let hexField=null;
       function choose(parent,b,value){if(commit(c,value)){mark(parent,b);if(hexField)hexField.value=el.value;updateReadout();}}
       function updateReadout(){readout.textContent=c.type==='select'?el.selectedOptions[0]?.textContent||'No selection':el.value||'No selection';}
