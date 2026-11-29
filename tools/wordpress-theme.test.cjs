@@ -10,7 +10,7 @@ const theme = JSON.parse(read('theme.json'));
 const native = postcss.parse(fs.readFileSync(path.join(root,'src/elements/buttons.css'),'utf8'));
 let base;
 native.walkRules(rule => {
-    if (!base && rule.selector.startsWith(':where(button, input:is(')) &&
+    if (!base && rule.selector.startsWith(':where(button, input:is(') &&
         rule.nodes.some(n => n.type === 'decl' && n.prop === 'padding')) {
         base = Object.fromEntries(rule.nodes.filter(n => n.type === 'decl').map(n => [n.prop,n.value]));
     }

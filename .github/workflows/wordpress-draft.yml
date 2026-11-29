@@ -78,7 +78,6 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     env:
-      WP_ROOT: ${{ runner.temp }}/uibms-wp
       WP_BASE: http://127.0.0.1:8080
       WP_TEST_USER: uibms-test
       WP_TEST_PASSWORD: uibms-local-test-password
@@ -106,6 +105,8 @@ jobs:
           name: uibms-reference-theme
           path: extensions/wordpress/generated/uibms-reference.zip
           if-no-files-found: error
+      - name: Configure isolated test directory
+        run: echo "WP_ROOT=$RUNNER_TEMP/uibms-wp" >> "$GITHUB_ENV"
       - name: Install isolated WordPress test site
         run: |
           curl --fail --silent --show-error --location https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o "$RUNNER_TEMP/wp-cli.phar"
