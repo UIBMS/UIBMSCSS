@@ -1,0 +1,38 @@
+name: Reproduce OKLCH distributions (temporary branch)
+on:
+  push:
+    branches:
+      - fix/oklch-palette-migration
+    paths:
+      - '.github/workflows/oklch-reproduce.yml'
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm --prefix tools install --no-audit --no-fund
+      - run: npm --prefix tools run build
+      - name: Export exact packager identities and manifest
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, pathlib, subprocess
+          paths = subprocess.check_output(['git', 'diff', '--name-only', '--', 'dist/'], text=True).splitlines()
+          result = {}
+          for name in paths:
+              blob = pathlib.Path(name).read_bytes()
+              oid = hashlib.sha1(('blob %d\0' % len(blob)).encode('utf-8') + blob).hexdigest()
+              result[name] = oid
+          payload = base64.b64encode(json.dumps({'blobs':result,'manifest':pathlib.Path('dist/manifest.json').read_text()}, ensure_ascii=True,separators=(',',':')).encode()).decode()
+          print('OKLCH_COUNT:'+str(len(result)))
+          for i in range(0,len(payload),3000):
+              print('OKLCH_OUTPUT:%06d:%s'%(i,payload[i:i+3000]))
+          PY
