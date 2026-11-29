@@ -539,6 +539,8 @@ The illustrative individual attribute values default and none, and effect names 
 
 ### DAT-006 — Purpose-driven foundational public attribute catalog
 
+The approved local `data-variant` action appearance (TOK-005, 2026-11-29) is a component-local choice, not a global Appearance profile or an inherited effect channel. Secondary and flat are recognized on native action buttons; omission selects the primary appearance.
+
 Status: approved — Option C, 2026-11-24.
 
 Approve the following 13 public HTML data attribute names and responsibilities as the initial UIBMS CSS API design. The catalog is foundational and extensible, not an obligation to implement all features immediately.
