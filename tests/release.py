@@ -75,7 +75,17 @@ with sync_playwright() as p:
             e.parentElement.append(probe);
             try{return getComputedStyle(probe).backgroundColor}finally{probe.remove()}
         }''', expression)
-    def accent_color(selector): return resolved_color(selector, 'var(--color-accent)')
+    def srgb_color(value):
+        # CSSOM can serialize equivalent colors in different color spaces.
+        # Compare actual rendered sRGB channels, not a serialization format.
+        channels = page.evaluate('''value=>{
+            const c=document.createElement('canvas');c.width=c.height=1;
+            const ctx=c.getContext('2d',{willReadFrequently:true});
+            ctx.fillStyle=value;ctx.fillRect(0,0,1,1);
+            return Array.from(ctx.getImageData(0,0,1,1).data);
+        }''',value)
+        return 'rgb('+', '.join(map(str,channels[:3]))+')' if channels[3]==255 else str(channels)
+    def accent_color(selector): return srgb_color(resolved_color(selector, 'var(--color-accent)'))
     def resting_button_color(selector):
         return resolved_color(selector, 'color-mix(in oklab, var(--color-surface), var(--color-accent) 9%)')
     def set_attr(selector,key,val): page.locator(selector).first.evaluate('(e,p)=>e.setAttribute(p[0],p[1])',[key,val])
@@ -91,7 +101,7 @@ with sync_playwright() as p:
                 pre=name+' / '
                 page.set_viewport_size({'width':1280,'height':900});page.mouse.move(1279,899);page.emulate_media(reduced_motion='no-preference',forced_colors='none');load([name],scoped)
                 check(pre+'actual stylesheet loaded',page.evaluate('document.styleSheets[0].cssRules.length > 20'))
-                check(pre+'dark foreground',css('#app','color'),'rgb(244, 245, 242)')
+                check(pre+'dark foreground',srgb_color(css('#app','color')),'rgb(244, 245, 242)')
                 check(pre+'dark palette accent',accent_color('#button'),'rgb(172, 221, 245)' if full else 'rgb(216, 223, 214)')
                 check(pre+'dark palette button surface',css('#button','background-color'),resting_button_color('#button'))
                 check(pre+'nested marker inherits',css('#nested-button','background-color'),css('#button','background-color'))
@@ -178,6 +188,47 @@ with sync_playwright() as p:
                     page.set_viewport_size({'width':width,'height':850});page.wait_for_timeout(40);check(pre+'reflow '+str(width),page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
                 set_attr('html','dir','rtl');page.set_viewport_size({'width':320,'height':850});page.wait_for_timeout(40);check(pre+'RTL reflow',page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
                 page.set_viewport_size({'width':1280,'height':900});print('Checked',name,flush=True)
+    # Frozen pre-migration sRGB reference: verify every original color role,
+    # both schemes, scoped/global adoption, and all border opacity profiles.
+    palette_baseline=json.loads((ROOT/'tests'/'palette-baseline.json').read_text())
+    for scoped in (False,True):
+        file='uibms'+('.scoped' if scoped else '')+'.full.min.css'
+        marker='data-uibms' if scoped else ''
+        cases=''.join(f'<section data-test-palette="{name}" data-palette="{name}" data-theme="{theme}"><span></span></section>' for name in (*palette_baseline,'default','root') for theme in ('light','dark'))
+        markup=f'<!doctype html><link rel="stylesheet" href="/dist/{file}"><main {marker}>{cases}</main>'
+        load([file],scoped,markup)
+        result=page.evaluate('''baseline=>{
+            const failures=[],c=document.createElement('canvas');c.width=c.height=1;
+            const ctx=c.getContext('2d',{willReadFrequently:true});
+            const pixel=value=>{ctx.clearRect(0,0,1,1);ctx.fillStyle='#ff00ff';ctx.fillStyle=value;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data]};
+            const close=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<=1);
+            let count=0,maxDelta=0;
+            for(const e of document.querySelectorAll('[data-test-palette]')){
+                const id=e.dataset.testPalette,theme=e.dataset.theme,i=theme==='dark'?1:0;
+                if(id==='root')e.removeAttribute('data-palette');
+                const ref=baseline[id]||baseline.natural,probe=e.firstElementChild;
+                for(const [role,pair] of Object.entries(ref)){
+                    probe.style.color='var(--color-'+role+')';
+                    const cs=getComputedStyle(probe),raw=cs.getPropertyValue('--color-'+role),actual=pixel(cs.color),expected=pixel(pair[i]);
+                    count++;maxDelta=Math.max(maxDelta,...actual.map((x,j)=>Math.abs(x-expected[j])));
+                    if(!raw.includes('oklch(')||!close(actual,expected))failures.push({id,theme,role,actual,expected,raw});
+                }
+                for(const [profile,subtle,normal] of [['default',.22,.5],['subtle',.12,.28],['strong',1,1]]){
+                    e.dataset.border=profile;
+                    for(const [role,alpha] of [['border-subtle',subtle],['border',normal]]){
+                        probe.style.color='var(--color-'+role+')';
+                        const actual=pixel(getComputedStyle(probe).color),expected=pixel('color-mix(in srgb, '+ref['border-strong'][i]+' '+(alpha*100)+'%, transparent)');
+                        if(!close(actual,expected))failures.push({id,theme,profile,role,actual,expected});
+                    }
+                }
+                probe.style.color='oklch(65% 0.18 250 / 50%)';
+                if(Math.abs(pixel(getComputedStyle(probe).color)[3]-128)>1)failures.push({id,theme,alpha:'OKLCH slash alpha'});
+            }
+            return {count,maxDelta,failures};
+        }''',palette_baseline)
+        check(file+' all original palette colors and alpha preserved',result['failures'],[])
+        check(file+' complete palette comparison',result['count'],260)
+        print('Palette maximum rendered channel delta',result['maxDelta'],flush=True)
     # All 40 independent extensions in their actual global/scoped and readable/minified files.
     accent={'ocean':'rgb(23, 78, 105)','gold':'rgb(105, 71, 0)','forest':'rgb(33, 83, 55)','bordeaux':'rgb(112, 36, 62)','slate':'rgb(60, 75, 95)','royal':'rgb(77, 52, 123)','terracotta':'rgb(121, 64, 44)'}
     for scoped in (False,True):
