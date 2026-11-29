@@ -73,12 +73,14 @@ const engine = (function formEngine(){
     }
     function position(){
       if(!current)return;
-      const {popup,trigger}=current,r=trigger.getBoundingClientRect();
+      const {popup,trigger}=current,r=trigger.getBoundingClientRect(),css=getComputedStyle(popup);
       // CSS owns responsive sizing. Position using the actual box.
       const width=popup.offsetWidth,height=popup.offsetHeight;
       const gx=Math.min(20,Math.max(0,(window.innerWidth-width)/2)),gy=Math.min(20,Math.max(0,(window.innerHeight-height)/2));
-      popup.style.left=Math.max(gx,Math.min(r.right-width,window.innerWidth-width-gx))+'px';
-      const below=r.bottom+8,above=r.top-height-8;
+      const inlineEnd=css.direction==='rtl'?r.left:r.right-width;
+      popup.style.left=Math.max(gx,Math.min(inlineEnd,window.innerWidth-width-gx))+'px';
+      const gap=parseFloat(css.paddingBlockStart)*.5;
+      const below=r.bottom+gap,above=r.top-height-gap;
       const y=below+height<=window.innerHeight-gy?below:above>=gy?above:window.innerHeight-height-gy;
       popup.style.top=Math.max(gy,y)+'px';
     }
@@ -90,10 +92,20 @@ const engine = (function formEngine(){
         else if(popup.hasAttribute(attr))popup.removeAttribute(attr);
       }
       const cs=getComputedStyle(el);
-      for(const k of ['--uibms-material-opacity','--uibms-material-tint','--uibms-material-blur','--uibms-material-border','--uibms-picker-inline-size','--uibms-overlay-gap']){
+      // The viewport popup is mounted outside the field's ancestry. Carry
+      // both named profiles and the author's resolved geometry overrides.
+      for(const k of ['--space','--radius','--border-width','--target-size','--uibms-material-opacity','--uibms-material-tint','--uibms-material-blur','--uibms-material-border','--uibms-picker-inline-size','--uibms-overlay-gap']){
         const v=cs.getPropertyValue(k).trim();
         if(v&&popup.style.getPropertyValue(k)!==v)popup.style.setProperty(k,v);
         else if(!v)popup.style.removeProperty(k);
+      }
+      // Date/time inputs may force LTR internally. The trigger still follows
+      // the direction of the surrounding field layout.
+      const direction=getComputedStyle(el.parentElement).direction;
+      if(popup.style.direction!==direction)popup.style.direction=direction;
+      for(const property of ['font-family','font-size','line-height']){
+        const value=cs.getPropertyValue(property);
+        if(popup.style.getPropertyValue(property)!==value)popup.style.setProperty(property,value);
       }
     }
     function open(el,trigger){

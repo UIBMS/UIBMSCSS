@@ -27,9 +27,14 @@
       min-inline-size:var(--target-size);min-block-size:var(--target-size);padding:var(--_uibms-chip-block-padding);
       /* Preserve the full remove target while compensating for the owner's
          padding. Logical edges follow direction, including RTL. */
-      margin-block:calc(-1 * var(--_uibms-chip-block-padding));
+      margin-block:calc(var(--_uibms-chip-control-inset) - var(--_uibms-chip-block-padding));
       margin-inline:0 calc(var(--_uibms-chip-control-inset) - var(--_uibms-chip-inline-padding));
-      border-radius:max(0px,calc(var(--radius) - var(--_uibms-chip-control-inset) - var(--border-width)));
+      /* The block edges and inline end use the same inset. The side next
+         to the chip label keeps its independent corners. */
+      --_uibms-chip-inner-radius:max(0px,calc(var(--radius) - var(--_uibms-chip-control-inset) - var(--border-width)));
+      border-radius:var(--radius);
+      border-start-end-radius:var(--_uibms-chip-inner-radius);
+      border-end-end-radius:var(--_uibms-chip-inner-radius);
       border-color:transparent;background-color:transparent;color:inherit;font:inherit;box-shadow:none;
     }
   }

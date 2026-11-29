@@ -26,6 +26,8 @@ const engine = (function materialEngine() {
   const activeSelector='button,a[href],summary,input:is([type=button],[type=submit],[type=reset],[type=image],[type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,[role=button],[role=tab],[role=switch]';
   const SVG='http://www.w3.org/2000/svg';
   const instances=new WeakMap();
+  // One paint outset defines the path origin, layer size, and optical samples.
+  const contourOutset=36;
   const defaults=Object.freeze({attraction:.85,range:32,pressure:1,stiffness:17,damping:8,amplitude:.18,maximum:24,touchAttractionTime:80,touchCompressionTime:100,touchSlop:12,overlayMaximum:14,overlaySkew:8,mediaMaximum:14,mediaSkew:6,mediaRadius:null,mediaRenderer:'auto'});
   // A quick tap has a short visual impulse even if the finger is lifted before the next frame.
   // This controls paint only; native click, focus, scroll and form events are not delayed.
@@ -42,7 +44,7 @@ const engine = (function materialEngine() {
     if(Math.abs(value-target)<.001&&Math.abs(velocity)<.01)return [target,0];
     return [value,velocity];
   }
-  function contour(w,h,r,x,y,force,skew=0,amplitude=.18,maximum=24,padding=36){
+  function contour(w,h,r,x,y,force,skew=0,amplitude=.18,maximum=24,padding=contourOutset){
     const radius=clamp(r,0,Math.min(w,h)/2);
     if(force===0&&skew===0){
       const l=padding,t=padding,R=l+w,B=t+h,q=radius;
@@ -184,15 +186,15 @@ const engine = (function materialEngine() {
     const key=[source.rev,rect.left-source.rect.left,rect.top-source.rect.top,s.w,s.h,s.f,s.x,s.y,s.skew,alpha,tint].map(x=>typeof x==='number'?Math.round(x*50):x).join('|');
     if(s.opticalKey===key&&s.optical)return;s.opticalKey=key;
     if(!s.optical){s.optical=document.createElement('canvas');s.optical.setAttribute('data-uibms-optical-canvas','');s.fill.append(s.optical);s.fill.setAttribute('data-uibms-optical','');}
-    const w=s.w+72,h=s.h+72,ratio=Math.min(.72,Math.sqrt(120000/(w*h))),nw=Math.max(2,Math.ceil(w*ratio)),nh=Math.max(2,Math.ceil(h*ratio));
+    const w=s.w+2*contourOutset,h=s.h+2*contourOutset,ratio=Math.min(.72,Math.sqrt(120000/(w*h))),nw=Math.max(2,Math.ceil(w*ratio)),nh=Math.max(2,Math.ceil(h*ratio));
     const c=s.optical;if(c.width!==nw||c.height!==nh){c.width=nw;c.height=nh;}
     const ctx=c.getContext('2d'),im=ctx.createImageData(nw,nh),out=im.data;
     const colorCanvas=backdrop.colorCanvas||(backdrop.colorCanvas=document.createElement('canvas'));colorCanvas.width=colorCanvas.height=1;
     const colorCtx=colorCanvas.getContext('2d');colorCtx.fillStyle=tint;colorCtx.fillRect(0,0,1,1);const color=colorCtx.getImageData(0,0,1,1).data;
     const sig=clamp(Math.min(s.w,s.h)*.68,19,78),rad=clamp(s.r||0,0,Math.min(s.w,s.h)/2),rim=clamp(Math.min(s.w,s.h)*.16,4,19),f=s.f||0,skew=s.skew||0;
     const sxScale=source.w/Math.max(1,source.rect.width),syScale=source.h/Math.max(1,source.rect.height),raw=source.pixels,sw=source.w,sh=source.h;
-    for(let yy=0,j=0;yy<nh;yy++){const y=yy*h/nh-36,dy=y-s.y,ry=y-s.h/2;
-      for(let xx=0;xx<nw;xx++,j+=4){const x=xx*w/nw-36,dx=x-s.x,rx=x-s.w/2+skew*clamp(ry/Math.max(1,s.h/2),-1.5,1.5);
+    for(let yy=0,j=0;yy<nh;yy++){const y=yy*h/nh-contourOutset,dy=y-s.y,ry=y-s.h/2;
+      for(let xx=0;xx<nw;xx++,j+=4){const x=xx*w/nw-contourOutset,dx=x-s.x,rx=x-s.w/2+skew*clamp(ry/Math.max(1,s.h/2),-1.5,1.5);
         const qx=Math.abs(rx)-(s.w/2-rad),qy=Math.abs(ry)-(s.h/2-rad),ax=Math.max(qx,0),ay=Math.max(qy,0),len=Math.hypot(ax,ay);
         const sd=len+Math.min(Math.max(qx,qy),0)-rad;let nx=0,ny=0;
         if(len>0){nx=ax/len*Math.sign(rx);ny=ay/len*Math.sign(ry);}else if(qx>qy)nx=Math.sign(rx);else ny=Math.sign(ry);
@@ -322,10 +324,10 @@ const engine = (function materialEngine() {
     el.removeAttribute('data-uibms-material-native');el.removeAttribute('data-uibms-material-surface');el.removeAttribute('data-uibms-material-radius');el.removeAttribute('data-uibms-material-table');el.removeAttribute('data-uibms-material-overlay');el.removeAttribute('data-uibms-overlay-contour');el.removeAttribute('data-uibms-material-contact');
     if(s.layer.hidden)s.layer.hidden=false;
     const cs=getComputedStyle(el),left=parseFloat(cs.borderLeftWidth)||0,top=parseFloat(cs.borderTopWidth)||0;
-    Object.assign(s.layer.style,{left:(-36-left+el.scrollLeft)+'px',top:(-36-top+el.scrollTop)+'px',right:'auto',bottom:'auto',width:(s.w+72)+'px',height:(s.h+72)+'px'});
+    Object.assign(s.layer.style,{left:(-contourOutset-left+el.scrollLeft)+'px',top:(-contourOutset-top+el.scrollTop)+'px',right:'auto',bottom:'auto',width:(s.w+2*contourOutset)+'px',height:(s.h+2*contourOutset)+'px'});
     const path=contour(s.w,s.h,s.r,s.x,s.y,s.f,0,config.amplitude,config.maximum);
     s.fill.style.clipPath='path("'+path+'")';s.path.setAttribute('d',path);
-    s.svg.setAttribute('viewBox','0 0 '+(s.w+72)+' '+(s.h+72));
+    s.svg.setAttribute('viewBox','0 0 '+(s.w+2*contourOutset)+' '+(s.h+2*contourOutset));
     s.layer.style.setProperty('--_uibms-material-base-color',d.background);
     s.layer.style.setProperty('--_uibms-material-border-color',d.border.color);
     s.layer.style.setProperty('--_uibms-material-border-width',(d.border.style==='none'||d.border.style==='hidden'?0:d.border.width)+'px');
@@ -333,8 +335,8 @@ const engine = (function materialEngine() {
     s.path.style.strokeDasharray=d.border.style==='dashed'?(d.border.width*3)+' '+(d.border.width*2):d.border.style==='dotted'?d.border.width+' '+d.border.width:'none';
     s.layer.style.filter=d.filter||'none';
     el.toggleAttribute('data-uibms-material-shadow',!!d.filter);
-    s.fill.style.setProperty('--_uibms-material-x',clamp((s.x+36)/(s.w+72)*100,0,100)+'%');
-    s.fill.style.setProperty('--_uibms-material-y',clamp((s.y+36)/(s.h+72)*100,0,100)+'%');
+    s.fill.style.setProperty('--_uibms-material-x',clamp((s.x+contourOutset)/(s.w+2*contourOutset)*100,0,100)+'%');
+    s.fill.style.setProperty('--_uibms-material-y',clamp((s.y+contourOutset)/(s.h+2*contourOutset)*100,0,100)+'%');
     paintOptics(s,backdrop,s.rect,el);
     el.setAttribute('data-uibms-material-host','');
   }
@@ -385,8 +387,8 @@ const engine = (function materialEngine() {
       s.layer.style.setProperty('--_uibms-material-border-color','var(--color-border-subtle)');
       s.layer.style.setProperty('--_uibms-material-border-width','var(--border-width)');
       s.layer.style.setProperty('--_uibms-material-force',String(s.f));
-      Object.assign(s.layer.style,{left:(l-36)+'px',top:(t-36)+'px',width:(w+72)+'px',height:(h+72)+'px'});
-      s.fill.style.clipPath='path("'+d+'")';s.path.setAttribute('d',d);s.svg.setAttribute('viewBox','0 0 '+(w+72)+' '+(h+72));
+      Object.assign(s.layer.style,{left:(l-contourOutset)+'px',top:(t-contourOutset)+'px',width:(w+2*contourOutset)+'px',height:(h+2*contourOutset)+'px'});
+      s.fill.style.clipPath='path("'+d+'")';s.path.setAttribute('d',d);s.svg.setAttribute('viewBox','0 0 '+(w+2*contourOutset)+' '+(h+2*contourOutset));
       const gr=group.getBoundingClientRect(),sx=gr.width/Math.max(1,group.offsetWidth),sy=gr.height/Math.max(1,group.offsetHeight);
       Object.assign(s,{w,h,r:rad,x,y});paintOptics(s,findBackdrop(group),{left:gr.left+(l-group.scrollLeft+group.clientLeft)*sx,top:gr.top+(t-group.scrollTop+group.clientTop)*sy,width:w*sx,height:h*sy},group);
       return moving;

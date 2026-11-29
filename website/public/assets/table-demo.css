@@ -4,6 +4,7 @@
 }
 
 #table-demo-header {
+  --site-header-size: calc(var(--target-size) + 2 * var(--space));
   justify-content: space-between;
   border-block-end: var(--border-width) solid var(--color-border);
 }
@@ -65,11 +66,4 @@
 #table-demo-header > #site-appearance {
   margin-inline-start: auto;
   z-index: 1;
-}
-
-#table-demo-header #site-appearance-panel {
-  inline-size: min(24rem, calc(100vi - 2 * var(--space)));
-  min-inline-size: 0;
-  max-inline-size: none;
-  max-block-size: min(70dvb, calc(100dvb - var(--target-size) - 3 * var(--space)));
 }

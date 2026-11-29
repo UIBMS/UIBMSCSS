@@ -8,9 +8,9 @@
 /* Responsive overlay defaults for applications loading the optional stylesheet.
    Only genuine content overflow may require scrolling. */
 :where(dialog,[popover]) {
-  --_uibms-overlay-available:calc(100dvw - var(--uibms-overlay-gap,1.25rem)*2);
+  --_uibms-overlay-available:max(0px,calc(100dvi - var(--uibms-overlay-gap,var(--space,1.25rem))*2));
   box-sizing:border-box;
-  max-block-size:calc(100dvh - var(--uibms-overlay-gap,1.25rem)*2);
+  max-block-size:max(0px,calc(100dvb - var(--uibms-overlay-gap,var(--space,1.25rem))*2));
   overflow:auto;scrollbar-gutter:auto;overscroll-behavior:contain;overflow-wrap:anywhere;
 }
 :where(dialog) {
@@ -33,7 +33,6 @@
   overflow:visible;line-height:0;box-sizing:border-box;min-inline-size:0;min-block-size:0;
   max-inline-size:none;max-block-size:none;flex:none;align-self:auto;justify-self:auto;transform:none;user-select:none;
 }
-:where([data-uibms-material-layer]) { inset:-36px; }
 :where([data-uibms-material-layer][hidden],[data-uibms-selection-layer][hidden]) { display:none; }
 :where([data-uibms-material-fill]) {
   position:absolute;display:block;inset:0;box-sizing:border-box;max-inline-size:none;max-block-size:none;
