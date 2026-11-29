@@ -33,5 +33,5 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Rebuild independent link color distributions"
+          git commit -m "Rebuild final black and yellow link color distributions"
           git push origin HEAD:refs/heads/design/approved-accents-dark-foundation

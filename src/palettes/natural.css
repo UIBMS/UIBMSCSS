@@ -6,7 +6,7 @@
         --color-on-accent: light-dark(oklch(20.462653% 0 0), oklch(20.462653% 0 0));
         /* Strong ink is distinct from the filled action color. */
         --color-accent-ink: light-dark(oklch(41% 0.085 88.66836), var(--color-accent));
-        --color-link: light-dark(oklch(0% 0 0), oklch(100% 0 0));
+        --color-link: light-dark(oklch(0% 0 0), var(--color-accent));
     }
 
 }

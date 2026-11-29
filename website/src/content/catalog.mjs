@@ -203,7 +203,7 @@ group('Native elements',[
   section('Accessibility','<p>Do not use color alone to identify meaningful text; mark retains an underline. Use semantic markup appropriate to the meaning.</p>')
  ]),
  doc('links','Links','Underlined native navigation and interaction states.',[
-  section('Basic links','<p>Links use the independent link color role, underline and visible focus. Default/Natural uses pure black in light mode and pure white in dark mode; other palettes retain their accent ink. Hover strengthens the underline; active uses a double underline.</p>',[example('Navigation and target',`<p><a href="#link-destination">Jump to a section</a> · <a href="https://github.com/UIBMS/UIBMSCSS">Source repository</a></p>\n<p id="link-destination">A native fragment destination.</p>`)]),
+  section('Basic links','<p>Links use the independent link color role, underline and visible focus. Default/Natural uses pure black in light mode and its Solar Yellow accent in dark mode; other palettes retain their accent ink. Hover strengthens the underline; active uses a double underline.</p>',[example('Navigation and target',`<p><a href="#link-destination">Jump to a section</a> · <a href="https://github.com/UIBMS/UIBMSCSS">Source repository</a></p>\n<p id="link-destination">A native fragment destination.</p>`)]),
   section('Disabled semantics','<p>aria-disabled is styled but does not disable navigation. An unavailable destination can be represented without href; application behavior must enforce any disabled state.</p>',[example('Unavailable link',`<a aria-disabled="true">Unavailable destination</a>`,{note:'Without href this is not an actionable link.'})])
  ]),
  doc('buttons','Buttons','Native button controls with theme-aware styling and interaction feedback.',[

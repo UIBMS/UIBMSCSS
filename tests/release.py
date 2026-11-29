@@ -279,7 +279,7 @@ with sync_playwright() as p:
                       return {contrast:(Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05),lum:bg,width:el.offsetWidth,height:el.offsetHeight};
                     }'''
                     check(label+'link text contrast',page.evaluate(contrast,'#link')['contrast']>=7)
-                    check(label+'neutral link ink',srgb_color(css('#link','color')),'rgb(0, 0, 0)' if scheme=='light' else 'rgb(255, 255, 255)')
+                    check(label+'default link ink',srgb_color(css('#link','color')),'rgb(0, 0, 0)' if scheme=='light' else 'rgb(247, 194, 0)')
                     for selector in ('#primary','#secondary'):
                         page.mouse.move(1279,899)
                         rest=page.evaluate(contrast,selector)
@@ -327,7 +327,7 @@ with sync_playwright() as p:
                 const ink=resolve('var(--color-accent-ink)'),on=resolve('var(--color-on-accent)');
                 const neutral=['root','natural','default'].includes(id);
                 const link=pixel(getComputedStyle(e.querySelector(':scope > a')).color);
-                const neutralInk=pixel(theme==='light'?'#000000':'#ffffff');
+                const neutralInk=pixel(theme==='light'?'#000000':'#f7c200');
                 if(!close(link,neutral?neutralInk:ink))failures.push({id,theme,check:'link ink',link});
                 const nestedNatural=e.querySelector(':scope > div > a');
                 if(!close(pixel(getComputedStyle(nestedNatural).color),neutralInk))failures.push({id,theme,check:'nested natural link'});
