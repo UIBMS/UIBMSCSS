@@ -84,7 +84,7 @@ const engine = (function formEngine(){
       const y=below+height<=window.innerHeight-gy?below:above>=gy?above:window.innerHeight-height-gy;
       popup.style.top=Math.max(gy,y)+'px';
     }
-    const contextKeys=['theme','palette','shape','border','density','typography','effects'];
+    const contextKeys=['theme','palette','shape','border','shadow','density','typography','effects'];
     function syncContext(el,popup){
       for(const k of contextKeys){
         const attr='data-'+k,v=el.closest('['+attr+']')?.getAttribute(attr);
@@ -94,7 +94,7 @@ const engine = (function formEngine(){
       const cs=getComputedStyle(el);
       // The viewport popup is mounted outside the field's ancestry. Carry
       // both named profiles and the author's resolved geometry overrides.
-      for(const k of ['--space','--radius','--border-width','--target-size','--uibms-material-opacity','--uibms-material-tint','--uibms-material-blur','--uibms-material-border','--uibms-picker-inline-size','--uibms-overlay-gap']){
+      for(const k of ['--space','--radius','--border-width','--target-size','--shadow','--uibms-material-opacity','--uibms-material-tint','--uibms-material-blur','--uibms-material-border','--uibms-picker-inline-size','--uibms-overlay-gap']){
         const v=cs.getPropertyValue(k).trim();
         if(v&&popup.style.getPropertyValue(k)!==v)popup.style.setProperty(k,v);
         else if(!v)popup.style.removeProperty(k);

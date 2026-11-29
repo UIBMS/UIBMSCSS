@@ -67,7 +67,7 @@ const engine = (function materialEngine() {
   }
   const enabled=el=>el.closest('[data-material="default"],[data-material="liquid-silicone"]')?.getAttribute('data-material')==='liquid-silicone';
   const legacyMaterial=el=>(el.getAttribute('data-effect')||'').split(/\s+/).some(v=>['glass','frosted','metallic','matte'].includes(v));
-  const profileKeys=['theme','palette','shape','border','density','typography','effects','material'];
+  const profileKeys=['theme','palette','shape','border','shadow','density','typography','effects','material'];
   const paintFlags=['data-uibms-material-host','data-uibms-material-native','data-uibms-material-shadow','data-uibms-material-radius','data-uibms-material-table','data-uibms-material-overlay','data-uibms-material-contact','data-uibms-overlay-contour','data-uibms-material-media','data-uibms-media-frame'];
   const sides=['Top','Right','Bottom','Left'];
   const corners=['TopLeft','TopRight','BottomRight','BottomLeft'];
@@ -80,6 +80,7 @@ const engine = (function materialEngine() {
     if(!color||/\binset\b/.test(value))return null;
     const lengths=value.replace(color,'').trim().split(/\s+/).map(v=>/^-?\d*\.?\d+px$/.test(v)?parseFloat(v):NaN);
     if(lengths.length<2||lengths.length>4||lengths.some(v=>!Number.isFinite(v))||(lengths[3]||0)!==0)return null;
+    if(!visibleColor(color))return '';
     return 'drop-shadow('+lengths[0]+'px '+lengths[1]+'px '+((lengths[2]||0)/2)+'px '+color+')';
   }
   function motionProfile(profile,time){
@@ -105,9 +106,9 @@ const engine = (function materialEngine() {
     const background=cs.backgroundColor,image=cs.backgroundImage,shadow=cs.boxShadow;
     const sameBorder=borders.every(b=>b.width===borders[0].width&&b.color===borders[0].color&&b.style===borders[0].style);
     const uniformRadius=radii.every(r=>r===radii[0])&&!radii[0].includes(' ');
-    const surface=visibleColor(background)||image!=='none'||shadow!=='none'||borders.some(b=>b.width>0&&b.style!=='none'&&b.style!=='hidden'&&visibleColor(b.color));
-    const complex=!CSS.supports('clip-path','path("M 0 0 H 1 V 1 Z")')||el.matches(replaced)||el.matches('pre,details,summary,'+overlays)||['inline','contents','none','list-item'].includes(cs.display)||['sticky','fixed'].includes(cs.position)||cs.overflowX!=='visible'||cs.overflowY!=='visible'||!sameBorder||!uniformRadius||image!=='none'||!['solid','none','hidden','dashed','dotted'].includes(borders[0].style);
     const filter=shadowFilter(shadow);
+    const surface=visibleColor(background)||image!=='none'||filter!==''||borders.some(b=>b.width>0&&b.style!=='none'&&b.style!=='hidden'&&visibleColor(b.color));
+    const complex=!CSS.supports('clip-path','path("M 0 0 H 1 V 1 Z")')||el.matches(replaced)||el.matches('pre,details,summary,'+overlays)||['inline','contents','none','list-item'].includes(cs.display)||['sticky','fixed'].includes(cs.position)||cs.overflowX!=='visible'||cs.overflowY!=='visible'||!sameBorder||!uniformRadius||image!=='none'||!['solid','none','hidden','dashed','dotted'].includes(borders[0].style);
     const fits=e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1;
     const inner=isOverlay?el.querySelector(':scope > [data-uibms-form-content]'):null;
     const overlayContour=isOverlay&&!el.matches('dialog.drawer')&&CSS.supports('overflow','clip')&&surface&&sameBorder&&uniformRadius&&image==='none'&&filter!==null&&['solid','none','hidden','dashed','dotted'].includes(borders[0].style)&&['visible','auto'].includes(cs.overflowX)&&['visible','auto'].includes(cs.overflowY)&&fits(el)&&(!inner||fits(inner));

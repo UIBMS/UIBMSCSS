@@ -356,6 +356,25 @@ try:
                     check(abs(a["width"]-b["width"])<=1 and abs(a["height"]-b["height"])<=1,f"dimensions {theme}/{palette} {s}",[a,b])
                     check(b["stroke"]==a["border"] and b["strokeWidth"]==a["borderWidth"],f"border {theme}/{palette} {s}",[a,b])
                 check_width(page,theme+"/"+palette)
+        # Change the inherited shadow profile through the actual Appearance menu.
+        page.goto(url+"docs/shadow/",wait_until="load")
+        page.wait_for_selector("html[data-site-ready]",state="attached")
+        set_profile(page,material="default",theme="light",palette="natural",shadow="default",effects="none")
+        inherited=page.locator('[data-site-demo-content] > section.card:not([data-shadow])').first
+        initial=inherited.evaluate("e=>getComputedStyle(e).boxShadow")
+        page.locator("#site-appearance summary").click()
+        page.locator("#appearance-shadow").select_option("strong")
+        check(page.locator("html").get_attribute("data-shadow")=="strong","appearance changes shadow")
+        strong=inherited.evaluate("e=>getComputedStyle(e).boxShadow")
+        check(strong!=initial,"inherited card depth responds to appearance")
+        page.locator("#appearance-shadow").select_option("none")
+        check(inherited.evaluate("e=>getComputedStyle(e).boxShadow")!=strong,"no-shadow profile responds")
+        page.reload(wait_until="load")
+        page.wait_for_selector("html[data-site-ready]",state="attached")
+        check(page.locator("html").get_attribute("data-shadow")=="none","shadow preference persists")
+        page.goto(url,wait_until="load")
+        page.wait_for_selector("html[data-site-ready]",state="attached")
+        set_profile(page,material="liquid-silicone",shadow="default")
         # Live profile changes with material still enabled.
         set_profile(page,shape="sharp",border="strong",density="compact",typography="technical",theme="light",palette="bordeaux")
         page.wait_for_function("sel=>{const p=document.querySelector(sel+' > [data-uibms-material-layer] path');return p&&p.getAttribute('d')&&!p.getAttribute('d').includes(' A ')}",arg=card)
@@ -399,16 +418,17 @@ try:
         check(nav.locator('button[data-uibms-material-host]').count()==0,"navigation options remain flat")
         # Enhanced pickers inherit current context and continue using native form values.
         page.goto(url+"docs/form-engine/",wait_until="load")
-        set_profile(page,theme="dark",palette="bordeaux",shape="sharp",border="subtle",density="compact",typography="technical",effects="none")
+        set_profile(page,theme="dark",palette="bordeaux",shape="sharp",border="subtle",shadow="strong",density="compact",typography="technical",effects="none")
         arrow=page.locator('[data-site-demo-run="form-engine"] [data-uibms-form-kind="date"] [data-uibms-form-trigger]').first
         arrow.click()
         pop=page.locator("[data-uibms-form-popup]")
         pop.wait_for()
-        for k,v in {"theme":"dark","palette":"bordeaux","shape":"sharp","border":"subtle","density":"compact","typography":"technical","effects":"none"}.items():
+        for k,v in {"theme":"dark","palette":"bordeaux","shape":"sharp","border":"subtle","shadow":"strong","density":"compact","typography":"technical","effects":"none"}.items():
             check(pop.get_attribute("data-"+k)==v,"picker inherits "+k)
-        set_profile(page,palette="forest",shape="organic")
+        set_profile(page,palette="forest",shape="organic",shadow="none")
         page.wait_for_function("()=>document.querySelector('[data-uibms-form-popup]')?.getAttribute('data-palette')==='forest'")
-        check(pop.get_attribute("data-shape")=="organic","open picker refreshes")
+        check(pop.get_attribute("data-shape")=="organic" and pop.get_attribute("data-shadow")=="none","open picker refreshes geometry and shadow")
+        set_profile(page,shadow="default")
         source=page.locator('[data-site-demo-run="form-engine"] input[name="date"]').first
         source.evaluate("""e=>{
           e.style.cssText+=';--space:1.25rem;--radius:12px;--border-width:3px;--target-size:52px;font-size:18px';

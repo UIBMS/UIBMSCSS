@@ -120,7 +120,7 @@ group('Foundation',[
  doc('tokens','Design tokens','The meaningful custom properties used by the framework.',[
   section('Color roles',`<p>The framework exposes ${framework.colorRoles.length} color roles. All maintained palette roles use OKLCH, with light and dark values resolved in their consuming context. Native slash alpha (for example, <code>oklch(65% 0.18 250 / 50%)</code>) and color-mix() support translucent colors without fading the content. Derived borders retain their independent intensity profiles. These swatches inherit the sitewide palette and scheme and report their resolved colors.</p>`,[],{swatches:framework.colorRoles}),
   section('Typography',table(['Token','Default'],[[mono('--font-family'),'system-ui, sans-serif'],[mono('--font-family-mono'),'ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace'],[mono('--font-size'),'1rem'],[mono('--line-height'),'1.6'],[mono('--heading-line-height'),'1.2'],[mono('--reading-width'),'65ch'],[mono('--heading-weight'),'650 (consumer fallback)'],[mono('--heading-scale'),'1 (consumer fallback)']])),
-  section('Geometry and spacing',table(['Token','Default'],[[mono('--space'),'1rem'],[mono('--radius'),'0.5rem'],[mono('--border-width'),'1px'],[mono('--target-size'),'max(44px, 2.75rem)'],[mono('--shadow'),'0 0.25rem 1rem with scheme-aware opacity']])),
+  section('Geometry and spacing',table(['Token','Default'],[[mono('--space'),'1rem'],[mono('--radius'),'0.5rem'],[mono('--border-width'),'1px'],[mono('--target-size'),'max(44px, 2.75rem)'],[mono('--shadow'),'0 0.2rem 0.9rem with scheme-aware OKLCH alpha; configurable via data-shadow']])),
   section('Motion',table(['Token','Default'],[[mono('--motion-duration'),'180ms'],[mono('--motion-easing'),'cubic-bezier(.2, .7, .3, 1)'],[mono('--motion-distance'),'0.25rem']])),
   section('Customize a context','<p>Custom properties can be overridden with ordinary CSS. Avoid changing internal --_ channels; they are implementation details.</p>',[snippet('Local spacing and geometry','.workspace {\n  --space: 1.25rem;\n  --radius: 0.75rem;\n}','css')])
  ])
@@ -133,6 +133,15 @@ group('Configuration',[
  ...profiles.map(p=>{const d=configDetails[p.key];const values=d.values;return doc(p.key,p.label,d.description,[
   section('Supported values',table(['Value','Behavior'],values.map(([v,desc])=>[mono(v),desc]))),
   section('Live examples','<p>The first example inherits every sitewide setting. Each subsequent comparison overrides only the attribute being explained. Other settings still inherit from the page.</p>',[example('Current site appearance',`<section class="card stack">\n  <h3>Inherited appearance</h3>\n  <p>Changes with the website Appearance menu.</p>\n  <button type="button">Try button</button>\n</section>`),...values.map(([v])=>example(titleValue(v),`<section class="card stack" data-${p.key}="${v}">\n  <h3>${titleValue(v)} ${p.label.toLowerCase()}</h3>\n  <p>Context-aware native content.</p>\n  <button type="button">Continue</button>\n</section>`))]),
+  ...(p.key==='shadow'?[section('Compare elevation','<p>All four cards use the same structure, dimensions and palette. Only their outer shadow changes. Flat panels do not acquire a shadow, and focus indicators remain independent.</p>',[example('Shadow levels',`<div class="grid">
+  <article class="card" data-shadow="none"><h3>None</h3><p>Flat surface.</p></article>
+  <article class="card" data-shadow="subtle"><h3>Subtle</h3><p>Light elevation.</p></article>
+  <article class="card" data-shadow="default"><h3>Default</h3><p>Original elevation.</p></article>
+  <article class="card" data-shadow="strong"><h3>Strong</h3><p>Prominent elevation.</p></article>
+</div>`),example('Nested reset',`<section class="panel stack" data-shadow="none">
+  <article class="card"><h3>Inherited none</h3><p>Flat card.</p></article>
+  <article class="card" data-shadow="default"><h3>Default restored</h3><p>Local elevation.</p></article>
+</section>`)])]:[]),
   ...(p.key==='palette'?[section('Expressive OKLCH collection','<p>Five new palette experiments: 60% dominant, 30% secondary and 10% loud accent. Select a palette in Appearance to explore it across the site. These local previews use the original proposed colour triplets in their intended scheme; the alternate theme exchanges the main and secondary roles. The examples retain a subtle tonal hover and use the loud accent on press. The optional stylesheet is separate from the released core and full bundles.</p>',expressivePalettes.map(p=>expressiveExample(p)))]:[]),
   section('Inheritance and limits',`<p>${d.note}</p>`)
  ]);})

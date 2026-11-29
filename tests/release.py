@@ -188,6 +188,46 @@ with sync_playwright() as p:
                     page.set_viewport_size({'width':width,'height':850});page.wait_for_timeout(40);check(pre+'reflow '+str(width),page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
                 set_attr('html','dir','rtl');page.set_viewport_size({'width':320,'height':850});page.wait_for_timeout(40);check(pre+'RTL reflow',page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
                 page.set_viewport_size({'width':1280,'height':900});print('Checked',name,flush=True)
+    # Verify contextual elevation in every principal distribution, including
+    # zero-alpha composition, unknown inheritance, reset and explicit overrides.
+    for scoped in (False,True):
+        for full in (False,True):
+            for mini in (False,True):
+                file='uibms'+('.scoped' if scoped else '')+('.full' if full else '')+('.min' if mini else '')+'.css'
+                marker='data-uibms' if scoped else ''
+                groups=[]
+                for theme in ('light','dark'):
+                    for profile in ('none','subtle','default','strong'):
+                        groups.append(f'<section data-shadow="{profile}" data-theme="{theme}" data-test-shadow><article class="card" data-test="card">Card</article><article class="panel" data-test="panel">Panel</article><dialog open data-test="dialog">Dialog</dialog><article class="card" data-effect="glass" data-test="glass">Glass</article><article class="card" data-effect="metallic" data-test="metallic">Metal</article><article class="card" data-effect="matte" data-test="matte">Matte</article><div data-shadow="unrecognized"><article class="card" data-test="inherit">Inherited</article></div><div data-shadow="default"><article class="card" data-test="reset">Reset</article></div><article class="card" style="--shadow:0 1px 2px rgb(0 0 0 / .2)" data-test="override">Override</article><input data-test="input"><button data-test="button">Action</button></section>')
+                markup='<!doctype html><link rel="stylesheet" href="/dist/'+file+'"><main '+marker+'>'+''.join(groups)+'</main>'
+                load([file],scoped,markup)
+                result=page.evaluate('''()=>{
+                    const failures=[],s=e=>getComputedStyle(e),near=(a,b)=>Math.abs(a-b)<.12;
+                    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+                    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+                    const firstShadow=e=>{
+                        const raw=s(e).boxShadow;
+                        const color=raw.match(/(?:rgba?|hsla?|color|oklch|oklab|lab|lch)\([^)]*\)/)?.[0];
+                        if(!color)return null;
+                        const lengths=raw.replace(color,'').trim().match(/-?[\d.]+px/g)?.map(parseFloat)||[];
+                        ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);
+                        return {lengths,alpha:ctx.getImageData(0,0,1,1).data[3]/255};
+                    };
+                    const ref={none:0,subtle:.5,default:1,strong:1.75};
+                    const baseline={};
+                    for(const g of document.querySelectorAll('[data-test-shadow]')){
+                        const name=g.dataset.shadow,theme=g.dataset.theme,scale=ref[name];
+                        const q=k=>g.querySelector('[data-test="'+k+'"]'),card=q('card'),raw=s(card).boxShadow;
+                        const a=firstShadow(card),alpha=theme==='light'?.08*scale:Math.min(.55,.35*scale);
+                        const dims=[card.offsetWidth,card.offsetHeight,s(card).padding,s(card).borderRadius,s(q('input')).boxShadow,s(q('button')).boxShadow];
+                        if(!baseline[theme])baseline[theme]=JSON.stringify(dims);
+                        const ok=a&&near(a.lengths[0],0)&&near(a.lengths[1],3.2*scale)&&near(a.lengths[2],14.4*scale)&&Math.abs(a.alpha-alpha)<.008;
+                        const b=firstShadow(q('reset')),over=firstShadow(q('override'));
+                        if(!ok||s(q('dialog')).boxShadow!==raw||s(q('inherit')).boxShadow!==raw||!b||!near(b.lengths[2],14.4)||!over||!near(over.lengths[2],2)||s(q('panel')).boxShadow!=='none'||JSON.stringify(dims)!==baseline[theme]||!s(q('glass')).boxShadow.includes('inset')||!s(q('metallic')).boxShadow.includes('inset'))failures.push({name,theme,raw,a,alpha,b,over,dims,glass:s(q('glass')).boxShadow,metallic:s(q('metallic')).boxShadow});
+                    }
+                    return failures;
+                }''')
+                check(file+' inherited shadow levels and independent material composition',result,[])
     # Frozen pre-migration sRGB reference: verify every original color role,
     # both schemes, scoped/global adoption, and all border opacity profiles.
     palette_baseline=json.loads((ROOT/'tests'/'palette-baseline.json').read_text())

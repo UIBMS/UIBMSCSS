@@ -1,0 +1,9 @@
+/* Contextual surface elevation; never changes layout or stacking order. */
+@layer configuration {
+
+    :where([data-shadow="none"]) { --_uibms-shadow-scale: 0; }
+    :where([data-shadow="subtle"]) { --_uibms-shadow-scale: 0.5; }
+    :where([data-shadow="default"]) { --_uibms-shadow-scale: 1; }
+    :where([data-shadow="strong"]) { --_uibms-shadow-scale: 1.75; }
+
+}
