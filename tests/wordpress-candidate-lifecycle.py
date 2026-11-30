@@ -45,7 +45,7 @@ with sync_playwright() as p:
         template=editor.evaluate("""async ()=>{
             const path='/wp/v2/templates/uibms-reference//page';
             const original=await wp.apiFetch({path:path+'?context=edit'});
-            const custom=original.content.raw+'\n<!-- wp:paragraph --><p>Lifecycle native template marker.</p><!-- /wp:paragraph -->';
+            const custom=original.content.raw+String.fromCharCode(10)+'<!-- wp:paragraph --><p>Lifecycle native template marker.</p><!-- /wp:paragraph -->';
             return wp.apiFetch({path,method:'POST',data:{content:custom}});
         }""")
         template_id=template["wp_id"]

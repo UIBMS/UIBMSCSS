@@ -17,7 +17,7 @@ STYLE="""e=>{
     const n=k=>parseFloat(c[k]);
     return {radius:n('borderTopLeftRadius'),border:n('borderLeftWidth'),rail:n('paddingLeft'),right:n('paddingRight'),
         width:r.width,height:r.height,outline:c.outlineStyle,outlineWidth:n('outlineWidth'),
-        color:c.color,fill:c.backgroundColor,font:n('fontSize'),transition:c.transitionDuration,animation:c.animationDuration};
+        color:c.color,fill:c.backgroundColor,font:n('fontSize'),lineHeight:n('lineHeight'),transition:c.transitionDuration,animation:c.animationDuration};
 }"""
 def near(a,b,label,tol=1.1):
     assert abs(a-b)<=tol,(label,a,b)
@@ -37,6 +37,11 @@ def button_check(scope,radius,border,rail):
         ("Candidate zero radius",0,0,12)
     ]:
         s=action(scope,text).evaluate(STYLE)
+        if pad is None:
+            # Independent line-box, density, border and accessible target
+            # inputs bound an oversized pill; never expect radius-border
+            # unconditionally for a single-line control.
+            pad=max(12,min(r,max(.5*s["lineHeight"]+6+b,22))-b)
         for k,v in [("radius",r),("border",b),("rail",pad),("right",pad)]:
             near(s[k],v,(text,k,s))
         assert s["height"]>=43.9,(text,s)
@@ -142,10 +147,10 @@ with sync_playwright() as p:
             m=frame.evaluate(STYLE)
             near(m["radius"],32,"frame radius")
             near(m["rail"],30,"frame tangent rail")
-        save_styles(editor,record,{"elements":{"button":{"border":{"radius":"26px","width":"3px","style":"solid"}}}}, {})
+        save_styles(editor,record,{"elements":{"button":{"border":{"radius":"48px","width":"3px","style":"solid"}}}}, {})
         canvas=reload()
-        button_check(front,26,3,23)
-        button_check(canvas,26,3,23)
+        button_check(front,48,3,None)
+        button_check(canvas,48,3,None)
         # An independent native global reset restores the UIBMS baseline.
         save_styles(editor,record,{},{})
         canvas=reload()

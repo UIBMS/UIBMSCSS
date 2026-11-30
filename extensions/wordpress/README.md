@@ -8,7 +8,12 @@ a CSS-only adapter, not a WordPress plugin or a new Gutenberg block library.
 
 See the [GEO-002 customization roadmap (batches 9–16)](ROADMAP.md).
 The plan is maintained in the repository and is not published on the
-public documentation website. Implementation remains pending.
+public documentation website. Batches 1–15 are merged as validated
+increments; Batch 16 is the experimental candidate acceptance gate.
+See [ACCEPTANCE.md](ACCEPTANCE.md) and [coverage.json](coverage.json)
+for the current verification plan and explicit gaps. Historical batch
+sections below describe their original implementation scope; the evidence
+register supersedes older pending-status statements.
 
 ## Build and preview
 
@@ -133,11 +138,11 @@ It is an optional test theme, not a dependency of the standalone CSS adapter.
    Native hover and press color formulas are also projected; the physical
    padding fields use the same symmetric logical tangent-rail calculation.
 4. Gutenberg presets, inline block styles, WordPress user Global Styles, and
-   ordinary custom CSS remain available. No !important or stylesheet stripping
-   is used. A site-wide custom button fill should set its own hover and active
-   colors in Global Styles/CSS; otherwise the generated baseline state formulas
-   continue using the UIBMS accent. WordPress's global pseudo-state output can
-   also differ from the native hover media guard on touch devices.
+   ordinary custom CSS remain available. No blanket stylesheet stripping or
+   broad !important overrides. Later qualified solid action states and inside
+   search wrapper geometry use narrowly scoped importance at their native
+   owners; see the ownership register. Explicit unsupported styles and
+   arbitrary author CSS remain native. Touch-state parity remains a gate.
 5. The frontend receives the ordinary core/adapter. The editor receives
    build-generated equivalents scoped to WordPress's existing
    .editor-styles-wrapper. No new JS or admin-wide styling is required.
@@ -148,9 +153,9 @@ The ordinary width is root-relative, rather than a local 65ch, so headings and
 large social icons share the prose rail. WordPress owns root-padding-aware
 wide/full alignment, using the existing UIBMS space token for the gutters.
 These are reference-theme layout choices, not new framework geometry tokens.
-Dynamic UIBMS palette swatches in the WordPress color picker, appearance
-settings UI, outline variants, touch-state parity and custom style variations
-remain future integration work. The core is not changed. The theme and bridge
+Native palette swatches, appearance settings and qualified outline variants
+were implemented in later batches. Touch-state parity and unsupported
+custom style variations remain acceptance limits. The core is not changed. The theme and bridge
 are experimental. A real WordPress smoke test validates selected core paths;
 full block/variation and cross-version visual parity remain future work.
 
@@ -437,8 +442,10 @@ lightbox, custom variants and configured Studio scroll video remain
 independent. No added wrappers, metadata, media editor or runtime
 measurement. Native Cover, Gallery, Featured Image and Media/Text
 keep their own dimensions, crop, focal point and responsive sources.
-The shared input fixtures verify qualification and fallback; installed
-WordPress and exact-revision Studio coexistence evidence is pending.
+The shared input fixtures verify qualification and fallback. Installed
+WordPress and separate Studio coexistence passed on the Batch 14 revision
+([PR #42](https://github.com/UIBMS/UIBMSCSS/pull/42)); Batch 16 retests
+the final candidate.
 
 ## Batch 15 — Native Site Editor integration (draft)
 
@@ -465,7 +472,8 @@ roles still require save and reload for full parity; native controls preview
 their own styles normally. Do not promise live root-role preview through a
 private canvas hook or inject a competing editor-wide stylesheet. Installed
 Site Editor preview/save/reset/undo/revision and authorization evidence
-is pending.
+passed on the Batch 15 revision ([PR #43](https://github.com/UIBMS/UIBMSCSS/pull/43)).
+Revision application used the native data API, not the revision browser UI.
 
 The native linked-corner and complete uniform per-side border representations
 are normalized at their input owner before the existing CSS formula consumes
