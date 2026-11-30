@@ -342,6 +342,10 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
             'padding-left' => $schema['groupRail'], 'padding-right' => $schema['groupRail'],
         ) );
     }
+    // A group of native layout blocks owns a structural inset, not a text rail.
+    if ( null === $padding && ! empty( $children ) && ! array_diff( array_column( $children, 'name' ), array( 'core/group', 'core/columns', 'core/column' ) ) ) {
+        return array_merge( $frame, array( 'padding-block' => $inset, 'padding-inline' => $inset ) );
+    }
     if ( null === $padding && array_intersect( array_column( $children, 'name' ), array( 'core/paragraph', 'core/heading', 'core/list', 'core/quote' ) ) ) {
         return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false );
     }
