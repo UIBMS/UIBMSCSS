@@ -466,3 +466,8 @@ their own styles normally. Do not promise live root-role preview through a
 private canvas hook or inject a competing editor-wide stylesheet. Installed
 Site Editor preview/save/reset/undo/revision and authorization evidence
 is pending.
+
+The native linked-corner and complete uniform per-side border representations
+are normalized at their input owner before the existing CSS formula consumes
+them. Incomplete, conflicting, or genuinely different corners/sides remain
+native. No corner or border metadata is rewritten in a saved block.

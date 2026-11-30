@@ -10,17 +10,40 @@
         if (/^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value)) return Number(value)===0?'0px':value+'px';
         return /^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:px|rem)$/.test(value)?value:null;
     }
+    function uniformRadius(value,tokens) {
+        if (!recordObject(value)) return length(value,tokens);
+        const values=['topLeft','topRight','bottomLeft','bottomRight'].map(c=>length(value[c],tokens));
+        return Object.keys(value).length===4&&!values.includes(null)&&new Set(values).size===1?values[0]:null;
+    }
+    function borderInput(b) {
+        const sides=['top','right','bottom','left'];
+        if (!recordObject(b)||!sides.every(k=>recordObject(b[k]))) return b;
+        const widths=[],kinds=[];
+        for (const side of sides) {
+            const entry=b[side],kind=entry.style;
+            if (!['none','hidden','solid','dotted','dashed','double'].includes(kind)) return b;
+            const width=['none','hidden'].includes(kind)?'0px':length(entry.width,['var(--border-width)']);
+            if (width===null) return b;
+            widths.push(width); kinds.push(kind);
+        }
+        if (new Set(widths).size!==1||new Set(kinds).size!==1||
+            (b.width!=null&&length(b.width,['var(--border-width)'])!==widths[0])||
+            (b.style!=null&&b.style!==kinds[0])) return b;
+        const out={...b,width:widths[0],style:kinds[0]};
+        for (const side of sides) delete out[side];
+        return out;
+    }
     function merge(...styles) {
         const out={};
         for (const style of styles) for (const key of ['border','spacing','color']) {
-            if (style?.[key] && typeof style[key]==='object') out[key]={...out[key],...style[key]};
+            if (style?.[key] && typeof style[key]==='object') out[key]={...out[key],...(key==='border'?borderInput(style[key]):style[key])};
         }
         return out;
     }
     function border(style, button) {
-        const b=style.border||{};
+        const b=borderInput(style.border||{});
         if (['left','right','top','bottom'].some(k=>b[k]!=null)) return null;
-        const radius=length(b.radius??(button?'var(--radius)':null),button?['var(--radius)']:[]);
+        const radius=uniformRadius(b.radius??(button?'var(--radius)':null),button?['var(--radius)']:[]);
         const kind=b.style??(button?'solid':'none');
         if (!['none','hidden','solid','dotted','dashed','double'].includes(kind)) return null;
         const width=['none','hidden'].includes(kind)?'0px':length(b.width??(button?'var(--border-width)':null),button?['var(--border-width)']:[]);

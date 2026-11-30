@@ -32,6 +32,66 @@ function uibms_reference_geometry_length( $value, $tokens = array() ) {
     return preg_match( '/^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:px|rem)$/D', $value ) ? $value : null;
 }
 
+/** Gutenberg's linked radius control can serialize four equal corners.
+ * Normalize only exact, complete equality; all other shapes remain native. */
+function uibms_reference_geometry_radius( $value, $tokens ) {
+    if ( ! is_array( $value ) ) {
+        return uibms_reference_geometry_length( $value, $tokens );
+    }
+    $values = array();
+    foreach ( array( 'topLeft', 'topRight', 'bottomLeft', 'bottomRight' ) as $corner ) {
+        $length = uibms_reference_geometry_length( $value[ $corner ] ?? null, $tokens );
+        if ( null === $length ) {
+            return null;
+        }
+        $values[] = $length;
+    }
+    return 4 === count( $value ) && 1 === count( array_unique( $values ) ) ? $values[0] : null;
+}
+
+/** The native Global Styles border panel may emit four identical sides.
+ * Collapse complete, unambiguous geometry at each input origin BEFORE
+ * combining origins. This is a private normalization, not saved markup. */
+function uibms_reference_geometry_border_input( $border ) {
+    $sides = array( 'top', 'right', 'bottom', 'left' );
+    $present = array_filter( $sides, static function ( $side ) use ( $border ) {
+        return isset( $border[ $side ] );
+    } );
+    if ( ! $present || 4 !== count( $present ) ) {
+        return $border;
+    }
+    $widths = array();
+    $kinds = array();
+    foreach ( $sides as $side ) {
+        $entry = $border[ $side ];
+        if ( ! is_array( $entry ) ) {
+            return $border;
+        }
+        $kind = $entry['style'] ?? null;
+        if ( ! in_array( $kind, array( 'none', 'hidden', 'solid', 'dotted', 'dashed', 'double' ), true ) ) {
+            return $border;
+        }
+        $width = in_array( $kind, array( 'none', 'hidden' ), true ) ? '0px' :
+            uibms_reference_geometry_length( $entry['width'] ?? null, array( 'var(--border-width)' ) );
+        if ( null === $width ) {
+            return $border;
+        }
+        $widths[] = $width;
+        $kinds[] = $kind;
+    }
+    if ( 1 !== count( array_unique( $widths ) ) || 1 !== count( array_unique( $kinds ) ) ||
+        ( isset( $border['width'] ) && uibms_reference_geometry_length( $border['width'], array( 'var(--border-width)' ) ) !== $widths[0] ) ||
+        ( isset( $border['style'] ) && $border['style'] !== $kinds[0] ) ) {
+        return $border;
+    }
+    foreach ( $sides as $side ) {
+        unset( $border[ $side ] );
+    }
+    $border['width'] = $widths[0];
+    $border['style'] = $kinds[0];
+    return $border;
+}
+
 function uibms_reference_geometry_merge( ...$styles ) {
     $out = array();
     foreach ( $styles as $style ) {
@@ -40,7 +100,8 @@ function uibms_reference_geometry_merge( ...$styles ) {
         }
         foreach ( array( 'border', 'spacing', 'color' ) as $key ) {
             if ( isset( $style[ $key ] ) && is_array( $style[ $key ] ) ) {
-                $out[ $key ] = array_replace( $out[ $key ] ?? array(), $style[ $key ] );
+                $value = 'border' === $key ? uibms_reference_geometry_border_input( $style[ $key ] ) : $style[ $key ];
+                $out[ $key ] = array_replace( $out[ $key ] ?? array(), $value );
             }
         }
     }
@@ -63,13 +124,13 @@ function uibms_reference_geometry_globals( $styles = null ) {
 }
 
 function uibms_reference_geometry_border( $style, $button ) {
-    $b = $style['border'] ?? array();
+    $b = uibms_reference_geometry_border_input( $style['border'] ?? array() );
     foreach ( array( 'left', 'right', 'top', 'bottom' ) as $side ) {
         if ( isset( $b[ $side ] ) ) {
             return null;
         }
     }
-    $radius = uibms_reference_geometry_length( $b['radius'] ?? ( $button ? 'var(--radius)' : null ), $button ? array( 'var(--radius)' ) : array() );
+    $radius = uibms_reference_geometry_radius( $b['radius'] ?? ( $button ? 'var(--radius)' : null ), $button ? array( 'var(--radius)' ) : array() );
     $kind = $b['style'] ?? ( $button ? 'solid' : 'none' );
     if ( ! in_array( $kind, array( 'none', 'hidden', 'solid', 'dotted', 'dashed', 'double' ), true ) ) {
         return null;
