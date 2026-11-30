@@ -388,6 +388,8 @@ WordPress references:
 - [Global settings and styles specification](https://developer.wordpress.org/block-editor/how-to-guides/themes/global-settings-and-styles/)
 - [WordPress 6.9 theme.json schema](https://schemas.wp.org/wp/6.9/theme.json)
 
-**Next action:** implement Batch 9 only after reviewing this plan. No
+**Current action:** Batch 16 candidate verification, after the merged
+Batch 9–15 increments. Track exact-revision evidence and open cases in
+[ACCEPTANCE.md](ACCEPTANCE.md) and [coverage.json](coverage.json). No
 website publication or change to the Animation Studio editing interface
 is part of this roadmap.

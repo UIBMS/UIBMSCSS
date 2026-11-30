@@ -1,0 +1,1795 @@
+{
+  "schema": 1,
+  "wordpress": "6.9",
+  "status": "candidate-plan; named suites are intended evidence; a test is confirmed only by green exact-revision CI logs",
+  "levels": {
+    "measured": "A named installed suite measures this block or its owning relationship; not every variation.",
+    "composition": "A native serialized/rendered fixture exercises the composition; not a separate visual/style proof.",
+    "metadata-only": "Metadata and static mapping verified; direct installed behavior not yet proven.",
+    "native-exclusion": "Intentional boundary; preserve native/external/legacy/nonvisual ownership; no visual acceptance claim."
+  },
+  "blocks": {
+    "core/accordion": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native heading/panel relationships, keyboard disclosure, ordinary surface rail and toggle target"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-geometry.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Nested and additional heading variants not exhaustive.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/accordion-heading": {
+      "mode": "structural",
+      "owner": "Neutral native toggle, no framework accent fill or movement; native heading and WordPress Interactivity API retained.",
+      "selectors": [
+        ".wp-block-accordion-heading__toggle"
+      ],
+      "properties": [
+        "native heading/panel relationships, keyboard disclosure, ordinary surface rail and toggle target"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-geometry.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Nested and additional heading variants not exhaustive.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/accordion-item": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native heading/panel relationships, keyboard disclosure, ordinary surface rail and toggle target"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-geometry.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Nested and additional heading variants not exhaustive.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/accordion-panel": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native heading/panel relationships, keyboard disclosure, ordinary surface rail and toggle target"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-geometry.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Nested and additional heading variants not exhaustive.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/archives": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native semantic markup and visible content; representative editor serialization and reflow"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Native control and custom style variations remain WordPress-owned; no claim of separate per-block styling coverage.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/audio": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/avatar": {
+      "mode": "native",
+      "owner": "Native image and figure rules, preserve WordPress media size/ratio/link customization.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/block": {
+      "mode": "nonvisual",
+      "owner": "Editor/control-flow/composition block, not a visual UIBMS component; its rendered children retain their own styling.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "Nonvisual editor/composition/control block; visual rules belong to rendered descendants. Native state and all edge cases not separately exercised.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/button": {
+      "mode": "projected",
+      "owner": "Native button declarations, geometry, interactions and preferences; anchor/editable representation.",
+      "selectors": [
+        ".wp-block-button__link"
+      ],
+      "properties": [
+        "element/block/local radius, border, tangent rail, manual padding, solid fill states, native reset and save"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-geometry.py",
+        "wordpress-colors.py",
+        "wordpress-site-editor.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Supported uniform geometry and solid fills; gradients, arbitrary CSS, asymmetric cases native; not all variations or user colors certified.",
+      "overrideReset": "Representative default/global/local/reset assertions in named suite; consult exact test.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/buttons": {
+      "mode": "projected",
+      "owner": "Native cluster fallback only in the absence of a WordPress layout.",
+      "selectors": [
+        ".wp-block-buttons"
+      ],
+      "properties": [
+        "native cluster/gap and wrapping"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-geometry.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Independent custom layouts preserved; not all layout combinations.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/calendar": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/categories": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native semantic markup and visible content; representative editor serialization and reflow"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Native control and custom style variations remain WordPress-owned; no claim of separate per-block styling coverage.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/code": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native semantic markup and visible content; representative editor serialization and reflow"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Native control and custom style variations remain WordPress-owned; no claim of separate per-block styling coverage.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/column": {
+      "mode": "structural",
+      "owner": "Preserve WordPress column widths, layout, gallery crop and author-selected media proportions; allow direct children to shrink.",
+      "selectors": [
+        ".wp-block-columns",
+        ".wp-block-column",
+        ".wp-block-gallery",
+        ".wp-block-media-text"
+      ],
+      "properties": [
+        "native intrinsic columns, wrapping, overlay, collection gap"
+      ],
+      "evidence": [
+        "wordpress-layout.py",
+        "wordpress-theme.py"
+      ],
+      "level": "measured",
+      "limits": "Representative native layouts only; explicit variants preserve native ownership.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/columns": {
+      "mode": "structural",
+      "owner": "Preserve WordPress column widths, layout, gallery crop and author-selected media proportions; allow direct children to shrink.",
+      "selectors": [
+        ".wp-block-columns",
+        ".wp-block-column",
+        ".wp-block-gallery",
+        ".wp-block-media-text"
+      ],
+      "properties": [
+        "native intrinsic columns, wrapping, overlay, collection gap"
+      ],
+      "evidence": [
+        "wordpress-layout.py",
+        "wordpress-theme.py"
+      ],
+      "level": "measured",
+      "limits": "Representative native layouts only; explicit variants preserve native ownership.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comment-author-name": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comment-content": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comment-date": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comment-edit-link": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/comment-reply-link": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comment-template": {
+      "mode": "structural",
+      "owner": "Native semantic list, without list markers/indentation on a collection wrapper; preserve query grid/list and comment nesting.",
+      "selectors": [
+        ".wp-block-post-template",
+        ".wp-block-term-template",
+        ".wp-block-comment-template"
+      ],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comments": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comments-pagination": {
+      "mode": "projected",
+      "owner": "Existing optional UIBMS pagination component adapted to native direct links and page-number wrappers. WordPress owns page URLs, query and interactivity.",
+      "selectors": [
+        ".wp-block-query-pagination",
+        ".wp-block-comments-pagination"
+      ],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comments-pagination-next": {
+      "mode": "projected",
+      "owner": "Existing UIBMS pagination component, direct previous/next link.",
+      "selectors": [
+        ".wp-block-query-pagination-next",
+        ".wp-block-query-pagination-previous",
+        ".wp-block-comments-pagination-next",
+        ".wp-block-comments-pagination-previous"
+      ],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comments-pagination-numbers": {
+      "mode": "projected",
+      "owner": "Existing UIBMS pagination number row, current-page states and target geometry.",
+      "selectors": [
+        ".wp-block-query-pagination-numbers",
+        ".wp-block-comments-pagination-numbers"
+      ],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comments-pagination-previous": {
+      "mode": "projected",
+      "owner": "Existing UIBMS pagination component, direct previous/next link.",
+      "selectors": [
+        ".wp-block-query-pagination-next",
+        ".wp-block-query-pagination-previous",
+        ".wp-block-comments-pagination-next",
+        ".wp-block-comments-pagination-previous"
+      ],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/comments-title": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native comment collection, rendered author/content and pagination target; previous/next conditional visibility"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Actual seeded comments and native serialization; distinct per-block style overrides, reply form and every page state not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/cover": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native media ratio/crop/focal point/dimensions, wrapping and controls where applicable"
+      ],
+      "evidence": [
+        "wordpress-media.py",
+        "wordpress-layout.py"
+      ],
+      "level": "measured",
+      "limits": "Installed full suite Chromium; codec/device variation and independent authored overrides not exhaustive. Studio tested separately.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/details": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native behavior and links, mapped target/state/role geometry where applicable"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Additional block-specific variations and arbitrary author CSS not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/embed": {
+      "mode": "external",
+      "owner": "External/author-provided or specialized content; native surrounding HTML only. Keep embed, HTML, math renderer or shortcode behavior and styles.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "External or author-owned renderer; adapter deliberately does not style or execute its internals. Host boundary only; separate provider acceptance required.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/file": {
+      "mode": "projected",
+      "owner": "Native button alias for the download action; file name remains a normal link; preview remains WordPress-owned.",
+      "selectors": [
+        ".wp-block-file__button"
+      ],
+      "properties": [
+        "native behavior and links, mapped target/state/role geometry where applicable"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Additional block-specific variations and arbitrary author CSS not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/footnotes": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/freeform": {
+      "mode": "legacy",
+      "owner": "Compatibility only: preserve legacy markup and native descendants; no new legacy selectors or behavior.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "Legacy compatibility markup retained; no bespoke migration/rendering promise. Historical content and plugin-specific fixtures not tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/gallery": {
+      "mode": "structural",
+      "owner": "Preserve WordPress column widths, layout, gallery crop and author-selected media proportions; allow direct children to shrink.",
+      "selectors": [
+        ".wp-block-columns",
+        ".wp-block-column",
+        ".wp-block-gallery",
+        ".wp-block-media-text"
+      ],
+      "properties": [
+        "native media ratio/crop/focal point/dimensions, wrapping and controls where applicable"
+      ],
+      "evidence": [
+        "wordpress-media.py",
+        "wordpress-layout.py"
+      ],
+      "level": "measured",
+      "limits": "Installed full suite Chromium; codec/device variation and independent authored overrides not exhaustive. Studio tested separately.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/group": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native layout, background, text rail, media-only concentric frames, insets, default/global/local/reset"
+      ],
+      "evidence": [
+        "wordpress-geometry.py",
+        "wordpress-layout.py",
+        "wordpress-media.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Qualified surfaces only, mixed content and arbitrary variants native.",
+      "overrideReset": "Representative default/global/local/reset assertions in named suite; consult exact test.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/heading": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native semantic font sizing, author overrides, line-height, text rail, responsive wrapping"
+      ],
+      "evidence": [
+        "wordpress-typography.py",
+        "wordpress-layout.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Additional block-specific variations and arbitrary author CSS not exhaustively tested.",
+      "overrideReset": "Representative default/global/local/reset assertions in named suite; consult exact test.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/home-link": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/html": {
+      "mode": "external",
+      "owner": "External/author-provided or specialized content; native surrounding HTML only. Keep embed, HTML, math renderer or shortcode behavior and styles.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "External or author-owned renderer; adapter deliberately does not style or execute its internals. Host boundary only; separate provider acceptance required.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/image": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "intrinsic sizing, width/height/ratio/fit, source set, caption, independent/shared radius and reset"
+      ],
+      "evidence": [
+        "wordpress-geometry.py",
+        "wordpress-typography.py",
+        "wordpress-media.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Lightbox, arbitrary elliptical corners and third-party media not exhaustively tested.",
+      "overrideReset": "Representative default/global/local/reset assertions in named suite; consult exact test.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/latest-comments": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/latest-posts": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native semantic markup and visible content; representative editor serialization and reflow"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Native control and custom style variations remain WordPress-owned; no claim of separate per-block styling coverage.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/legacy-widget": {
+      "mode": "legacy",
+      "owner": "Compatibility only: preserve legacy markup and native descendants; no new legacy selectors or behavior.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "Legacy compatibility markup retained; no bespoke migration/rendering promise. Historical content and plugin-specific fixtures not tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/list": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "semantic list indentation and qualified explicit surface rail"
+      ],
+      "evidence": [
+        "wordpress-geometry.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Nested/global border/marker variations not exhaustive.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/list-item": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "semantic list indentation and qualified explicit surface rail"
+      ],
+      "evidence": [
+        "wordpress-geometry.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Nested/global border/marker variations not exhaustive.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/loginout": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/math": {
+      "mode": "external",
+      "owner": "External/author-provided or specialized content; native surrounding HTML only. Keep embed, HTML, math renderer or shortcode behavior and styles.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "External or author-owned renderer; adapter deliberately does not style or execute its internals. Host boundary only; separate provider acceptance required.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/media-text": {
+      "mode": "structural",
+      "owner": "Preserve WordPress column widths, layout, gallery crop and author-selected media proportions; allow direct children to shrink.",
+      "selectors": [
+        ".wp-block-columns",
+        ".wp-block-column",
+        ".wp-block-gallery",
+        ".wp-block-media-text"
+      ],
+      "properties": [
+        "native media ratio/crop/focal point/dimensions, wrapping and controls where applicable"
+      ],
+      "evidence": [
+        "wordpress-media.py",
+        "wordpress-layout.py"
+      ],
+      "level": "measured",
+      "limits": "Installed full suite Chromium; codec/device variation and independent authored overrides not exhaustive. Studio tested separately.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/missing": {
+      "mode": "nonvisual",
+      "owner": "Editor/control-flow/composition block, not a visual UIBMS component; its rendered children retain their own styling.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "Nonvisual editor/composition/control block; visual rules belong to rendered descendants. Native state and all edge cases not separately exercised.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/more": {
+      "mode": "nonvisual",
+      "owner": "Editor/control-flow/composition block, not a visual UIBMS component; its rendered children retain their own styling.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "Nonvisual editor/composition/control block; visual rules belong to rendered descendants. Native state and all edge cases not separately exercised.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/navigation": {
+      "mode": "structural",
+      "owner": "Navigation list normalization and neutral toggle controls; no replacement submenu/overlay behavior.",
+      "selectors": [
+        ".wp-block-navigation",
+        ".wp-block-navigation__submenu-icon"
+      ],
+      "properties": [
+        "native intrinsic columns, wrapping, overlay, collection gap"
+      ],
+      "evidence": [
+        "wordpress-layout.py",
+        "wordpress-theme.py"
+      ],
+      "level": "measured",
+      "limits": "Representative native layouts only; explicit variants preserve native ownership.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/navigation-link": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native intrinsic columns, wrapping, overlay, collection gap"
+      ],
+      "evidence": [
+        "wordpress-layout.py",
+        "wordpress-theme.py"
+      ],
+      "level": "measured",
+      "limits": "Representative native layouts only; explicit variants preserve native ownership.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/navigation-submenu": {
+      "mode": "structural",
+      "owner": "Navigation list normalization and neutral toggle controls; no replacement submenu/overlay behavior.",
+      "selectors": [
+        ".wp-block-navigation",
+        ".wp-block-navigation__submenu-icon"
+      ],
+      "properties": [
+        "native menu hierarchy, submenu link and preserved semantics"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "composition",
+      "limits": "Full nested keyboard and overlay combinations remain a manual acceptance gate.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/nextpage": {
+      "mode": "nonvisual",
+      "owner": "Editor/control-flow/composition block, not a visual UIBMS component; its rendered children retain their own styling.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "Nonvisual editor/composition/control block; visual rules belong to rendered descendants. Native state and all edge cases not separately exercised.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/page-list": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/page-list-item": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/paragraph": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native semantic font sizing, author overrides, line-height, text rail, responsive wrapping"
+      ],
+      "evidence": [
+        "wordpress-typography.py",
+        "wordpress-layout.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Additional block-specific variations and arbitrary author CSS not exhaustively tested.",
+      "overrideReset": "Representative default/global/local/reset assertions in named suite; consult exact test.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/pattern": {
+      "mode": "nonvisual",
+      "owner": "Editor/control-flow/composition block, not a visual UIBMS component; its rendered children retain their own styling.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "Nonvisual editor/composition/control block; visual rules belong to rendered descendants. Native state and all edge cases not separately exercised.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-author": {
+      "mode": "legacy",
+      "owner": "Compatibility only: preserve legacy markup and native descendants; no new legacy selectors or behavior.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "Legacy compatibility markup retained; no bespoke migration/rendering promise. Historical content and plugin-specific fixtures not tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-author-biography": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-author-name": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-comments-count": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-comments-form": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-comments-link": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-content": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native template composition and persistence across theme switch/rollback"
+      ],
+      "evidence": [
+        "wordpress-site-editor.py",
+        "wordpress-theme.py",
+        "wordpress-candidate-lifecycle.py"
+      ],
+      "level": "composition",
+      "limits": "Template layout and site title from native theme parts; not independent exhaustive visual tests.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/post-date": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-excerpt": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native collection layout, links, pagination and query rendering"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-layout.py"
+      ],
+      "level": "composition",
+      "limits": "Native parent/child fixture and selected layout assertions, not a separate property-by-property proof.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/post-featured-image": {
+      "mode": "native",
+      "owner": "Native image and figure rules, preserve WordPress media size/ratio/link customization.",
+      "selectors": [],
+      "properties": [
+        "native media ratio/crop/focal point/dimensions, wrapping and controls where applicable"
+      ],
+      "evidence": [
+        "wordpress-media.py",
+        "wordpress-layout.py"
+      ],
+      "level": "measured",
+      "limits": "Installed full suite Chromium; codec/device variation and independent authored overrides not exhaustive. Studio tested separately.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/post-navigation-link": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-template": {
+      "mode": "structural",
+      "owner": "Native semantic list, without list markers/indentation on a collection wrapper; preserve query grid/list and comment nesting.",
+      "selectors": [
+        ".wp-block-post-template",
+        ".wp-block-term-template",
+        ".wp-block-comment-template"
+      ],
+      "properties": [
+        "native collection layout, links, pagination and query rendering"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-layout.py"
+      ],
+      "level": "composition",
+      "limits": "Native parent/child fixture and selected layout assertions, not a separate property-by-property proof.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/post-terms": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-time-to-read": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/post-title": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native collection layout, links, pagination and query rendering"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-layout.py"
+      ],
+      "level": "composition",
+      "limits": "Native parent/child fixture and selected layout assertions, not a separate property-by-property proof.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/preformatted": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native semantic markup and visible content; representative editor serialization and reflow"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Native control and custom style variations remain WordPress-owned; no claim of separate per-block styling coverage.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/pullquote": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native semantic markup and visible content; representative editor serialization and reflow"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Native control and custom style variations remain WordPress-owned; no claim of separate per-block styling coverage.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/query": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native collection layout, links, pagination and query rendering"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-layout.py"
+      ],
+      "level": "composition",
+      "limits": "Native parent/child fixture and selected layout assertions, not a separate property-by-property proof.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/query-no-results": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/query-pagination": {
+      "mode": "projected",
+      "owner": "Existing optional UIBMS pagination component adapted to native direct links and page-number wrappers. WordPress owns page URLs, query and interactivity.",
+      "selectors": [
+        ".wp-block-query-pagination",
+        ".wp-block-comments-pagination"
+      ],
+      "properties": [
+        "native behavior and links, mapped target/state/role geometry where applicable"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Additional block-specific variations and arbitrary author CSS not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/query-pagination-next": {
+      "mode": "projected",
+      "owner": "Existing UIBMS pagination component, direct previous/next link.",
+      "selectors": [
+        ".wp-block-query-pagination-next",
+        ".wp-block-query-pagination-previous",
+        ".wp-block-comments-pagination-next",
+        ".wp-block-comments-pagination-previous"
+      ],
+      "properties": [
+        "native collection layout, links, pagination and query rendering"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-layout.py"
+      ],
+      "level": "composition",
+      "limits": "Native parent/child fixture and selected layout assertions, not a separate property-by-property proof.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/query-pagination-numbers": {
+      "mode": "projected",
+      "owner": "Existing UIBMS pagination number row, current-page states and target geometry.",
+      "selectors": [
+        ".wp-block-query-pagination-numbers",
+        ".wp-block-comments-pagination-numbers"
+      ],
+      "properties": [
+        "native behavior and links, mapped target/state/role geometry where applicable"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Additional block-specific variations and arbitrary author CSS not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/query-pagination-previous": {
+      "mode": "projected",
+      "owner": "Existing UIBMS pagination component, direct previous/next link.",
+      "selectors": [
+        ".wp-block-query-pagination-next",
+        ".wp-block-query-pagination-previous",
+        ".wp-block-comments-pagination-next",
+        ".wp-block-comments-pagination-previous"
+      ],
+      "properties": [
+        "native collection layout, links, pagination and query rendering"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-layout.py"
+      ],
+      "level": "composition",
+      "limits": "Native parent/child fixture and selected layout assertions, not a separate property-by-property proof.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/query-title": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/query-total": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/quote": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native semantic markup and visible content; representative editor serialization and reflow"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Native control and custom style variations remain WordPress-owned; no claim of separate per-block styling coverage.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/read-more": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/rss": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/search": {
+      "mode": "structural",
+      "owner": "Native inputs/buttons and label semantics; normal search row fallback; inside and expandable search retain WordPress layout and behavior.",
+      "selectors": [
+        ".wp-block-search__inside-wrapper",
+        ".wp-block-search__input"
+      ],
+      "properties": [
+        "label, field, outside/inside native button, target and focus, uniform local border"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-geometry.py",
+        "wordpress-colors.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Expandable and icon-only variants not exhaustively tested; native behavior retained.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/separator": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native semantic markup and visible content; representative editor serialization and reflow"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Native control and custom style variations remain WordPress-owned; no claim of separate per-block styling coverage.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/shortcode": {
+      "mode": "external",
+      "owner": "External/author-provided or specialized content; native surrounding HTML only. Keep embed, HTML, math renderer or shortcode behavior and styles.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "External or author-owned renderer; adapter deliberately does not style or execute its internals. Host boundary only; separate provider acceptance required.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/site-logo": {
+      "mode": "native",
+      "owner": "Native image and figure rules, preserve WordPress media size/ratio/link customization.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/site-tagline": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/site-title": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native template composition and persistence across theme switch/rollback"
+      ],
+      "evidence": [
+        "wordpress-site-editor.py",
+        "wordpress-theme.py",
+        "wordpress-candidate-lifecycle.py"
+      ],
+      "level": "composition",
+      "limits": "Template layout and site title from native theme parts; not independent exhaustive visual tests.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/social-link": {
+      "mode": "structural",
+      "owner": "Preserve the native icon/link, brand color, label and WordPress variant; minimum interactive target.",
+      "selectors": [
+        ".wp-block-social-link"
+      ],
+      "properties": [
+        "native behavior and links, mapped target/state/role geometry where applicable"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Additional block-specific variations and arbitrary author CSS not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/social-links": {
+      "mode": "projected",
+      "owner": "Native cluster fallback and semantic list normalization; native branded style and layout controls stay authoritative.",
+      "selectors": [
+        ".wp-block-social-links"
+      ],
+      "properties": [
+        "native behavior and links, mapped target/state/role geometry where applicable"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Additional block-specific variations and arbitrary author CSS not exhaustively tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/spacer": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/table": {
+      "mode": "structural",
+      "owner": "Native table/figure/caption; scroll overflow belongs to the figure wrapper.",
+      "selectors": [
+        ".wp-block-table"
+      ],
+      "properties": [
+        "native table and cell padding/overflow"
+      ],
+      "evidence": [
+        "wordpress-theme.py",
+        "wordpress-geometry.py",
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Complex header spans, captions and wide/scrollable tables not exhaustive.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/tag-cloud": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/template-part": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native template composition and persistence across theme switch/rollback"
+      ],
+      "evidence": [
+        "wordpress-site-editor.py",
+        "wordpress-theme.py",
+        "wordpress-candidate-lifecycle.py"
+      ],
+      "level": "composition",
+      "limits": "Template layout and site title from native theme parts; not independent exhaustive visual tests.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/term-count": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/term-description": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "metadata-only",
+      "limits": "Installed metadata classification only; this specific block has no dedicated rendered fixture in this matrix. Native owner preserved; direct visual/interaction acceptance remains open.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/term-name": {
+      "mode": "native",
+      "owner": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries.",
+      "selectors": [],
+      "properties": [
+        "native intrinsic columns, wrapping, overlay, collection gap"
+      ],
+      "evidence": [
+        "wordpress-layout.py",
+        "wordpress-theme.py"
+      ],
+      "level": "measured",
+      "limits": "Representative native layouts only; explicit variants preserve native ownership.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/term-template": {
+      "mode": "structural",
+      "owner": "Native semantic list, without list markers/indentation on a collection wrapper; preserve query grid/list and comment nesting.",
+      "selectors": [
+        ".wp-block-post-template",
+        ".wp-block-term-template",
+        ".wp-block-comment-template"
+      ],
+      "properties": [
+        "native intrinsic columns, wrapping, overlay, collection gap"
+      ],
+      "evidence": [
+        "wordpress-layout.py",
+        "wordpress-theme.py"
+      ],
+      "level": "measured",
+      "limits": "Representative native layouts only; explicit variants preserve native ownership.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/terms-query": {
+      "mode": "wordpress",
+      "owner": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure.",
+      "selectors": [],
+      "properties": [
+        "native intrinsic columns, wrapping, overlay, collection gap"
+      ],
+      "evidence": [
+        "wordpress-layout.py",
+        "wordpress-theme.py"
+      ],
+      "level": "measured",
+      "limits": "Representative native layouts only; explicit variants preserve native ownership.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/text-columns": {
+      "mode": "legacy",
+      "owner": "Compatibility only: preserve legacy markup and native descendants; no new legacy selectors or behavior.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "Legacy compatibility markup retained; no bespoke migration/rendering promise. Historical content and plugin-specific fixtures not tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    },
+    "core/verse": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native semantic markup and visible content; representative editor serialization and reflow"
+      ],
+      "evidence": [
+        "wordpress-candidate.py"
+      ],
+      "level": "measured",
+      "limits": "Native control and custom style variations remain WordPress-owned; no claim of separate per-block styling coverage.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/video": {
+      "mode": "native",
+      "owner": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping.",
+      "selectors": [],
+      "properties": [
+        "native media ratio/crop/focal point/dimensions, wrapping and controls where applicable"
+      ],
+      "evidence": [
+        "wordpress-media.py",
+        "wordpress-layout.py"
+      ],
+      "level": "measured",
+      "limits": "Installed full suite Chromium; codec/device variation and independent authored overrides not exhaustive. Studio tested separately.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "See named tests; full installed suite Chromium, candidate suite on matrix browsers; no implied blanket editor parity."
+    },
+    "core/widget-group": {
+      "mode": "legacy",
+      "owner": "Compatibility only: preserve legacy markup and native descendants; no new legacy selectors or behavior.",
+      "selectors": [],
+      "properties": [
+        "native registered supports; no new adapter setting"
+      ],
+      "evidence": [
+        "wordpress-inventory.php",
+        "wordpress.test.cjs"
+      ],
+      "level": "native-exclusion",
+      "limits": "Legacy compatibility markup retained; no bespoke migration/rendering promise. Historical content and plugin-specific fixtures not tested.",
+      "overrideReset": "Native ownership; independent override/reset not fully verified.",
+      "contexts": "Metadata/static mapping only."
+    }
+  }
+}

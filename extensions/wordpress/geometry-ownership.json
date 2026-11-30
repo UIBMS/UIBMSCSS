@@ -1,7 +1,7 @@
 {
   "version": 1,
   "baseline": "WordPress 6.9",
-  "status": "WordPress ownership proofs through Batch 13; Batch 14 media increment draft pending validation; not full compatibility",
+  "status": "Merged ownership increments through Batch 15; Batch 16 candidate verification pending. See ACCEPTANCE.md and coverage.json.",
   "precedence": "Native resolved theme and user styles, then supported native local attributes; existing explicit CSS and native manual spacing remain escape hatches. Local profiles supply fallbacks.",
   "inputs": [
     {
@@ -57,7 +57,7 @@
       "derived": "existing source inner media radius, bounded by the largest actual intervening inset; native intrinsic image sizing",
       "reset": "remove image override or frame qualification",
       "fallback": "caption/link/lightbox/custom border/variant/global border/child padding or margin, explicit image height, independently animated media retain native ownership",
-      "test": "shared PHP/JS input cases and installed WordPress media cases (pending)"
+      "test": "Batch 14 installed media and shared inputs passed, PR #42; exact candidate rerun pending."
     },
     {
       "property": "typography",
@@ -93,7 +93,7 @@
       "test": "native settings and actual rails; default/custom/reset; nested flow/flex/grid; 320–1440px LTR/RTL; native navigation overlay and long text"
     },
     {
-      "property": "contextual component geometry (Batch 13 draft)",
+      "property": "contextual component geometry",
       "source": "src/elements/buttons.css; src/elements/forms.css; src/styles/surfaces.css; src/elements/lists.css; src/elements/tables.css; src/elements/disclosure.css; src/integrations/wordpress.css",
       "wp": "native core/button outline, core/search, core/accordion, core/list and core/table",
       "owner": "native core/button fill and outline variation (resolved native element/block/variant and local geometry); qualified outside/no-button and inside search (separate frame, field and button owners); ordinary authored accordion surface; explicitly bordered list; table cells independently of figure padding",
@@ -101,10 +101,10 @@
       "derived": "existing bounded button rail, field tangent rail, surface rail and list marker inset; source table padding and native disclosure target; source-derived composite outer radius with independent actual wrapper border and native inner action border",
       "reset": "remove qualification or explicit native values; inherited native style remains",
       "fallback": "expandable search, unsupported composite corners, nested list global border, individual corners, custom variants, and arbitrary CSS stay native; existing navigation/pagination/social rules unchanged",
-      "test": "shared PHP/JS fixtures, generated-source parity and installed WordPress geometry checks; final evidence pending"
+      "test": "Batch 13 installed geometry, shared fixtures and source parity passed, PR #41; wider per-component combinations remain open."
     },
     {
-      "property": "native media settings (Batch 14 draft)",
+      "property": "native media settings",
       "source": "src/elements/media.css; src/styles/surfaces.css; extensions/wordpress/layout.css",
       "wp": "core/image, core/video, core/cover, core/gallery, core/post-featured-image, core/media-text native dimensions/crop/alignment/media-library attributes",
       "owner": "native media element or WordPress block layout owner; Studio owns animation",
@@ -112,7 +112,7 @@
       "derived": "native CSS intrinsic sizing; qualified sole media frame uses existing source formula",
       "reset": "remove native explicit override; keep native markup and intrinsic defaults",
       "fallback": "captions, linked media, explicit child spacing, unknown/elliptical corner values and animated video remain independent; do not infer gallery or Cover shared corners",
-      "test": "shared normalization; installed media and separate exact-revision Studio coexistence tests pending"
+      "test": "Batch 14 installed media and separate Studio coexistence passed; final exact candidate rerun pending."
     }
   ],
   "otherOwnership": [

@@ -1,0 +1,27 @@
+"""Check actual install ZIP identity and generated-file boundary."""
+import hashlib
+import pathlib
+import sys
+import zipfile
+
+archive=pathlib.Path(sys.argv[1])
+root=archive.parent/"uibms-reference"
+required={"style.css","functions.php","appearance.php","appearance.json","colors.php","colors.json",
+    "geometry.php","geometry-editor.js","geometry.json","theme.json","LICENSE",
+    "templates/index.html","templates/page.html","templates/single.html","parts/header.html","parts/footer.html",
+    *{"assets/css/"+x for x in ("uibms.min.css","uibms.wordpress.min.css","uibms.editor.min.css",
+       "uibms.wordpress.editor.min.css","uibms.wordpress.layout.min.css","uibms.wordpress.layout.editor.min.css")}}
+with zipfile.ZipFile(archive) as z:
+    assert z.testzip() is None
+    names=[n for n in z.namelist() if not n.endswith("/")]
+    assert len(names)==len(set(names))
+    assert all(n.startswith("uibms-reference/") and ".." not in pathlib.PurePosixPath(n).parts for n in names)
+    actual={n.removeprefix("uibms-reference/") for n in names}
+    assert required==actual,(required-actual,actual-required)
+    for n in names:
+        assert z.read(n)==(archive.parent/n).read_bytes(),n
+    assert b"Version: 0.0.2" in z.read("uibms-reference/style.css")
+    assert b"Requires at least: 6.9" in z.read("uibms-reference/style.css")
+    assert b"Requires PHP: 7.4" in z.read("uibms-reference/style.css")
+    assert b".wp-block-" not in z.read("uibms-reference/assets/css/uibms.min.css")
+print("Candidate ZIP verified:",archive.name,len(names),"files",hashlib.sha256(archive.read_bytes()).hexdigest())
