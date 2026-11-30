@@ -34,6 +34,8 @@ def check(scope,radius,border,padding,global_frame=False,editor=False):
         ("Zero radius action",0,0,12),
         ("Manual action",22,2,5),
         ("Outline local geometry",22,2,20),
+        ("Outline inherited geometry",radius,2,max(12,min(radius,22)-2)),
+        ("Outline manual geometry",22,2,5),
     ]:
         e=scope.locator(".wp-block-button__link",has_text=text).first
         e.wait_for(timeout=90000)

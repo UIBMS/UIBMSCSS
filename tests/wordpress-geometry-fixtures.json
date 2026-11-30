@@ -124,7 +124,7 @@
     "expected": {}
   },
   {
-    "name": "native variation",
+    "name": "native outline radius with resolved native variation border",
     "block": "core/button",
     "attrs": {
       "className": "is-style-outline",
@@ -134,7 +134,19 @@
         }
       }
     },
-    "expected": {}
+    "expected": {
+      "--_uibms-wp-button-radius": "22px",
+      "--_uibms-wp-button-border": "2px"
+    },
+    "global": {
+      "outline": {
+        "border": {
+          "radius": "var(--radius)",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    }
   },
   {
     "name": "global manual padding",

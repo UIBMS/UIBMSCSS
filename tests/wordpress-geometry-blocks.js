@@ -14,7 +14,9 @@ async (postId) => {
             b('button',{text:'Local action',url:'#end',style:{border:border('22px')}}),
             b('button',{text:'Zero radius action',url:'#end',style:{border:border('0px','0px')}}),
             b('button',{text:'Manual action',url:'#end',style:{border:border('22px'),spacing:{padding:pad('5px')}}}),
-            b('button',{text:'Outline local geometry',url:'#end',className:'is-style-outline',style:{border:border('22px')}})
+            b('button',{text:'Outline local geometry',url:'#end',className:'is-style-outline',style:{border:border('22px')}}),
+            b('button',{text:'Outline inherited geometry',url:'#end',className:'is-style-outline'}),
+            b('button',{text:'Outline manual geometry',url:'#end',className:'is-style-outline',style:{border:border('22px'),spacing:{padding:pad('5px')}}})
         ]),
         group('text-frame',{color:fill,border:border('32px')},[paragraph('Text-bearing rounded surface')]),
         group('global-frame',{color:fill},[paragraph('Inherited surface geometry')]),
