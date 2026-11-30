@@ -128,6 +128,9 @@
             return out;
         }
         const layout=attrs.layout?.type??'default';
+        if (['core/columns','core/column'].includes(name)||(name==='core/group'&&['flex','grid'].includes(layout))) {
+            return textSurface(merge(globals[name.slice(5)],local),attrs,schema,false);
+        }
         if (name!=='core/group'||!['default','constrained'].includes(layout)) return {};
         const style=merge(globals.group,local), b=border(style,false);
         if (!b||(!attrs.backgroundColor&&!style.color?.background)||!children.length) return {};
@@ -209,6 +212,7 @@
         const element=styles.elements?.button, blocks=styles.blocks||{}, button=blocks['core/button'];
         const globals={
             button:merge(element,button),group:merge(blocks['core/group']),
+            columns:merge(blocks['core/columns']),column:merge(blocks['core/column']),
             image:merge(blocks['core/image']),video:merge(blocks['core/video']),
             outline:merge(element,button,button?.variations?.outline),
             accordion:merge(blocks['core/accordion']),list:merge(blocks['core/list']),
@@ -268,7 +272,7 @@
             return createElement(BlockListBlock,{...props,wrapperProps:{...props.wrapperProps,style}});
         }
         return function UIBMSGeometry(props) {
-            if (!['core/button','core/group','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
+            if (!['core/button','core/group','core/columns','core/column','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
             return createElement(GeometryBlock,props);
         };
     });
