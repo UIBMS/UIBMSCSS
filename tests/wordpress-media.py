@@ -35,8 +35,13 @@ def image(scope,alt):
     return e
 
 def frame_for(scope,alt,editor):
-    return loc(scope,'[data-type="core/group"]:has(img[alt="'+alt+'"])' if editor else
-        '.wp-block-group:has(img[alt="'+alt+'"])')
+    # Use the nearest native Group owner, not the outer editorial rail.
+    # An ancestor Group can contain every fixture image but has no frame border.
+    img=image(scope,alt)
+    frame=img.locator('xpath=ancestor::*[@data-type="core/group"][1]' if editor else
+        'xpath=ancestor::*[contains(concat(" ",normalize-space(@class)," ")," wp-block-group ")][1]')
+    frame.wait_for(timeout=90000)
+    return frame
 
 def check_frame(scope,alt,inset,expected,editor):
     frame=frame_for(scope,alt,editor)
@@ -91,13 +96,14 @@ def check(scope,editor=False):
     assert media_text.locator('.wp-block-media-text__content').count()==1
     featured=loc(scope,'.wp-block-post-featured-image img').evaluate(STYLE)
     near(featured["width"]/featured["height"],16/9,"featured image ratio",.04)
-    video=loc(scope,'.wp-block-group:has(.wp-block-video) video')
+    video=loc(scope,'[data-type="core/group"]:has(> .wp-block-video) video' if editor else '#media-video-frame video')
     video.scroll_into_view_if_needed()
     video.evaluate("e=>{e.preload='auto';e.load()}")
     video.evaluate("""e=>new Promise((resolve,reject)=>{
         if(e.readyState>=1) return resolve();
         e.addEventListener('loadedmetadata',resolve,{once:true});
         e.addEventListener('error',()=>reject(Error('Video could not load')),{once:true});
+        setTimeout(()=>reject(Error('Timed out loading video metadata')),15000);
     })""")
     v=video.evaluate(STYLE)
     near(v["radius"],22,"native video shared radius")
