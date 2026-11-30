@@ -4,7 +4,7 @@
 
     /* WordPress button links are anchors or editable elements. Keep their semantics,
        but make the core button's min-block-size and padding effective. */
-    :where(:is(.wp-block-button__link, .wp-block-file__button, .wp-block-search__button-outside .wp-block-search__button):not(button, input, [hidden])) {
+    :where(:is(.wp-block-button__link, .wp-block-file__button, :is(.wp-block-search__button-outside, .wp-block-search__button-inside) .wp-block-search__button):not(button, input, [hidden])) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -72,6 +72,40 @@
 
         & > :where(.wp-block-search__button) {
             flex: 0 1 auto;
+            margin-inline: 0;
+        }
+    }
+
+    /* Inside search is a composite field, not two shrinking action boxes.
+       Reserve a useful ten-character editing rail when space permits and
+       wrap the action to the next row rather than splitting its label.
+       The outer radius is bounded by the native concentric-frame rule;
+       sharp profiles stay sharp. WordPress retains its authored width,
+       explicit border/color styles and expandable-search behavior. */
+    :where(.wp-block-search__button-inside .wp-block-search__inside-wrapper:not([hidden])) {
+        --_uibms-search-inset: calc(var(--space) * 0.25);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--_uibms-search-inset);
+        max-inline-size: 100%;
+        padding: var(--_uibms-search-inset);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: min(calc(var(--radius) * 2), calc(var(--radius) + var(--_uibms-search-inset) + var(--border-width)));
+        background-color: var(--color-field);
+
+        & > :where(.wp-block-search__input) {
+            flex: 1 1 10ch;
+            min-inline-size: min(100%, max(10ch, var(--target-size)));
+            border: 0;
+            border-radius: var(--radius);
+            background-color: transparent;
+            padding-inline: max(calc(var(--space) * 0.75), var(--radius));
+        }
+
+        & > :where(.wp-block-search__button) {
+            flex: 0 0 auto;
+            max-inline-size: 100%;
             margin-inline: 0;
         }
     }

@@ -176,7 +176,9 @@ remain subsequent work; no claim of pixel equality for the editor chrome.
 The reference theme's search cascade bridge extracts the existing native
 field, intrinsic search row and focus declarations; the public search button
 and Gutenberg's editable label use the native button projection. Ordinary
-search controls can wrap; inside/expandable search retains WordPress's native
+search controls can wrap. The inside-button composite also wraps when needed,
+retaining a useful field rail and theme-aware concentric frame instead of
+crushing the button label. Expandable search retains WordPress's native
 layout and interactive behavior. The inside wrapper restores a focus indicator
 when WordPress suppresses its input outline. The existing default density,
 radius and target tokens remain authoritative; inline/preset choices are

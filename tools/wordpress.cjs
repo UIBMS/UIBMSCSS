@@ -3,7 +3,7 @@ const path = require('node:path');
 
 module.exports = ({ read, src, postcss, selectors, header }) => {
     // Gutenberg RichText uses editable non-anchor elements in the editor.
-    const button = ':is(.wp-block-button__link, .wp-block-file__button, .wp-block-search__button-outside .wp-block-search__button):not(button, input)';
+    const button = ':is(.wp-block-button__link, .wp-block-file__button, :is(.wp-block-search__button-outside, .wp-block-search__button-inside) .wp-block-search__button):not(button, input)';
     const group = ':is(.wp-block-buttons, .wp-block-social-links, .wp-block-query-pagination, .wp-block-comments-pagination):not(.is-layout-flex, .is-layout-grid, .is-layout-flow, .is-layout-constrained, .is-layout-default, .is-vertical, .no-wrap)';
     const hiddenText = ':where(.wp-block-search, .wp-block-social-links, .wp-block-navigation, .wp-block-calendar, .wp-block-file, .wp-block-comments) .screen-reader-text';
     // Deliberately allowlist source modules. Do not globally substitute tags or

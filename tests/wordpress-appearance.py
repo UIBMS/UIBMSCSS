@@ -41,6 +41,9 @@ with sync_playwright() as p:
         assert "Georgia" in a["--font-family"] and a["--signature-time"]=="0ms" and a["--border-intensity"]=="100%",a
         front_button=front.locator(".wp-block-button__link",has_text="Continue").first
         front_fill=front_button.evaluate("e=>getComputedStyle(e).backgroundColor")
+        inside=front.locator(".wp-block-search__button-inside .wp-block-search__inside-wrapper")
+        outside=front.locator(".wp-block-search__button-outside .wp-block-search__input").first
+        assert inside.evaluate("e=>getComputedStyle(e).backgroundColor")==outside.evaluate("e=>getComputedStyle(e).backgroundColor"), "Inside search must inherit the same dark field surface"
         page.goto(base+"/wp-admin/post.php?post="+post+"&action=edit",wait_until="domcontentloaded")
         canvas=page.frame_locator('iframe[name="editor-canvas"]')
         button=canvas.locator(".wp-block-button__link",has_text="Continue").first

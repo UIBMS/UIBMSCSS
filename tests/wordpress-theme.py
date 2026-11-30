@@ -95,6 +95,13 @@ def responsive_check(page, base):
         assert page.locator(".wp-block-search__button-outside .wp-block-search__input").first.evaluate(
             "e => getComputedStyle(e).outlineStyle !== 'none'")
         inside=page.locator(".wp-block-search__button-inside .wp-block-search__inside-wrapper")
+        inside_action=inside.locator(".wp-block-search__button")
+        assert_target(inside_action)
+        assert inside_action.evaluate("""e=>{
+            const range=document.createRange();range.selectNodeContents(e);
+            return Array.from(range.getClientRects()).filter(r=>r.width>0&&r.height>0).length === 1;
+        }"""), ("inside search label wraps", direction, inside_action.evaluate(SEARCH_STYLE))
+        assert inside.evaluate("e=>e.scrollWidth<=e.clientWidth+2"), ("inside search overflow",direction)
         inside.locator("input").focus()
         assert inside.evaluate("e => getComputedStyle(e).outlineStyle !== 'none'")
         page.screenshot(path="wordpress-reference-mobile-"+direction+".png", full_page=True)
