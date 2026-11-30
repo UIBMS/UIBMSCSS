@@ -423,3 +423,19 @@ source's borderless rule; the independently bordered button uses its
 own native global element input. Expandable search stays native.
 The palette test also waits for iframe stylesheet readiness before
 measuring colors; expected colors and tolerances are unchanged.
+
+## Batch 14 — native media geometry (draft)
+
+The existing Group frame input adapter now also recognizes a sole ordinary
+uncaptioned native Video and a 100%-width Image with a native aspect ratio
+and automatic height. For explicit asymmetric, completely known px/rem
+padding, CSS bounds the circular inner radius by the largest inset;
+this is a conservative bound, not a claim of true concentricity when
+insets differ. Uniform padding keeps the existing exact relationship.
+Native margins, child borders, explicit image height, links, captions,
+lightbox, custom variants and configured Studio scroll video remain
+independent. No added wrappers, metadata, media editor or runtime
+measurement. Native Cover, Gallery, Featured Image and Media/Text
+keep their own dimensions, crop, focal point and responsive sources.
+The shared input fixtures verify qualification and fallback; installed
+WordPress and exact-revision Studio coexistence evidence is pending.

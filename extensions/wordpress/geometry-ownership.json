@@ -1,7 +1,7 @@
 {
   "version": 1,
   "baseline": "WordPress 6.9",
-  "status": "Incremental WordPress ownership proofs through Batch 12; Batch 13 component draft pending validation; not full compatibility",
+  "status": "WordPress ownership proofs through Batch 13; Batch 14 media increment draft pending validation; not full compatibility",
   "precedence": "Native resolved theme and user styles, then supported native local attributes; existing explicit CSS and native manual spacing remain escape hatches. Local profiles supply fallbacks.",
   "inputs": [
     {
@@ -52,12 +52,12 @@
       "property": "image width and radius",
       "source": "src/elements/media.css; src/styles/surfaces.css",
       "wp": "core/image width/height/aspectRatio/align/style.border",
-      "owner": "sole ordinary 100%-width uncropped unlinked uncaptioned image in flow group",
-      "units": "known shared inset px/rem",
-      "derived": "existing concentric radius expression; native intrinsic image sizing",
+      "owner": "sole ordinary 100%-width auto-height image or uncaptioned native Video in a flow Group",
+      "units": "known uniform or asymmetric px/rem insets; CSS max of all sides; zero supported",
+      "derived": "existing source inner media radius, bounded by the largest actual intervening inset; native intrinsic image sizing",
       "reset": "remove image override or frame qualification",
-      "fallback": "caption/link/lightbox/custom border/variant/global border retain native behavior",
-      "test": "concentric frame and explicit image radius"
+      "fallback": "caption/link/lightbox/custom border/variant/global border/child padding or margin, explicit image height, independently animated media retain native ownership",
+      "test": "shared PHP/JS input cases and installed WordPress media cases (pending)"
     },
     {
       "property": "typography",
@@ -102,6 +102,17 @@
       "reset": "remove qualification or explicit native values; inherited native style remains",
       "fallback": "expandable search, unsupported composite corners, nested list global border, individual corners, custom variants, and arbitrary CSS stay native; existing navigation/pagination/social rules unchanged",
       "test": "shared PHP/JS fixtures, generated-source parity and installed WordPress geometry checks; final evidence pending"
+    },
+    {
+      "property": "native media settings (Batch 14 draft)",
+      "source": "src/elements/media.css; src/styles/surfaces.css; extensions/wordpress/layout.css",
+      "wp": "core/image, core/video, core/cover, core/gallery, core/post-featured-image, core/media-text native dimensions/crop/alignment/media-library attributes",
+      "owner": "native media element or WordPress block layout owner; Studio owns animation",
+      "units": "native width, height, aspect ratio, fit, focal point, responsive source attributes",
+      "derived": "native CSS intrinsic sizing; qualified sole media frame uses existing source formula",
+      "reset": "remove native explicit override; keep native markup and intrinsic defaults",
+      "fallback": "captions, linked media, explicit child spacing, unknown/elliptical corner values and animated video remain independent; do not infer gallery or Cover shared corners",
+      "test": "shared normalization; installed media and separate exact-revision Studio coexistence tests pending"
     }
   ],
   "otherOwnership": [

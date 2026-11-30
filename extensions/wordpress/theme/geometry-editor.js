@@ -26,10 +26,25 @@
         const width=['none','hidden'].includes(kind)?'0px':length(b.width??(button?'var(--border-width)':null),button?['var(--border-width)']:[]);
         return radius!==null&&width!==null?[radius,width]:null;
     }
-    function uniformPadding(padding) {
+    function mediaInset(padding) {
         if (!padding||typeof padding!=='object') return length(padding);
         const values=['top','right','bottom','left'].map(k=>length(padding[k]));
-        return !values.includes(null)&&new Set(values).size===1?values[0]:null;
+        if (values.includes(null)) return null;
+        const unique=[...new Set(values)];
+        return unique.length===1?unique[0]:'max('+unique.join(', ')+')';
+    }
+    function mediaEligible(child,globals) {
+        const name=child.name, a=child.attrs||{};
+        if (!['core/image','core/video'].includes(name)||!ordinary(a)||
+            String(a.caption||'').trim()||a.href||a.lightbox?.enabled) return false;
+        const style=merge(globals[name==='core/image'?'image':'video'],a.style);
+        if (Object.keys(style.border||{}).length||Object.keys(style.spacing?.margin||{}).length||
+            Object.keys(style.spacing?.padding||{}).length||
+            typeof style.spacing?.margin==='number'&&style.spacing.margin!==0||
+            typeof style.spacing?.padding==='number'&&style.spacing.padding!==0) return false;
+        if (name==='core/image') return a.width==='100%'&&!a.height&&['','none'].includes(a.linkDestination??'');
+        return !a.gasVideoScrollEnabled&&!a.gmsVideoScrollEnabled&&
+            !Object.keys(a.gasVideoScroll||{}).length&&!Object.keys(a.gmsVideoScroll||{}).length;
     }
     function ordinary(a) {
         return !a.className&&!a.align&&!(a.metadata?.bindings&&Object.keys(a.metadata.bindings).length);
@@ -94,17 +109,12 @@
         const style=merge(globals.group,local), b=border(style,false);
         if (!b||(!attrs.backgroundColor&&!style.color?.background)||!children.length) return {};
         const p=style.spacing?.padding??null;
-        const inset=p===null?schema.surfaceInset:uniformPadding(p);
+        const inset=p===null?schema.surfaceInset:mediaInset(p);
         const frame={'--_uibms-wp-frame-radius':b[0],'--_uibms-wp-frame-border':b[1],'--_uibms-wp-frame-inset':inset};
         if (children.every(c=>['core/paragraph','core/heading','core/list','core/quote'].includes(c.name))&&p===null) {
             return {...frame,'padding-top':inset,'padding-bottom':inset,'padding-left':schema.groupRail,'padding-right':schema.groupRail};
         }
-        if (children.length!==1||children[0].name!=='core/image'||inset===null) return {};
-        const image=children[0].attrs||{};
-        if (!ordinary(image)||image.width!=='100%'||image.height||image.aspectRatio||
-            String(image.caption||'').trim()||image.href||image.lightbox?.enabled||
-            Object.keys(image.style?.border||{}).length||Object.keys(globals.image?.border||{}).length||
-            layout!=='default') return {};
+        if (children.length!==1||inset===null||layout!=='default'||!mediaEligible(children[0],globals)) return {};
         frame['--_uibms-wp-media-radius']=schema.imageRadius;
         if (p===null) for (const side of ['top','right','bottom','left']) frame['padding-'+side]=inset;
         return frame;

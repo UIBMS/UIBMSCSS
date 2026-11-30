@@ -43,9 +43,11 @@ module.exports = ({ src, read, theme, base }) => {
     lists.walkRules(rule => { if (rule.selector === ':where(ul, ol)') list = rule; });
     assert.ok(list, 'Review native list indentation');
     const listRail = 'calc(' + groupRail + ' + ' + decl(list,'padding-inline-start') + ')';
-    // Select only the runtime-qualified sole image frame, not all images.
-    // The style property is a private generated input, not a saved attribute.
-    theme.styles.css += '.wp-block-group[style*="--_uibms-wp-media-radius"] > .wp-block-image img{border-radius:var(--_uibms-wp-media-radius);}';
+    // Select only a runtime-qualified sole native media frame. The style
+    // property is a private generated input, not a saved block attribute.
+    // Native image/video dimensions, fit, responsive sources and controls
+    // remain untouched. No selector targets Cover backgrounds or Studio.
+    theme.styles.css += '.wp-block-group[style*="--_uibms-wp-media-radius"] > .wp-block-image img,.wp-block-group[style*="--_uibms-wp-media-radius"] > .wp-block-video video{border-radius:var(--_uibms-wp-media-radius);}';
     return {
         version: 1,
         buttonRail: rail,
