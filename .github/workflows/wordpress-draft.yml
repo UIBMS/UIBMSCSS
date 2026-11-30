@@ -10,6 +10,7 @@ on:
       - 'examples/wordpress.html'
       - 'tests/wordpress.py'
       - 'tests/wordpress-theme.py'
+      - 'tests/wordpress-appearance.py'
       - 'tests/wordpress-blocks.js'
       - 'tests/wordpress-inventory.php'
       - '.github/workflows/wordpress-draft.yml'
@@ -99,6 +100,7 @@ jobs:
           npm --prefix tools install --no-audit --no-fund
           npm --prefix tools run test:wordpress
           php -l extensions/wordpress/generated/uibms-reference/functions.php
+          php -l extensions/wordpress/generated/uibms-reference/appearance.php
           cd extensions/wordpress/generated
           zip -qr uibms-reference.zip uibms-reference
       - uses: actions/upload-artifact@v4
@@ -153,7 +155,9 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
       - name: Verify the actual WordPress frontend and Gutenberg editor
-        run: python tests/wordpress-theme.py
+        run: |
+          python tests/wordpress-theme.py
+          python tests/wordpress-appearance.py
       - name: Preserve WordPress integration diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

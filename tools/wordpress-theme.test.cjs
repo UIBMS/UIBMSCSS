@@ -69,4 +69,29 @@ for (const file of ['style.css','functions.php','templates/index.html','template
 }
 assert.ok(!fs.existsSync(path.join(dir,'theme.base.json')));
 assert.match(read('functions.php'),/enqueue_block_assets/);
-console.log('Reference theme generation, token parity, editor scope and packaging checks passed.');
+const schema = JSON.parse(read('appearance.json'));
+const {profiles} = require(path.join(root,'website/src/lib/config.mjs'));
+assert.equal(Object.keys(schema).length,8);
+for (const profile of profiles.filter(p=>p.key!=='material')) {
+    const entry = schema[profile.key];
+    assert.equal(entry.default, profile.default);
+    assert.ok(entry.options[entry.default]);
+    for (const [value, css] of Object.entries(entry.options)) {
+        assert.ok(profile.values.includes(value));
+        for (const mode of ['frontend','editor']) {
+            const ast = postcss.parse(css[mode]);
+            assert.ok(ast.nodes.every(n=>n.type==='atrule'&&n.name==='layer'&&n.params==='configuration'));
+            ast.walkRules(rule => {
+                assert.ok(rule.selector.startsWith(mode==='frontend'?':where(:root:':':where(.editor-styles-wrapper'));
+                assert.ok(rule.selector.includes(':not([data-'+profile.key+'])'));
+            });
+            ast.walkDecls(d=>assert.ok(!d.important));
+        }
+    }
+}
+assert.equal(Object.keys(schema.palette.options).length,9);
+assert.ok(schema.density.options.auto.frontend.includes('pointer: coarse'));
+assert.ok(schema.effects.options.none.editor.includes('--signature-time:0ms'));
+assert.ok(schema.typography.options.editorial.frontend.includes('Georgia'));
+assert.ok(read('appearance.php').includes('register_setting'));
+console.log('Reference theme generation, token parity, editor scope, appearance schema and packaging checks passed.');

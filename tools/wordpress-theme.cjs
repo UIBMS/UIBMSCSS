@@ -106,5 +106,7 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     fs.writeFileSync(path.join(assets, 'uibms.wordpress.min.css'), adapter);
     fs.writeFileSync(path.join(assets, 'uibms.editor.min.css'), editorBundle(editorCore));
     fs.writeFileSync(path.join(assets, 'uibms.wordpress.editor.min.css'), editorBundle(editorAdapter));
+    const appearance = require('./wordpress-appearance.cjs')({ root, src, read });
+    fs.writeFileSync(path.join(destination, 'appearance.json'), JSON.stringify(appearance, null, 2) + '\n');
     fs.copyFileSync(path.join(root, 'LICENSE'), path.join(destination, 'LICENSE'));
 };

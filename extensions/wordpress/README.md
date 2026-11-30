@@ -184,3 +184,22 @@ preserved. Tests exercise real frontend/editor search style parity, 320px
 reflow, RTL and increased root type size, keyboard focus and default action
 text contrast. These checks are selected regression scenarios, not a WCAG
 AAA conformance audit or a real-device browser matrix.
+
+
+## Batch 7 — Site-wide appearance settings
+
+The reference theme includes Appearance → UIBMS Appearance, using native
+WordPress settings and capability/nonce enforcement. Eight independent
+maintained profiles (theme, palette, density, shape, border, shadow,
+typography, effects) persist in the theme's namespaced option. Choices and
+defaults are derived from the documentation's profile catalogue and the
+maintained CSS source. Build-generated configuration-layer declarations
+apply to the public root and the editor canvas, without injecting runtime
+JavaScript or accepting arbitrary CSS through the settings form. Root-level
+explicit data attributes and ordinary local contexts remain authoritative.
+Save then reload the website/editor; this is not a live preview panel.
+WordPress Global Styles remains available for explicit custom block
+typography, color and supported spacing controls. The web Theme Customizer
+still exports custom CSS for developer-managed integrations. Liquid Silicone
+and the experimental documentation-only palettes are intentionally not
+included in this reference theme. No second design system or new attributes.

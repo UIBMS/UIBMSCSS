@@ -4,6 +4,7 @@
  * remain registered; UIBMS is the visual baseline, not a replacement editor.
  */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/appearance.php';
 
 function uibms_reference_enqueue_css() {
     // enqueue_block_assets also reaches the parent editor document. Use
@@ -21,6 +22,7 @@ function uibms_reference_enqueue_css() {
         array(),
         (string) filemtime( $directory . $core )
     );
+    wp_add_inline_style( 'uibms-reference-core', uibms_reference_appearance_css( $editor ) );
     wp_enqueue_style(
         'uibms-reference-wordpress',
         get_theme_file_uri( 'assets/css/' . $adapter ),
