@@ -342,6 +342,9 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
             'padding-left' => $schema['groupRail'], 'padding-right' => $schema['groupRail'],
         ) );
     }
+    if ( null === $padding && array_intersect( array_column( $children, 'name' ), array( 'core/paragraph', 'core/heading', 'core/list', 'core/quote' ) ) ) {
+        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false );
+    }
     if ( count( $children ) !== 1 || null === $inset ||
         'default' !== ( $attrs['layout']['type'] ?? 'default' ) ||
         ! uibms_reference_geometry_media_eligible( $children[0], $globals ) ) {
