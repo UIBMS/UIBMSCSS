@@ -80,8 +80,8 @@ with sync_playwright() as p:
         global_id=editor.evaluate("""async ()=>{
             const themes=await wp.apiFetch({path:'/wp/v2/themes?status=active'});
             if(themes.length!==1) throw Error('Expected exactly one active theme');
-            const links=themes[0]._links?.['https://api.w.org/user-global-styles'];
-            if(!links?.length) throw Error('Active theme has no Global Styles link');
+            const links=themes[0]._links?.['wp:user-global-styles'] ?? themes[0]._links?.['https://api.w.org/user-global-styles'];
+            if(!links?.length) throw Error('Active theme has no Global Styles link: '+JSON.stringify(Object.keys(themes[0]._links||{})));
             const data=await wp.apiFetch({url:links[0].href});
             if(!Number.isInteger(data.id)) throw Error('Missing active Global Styles ID');
             return data.id;
