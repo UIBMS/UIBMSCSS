@@ -1,0 +1,97 @@
+/* Assert the generated theme is a reproducible bridge, not a CSS fork. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const postcss = require('postcss');
+const root = path.resolve(__dirname, '..');
+const dir = path.join(root,'extensions/wordpress/generated/uibms-reference');
+const read = file => fs.readFileSync(path.join(dir,file),'utf8');
+const theme = JSON.parse(read('theme.json'));
+const native = postcss.parse(fs.readFileSync(path.join(root,'src/elements/buttons.css'),'utf8'));
+let base;
+native.walkRules(rule => {
+    if (!base && rule.selector.startsWith(':where(button, input:is(') &&
+        rule.nodes.some(n => n.type === 'decl' && n.prop === 'padding')) {
+        base = Object.fromEntries(rule.nodes.filter(n => n.type === 'decl').map(n => [n.prop,n.value]));
+    }
+});
+const button = theme.styles.elements.button;
+assert.equal(theme.version,3);
+assert.equal(theme.settings.layout.contentSize, '42rem');
+assert.equal(theme.settings.useRootPaddingAwareAlignments, true);
+assert.equal(theme.styles.spacing.padding.left, 'var(--space)');
+assert.equal(theme.styles.spacing.padding.right, 'var(--space)');
+const pagination = postcss.parse(fs.readFileSync(path.join(root,'extensions/engines/components/pagination.css'),'utf8'));
+let pageLink, pageItem;
+pagination.walkRules(rule => {
+    const decls = Object.fromEntries(rule.nodes.filter(n => n.type === 'decl').map(n => [n.prop,n.value]));
+    if (rule.selector === '& > :where(ul) > :where(li) > :where(:is(a[href],button,span))') pageLink = decls;
+    if (rule.selector === '& > :where(ul) > :where(li)') pageItem = decls;
+});
+assert.ok(pageLink && pageItem);
+for (const name of ['core/query-pagination', 'core/comments-pagination']) {
+    assert.equal(theme.styles.blocks[name].elements.link.color.text, pageLink.color);
+    assert.equal(theme.styles.blocks[name].elements.link.typography.textDecoration, pageLink['text-decoration']);
+}
+const preview = postcss.parse(theme.styles.css);
+preview.walkRules(rule => {
+    assert.ok(rule.selector.includes('[data-type="core/query-pagination-numbers"]') || rule.selector.includes('.wp-block-search__'));
+});
+assert.equal(preview.nodes[0].nodes[0].value, pageItem.margin);
+assert.equal(preview.nodes[1].nodes[0].value, pageLink['text-decoration']);
+assert.ok(theme.styles.css.includes('min-inline-size:min(100%, var(--target-size))'));
+assert.ok(theme.styles.css.includes('.wp-block-search__inside-wrapper:focus-within'));
+assert.ok(!theme.styles.css.includes('!important'));
+assert.equal(theme.styles.color.background,'var(--color-background)');
+assert.equal(theme.styles.spacing.blockGap,'var(--space)');
+assert.equal(button.border.radius,base['border-radius']);
+assert.equal(button.spacing.padding.left,base['padding-inline']);
+assert.equal(button.spacing.padding.right,base['padding-inline']);
+assert.equal(button.typography.fontWeight,base['font-weight']);
+assert.ok(button[':hover'].color.background.includes('--_uibms-hover-strength'));
+assert.ok(button[':active'].color.background.includes('--_uibms-press-strength'));
+assert.equal(read('assets/css/uibms.min.css'),fs.readFileSync(path.join(root,'dist/uibms.min.css'),'utf8'));
+assert.equal(read('assets/css/uibms.wordpress.min.css'),fs.readFileSync(path.join(dir,'../uibms.wordpress.min.css'),'utf8'));
+for (const name of ['uibms.editor.min.css','uibms.wordpress.editor.min.css']) {
+    const ast = postcss.parse(read('assets/css/'+name));
+    let scopes=0;
+    ast.walkAtRules('scope',rule => { assert.ok(rule.params.includes('.editor-styles-wrapper')); scopes++; });
+    assert.ok(scopes > 0);
+    ast.walkRules(rule => {
+        if (rule.parent.type === 'atrule' && rule.parent.name === 'keyframes') return;
+        let parent=rule.parent, scoped=false;
+        while(parent) { if(parent.type==='atrule'&&parent.name==='scope') scoped=true; parent=parent.parent; }
+        assert.ok(scoped, 'Editor styling must remain inside canvas: '+rule.selector);
+    });
+}
+for (const file of ['style.css','functions.php','templates/index.html','templates/page.html','templates/single.html','parts/header.html','parts/footer.html','LICENSE']) {
+    assert.ok(read(file).length > 0, file);
+}
+assert.ok(!fs.existsSync(path.join(dir,'theme.base.json')));
+assert.match(read('functions.php'),/enqueue_block_assets/);
+const schema = JSON.parse(read('appearance.json'));
+const {profiles} = require(path.join(root,'website/src/lib/config.mjs'));
+assert.equal(Object.keys(schema).length,8);
+for (const profile of profiles.filter(p=>p.key!=='material')) {
+    const entry = schema[profile.key];
+    assert.equal(entry.default, profile.default);
+    assert.ok(entry.options[entry.default]);
+    for (const [value, css] of Object.entries(entry.options)) {
+        assert.ok(profile.values.includes(value));
+        for (const mode of ['frontend','editor']) {
+            const ast = postcss.parse(css[mode]);
+            assert.ok(ast.nodes.every(n=>n.type==='atrule'&&n.name==='layer'&&n.params==='configuration'));
+            ast.walkRules(rule => {
+                assert.ok(rule.selector.startsWith(mode==='frontend'?':where(:root:':':where(.editor-styles-wrapper'));
+                assert.ok(rule.selector.includes(':not([data-'+profile.key+'])'));
+            });
+            ast.walkDecls(d=>assert.ok(!d.important));
+        }
+    }
+}
+assert.equal(Object.keys(schema.palette.options).length,9);
+assert.ok(schema.density.options.auto.frontend.includes('pointer: coarse'));
+assert.ok(schema.effects.options.none.editor.includes('--signature-time:0ms'));
+assert.ok(schema.typography.options.editorial.frontend.includes('Georgia'));
+assert.ok(read('appearance.php').includes('register_setting'));
+console.log('Reference theme generation, token parity, editor scope, appearance schema and packaging checks passed.');

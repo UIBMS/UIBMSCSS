@@ -153,3 +153,41 @@ for (const [name, css] of files) {
 }
 fs.writeFileSync(path.join(dist, 'manifest.json'), JSON.stringify({ coreModules: seen.size, optionalModules: extensions.length, files: sizes }, null, 2) + '\n');
 console.log(`Generated ${files.size} stylesheets (${seen.size} core modules, ${extensions.length} optional modules).`);
+
+// Experimental integrations are intentionally excluded from core/full release
+// manifests until their independent compatibility and release gates are approved.
+if (process.argv.includes('--wordpress-draft')) {
+    const wordpress = require('./wordpress.cjs')({ read, src, postcss, selectors, header });
+    const output = path.join(root, 'extensions', 'wordpress', 'generated');
+    fs.mkdirSync(output, { recursive: true });
+    for (const [name, ast] of [['uibms.wordpress', wordpress], ['uibms.wordpress.scoped', scoped(wordpress)]]) {
+        fs.writeFileSync(path.join(output, name + '.css'), serialize(ast, false));
+        fs.writeFileSync(path.join(output, name + '.min.css'), serialize(ast, true));
+    }
+    // Test-only comparator: use the same scope compiler for the native
+    // pagination source so scope proximity cannot bias the parity assertion.
+    const reference = header();
+    const referenceSource = read(path.join(root, 'extensions/engines/components/pagination.css'));
+    for (const node of referenceSource.nodes) {
+        if (node.type === 'comment') continue;
+        if (node.type === 'atrule' && node.name === 'layer') reference.append(node.clone());
+        else if (node.type === 'atrule' && node.name === 'media') {
+            const preferences = postcss.atRule({ name: 'layer', params: 'preferences', nodes: [] });
+            preferences.append(node.clone());
+            reference.append(preferences);
+        } else throw Error('Review native pagination test reference');
+    }
+    const testFixtures = path.join(output, 'test-fixtures');
+    fs.mkdirSync(testFixtures, { recursive: true });
+    fs.writeFileSync(path.join(testFixtures, 'pagination.min.css'), serialize(reference, true));
+    fs.writeFileSync(path.join(testFixtures, 'pagination.scoped.min.css'), serialize(scoped(reference), true));
+    require('./wordpress-theme.cjs')({
+        root, src, read, serialize, output,
+        core: files.get('uibms.min.css'),
+        adapter: serialize(wordpress, true),
+        editorCore: scoped(core),
+        editorAdapter: scoped(wordpress),
+        scope
+    });
+    console.log('Generated four experimental WordPress stylesheets and the reference theme (not part of the core distributions).');
+}

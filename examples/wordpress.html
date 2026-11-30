@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-theme="auto" data-density="compact" data-shape="soft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UIBMS WordPress compatibility draft</title>
+  <link rel="stylesheet" href="../dist/uibms.min.css">
+  <link rel="stylesheet" href="../extensions/wordpress/generated/uibms.wordpress.min.css">
+</head>
+<body>
+  <main class="container">
+    <h1>WordPress compatibility draft</h1>
+    <p>Saved Gutenberg markup, without a WordPress theme's competing styles.</p>
+    <section>
+      <h2>Buttons</h2>
+      <div class="wp-block-buttons">
+        <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#details">Read more</a></div>
+        <div class="wp-block-button"><button class="wp-block-button__link wp-element-button" type="button">Native button</button></div>
+      </div>
+      <h2>Contextual geometry</h2>
+      <div data-density="spacious" data-shape="organic" dir="rtl">
+        <div class="wp-block-buttons">
+          <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#details">Read more about the project</a></div>
+          <div class="wp-block-button"><button class="wp-block-button__link wp-element-button" type="button">Native button</button></div>
+        </div>
+      </div>
+      <h2>WordPress block catalogue</h2>
+      <p>Native controls and mapped block wrappers. WordPress retains its own runtime and layout-specific CSS in an actual installation.</p>
+      <div class="wp-block-file"><a href="#details">Document</a> <a class="wp-block-file__button wp-element-button" href="#details">Download</a></div>
+      <form class="wp-block-search wp-block-search__button-outside">
+        <label for="search">Search posts</label>
+        <div class="wp-block-search__inside-wrapper"><input class="wp-block-search__input" type="search" id="search" name="s"><button class="wp-block-search__button" type="submit">Search</button></div>
+      </form>
+      <nav class="wp-block-query-pagination" aria-label="Pagination">
+        <a class="wp-block-query-pagination-previous" href="#details">Previous</a>
+        <div class="wp-block-query-pagination-numbers"><span class="page-numbers current" aria-current="page">1</span><a class="page-numbers" href="#details">2</a><a class="page-numbers" href="#details">3</a></div>
+        <a class="wp-block-query-pagination-next" href="#details">Next</a>
+      </nav>
+      <ul class="wp-block-post-template"><li><h3>First post</h3><p>Post excerpt.</p></li><li><h3>Second post</h3><p>Post excerpt.</p></li></ul>
+      <h2>Native details and table</h2>
+      <details class="wp-block-details" id="details">
+        <summary>More information</summary>
+        <p>Native disclosure uses the UIBMS core.</p>
+      </details>
+      <figure class="wp-block-table">
+        <table>
+          <thead><tr><th scope="col">Component</th><th scope="col">Source</th></tr></thead>
+          <tbody><tr><td>Button</td><td>Generated selector alias</td></tr><tr><td>Table</td><td>Native semantic HTML</td></tr></tbody>
+        </table>
+        <figcaption>WordPress block wrappers preserve their content.</figcaption>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>

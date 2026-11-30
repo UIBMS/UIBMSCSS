@@ -1,0 +1,543 @@
+{
+  "wordpress": "6.9",
+  "source": "https://github.com/WordPress/WordPress/blob/6.9/wp-includes/blocks/blocks-json.php",
+  "scope": "Shipped metadata, not plugin-only or editor experimental blocks. Mapping status is not a blanket compatibility certification.",
+  "blocks": {
+    "core/accordion": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/accordion-heading": {
+      "mode": "structural",
+      "detail": "Neutral native toggle, no framework accent fill or movement; native heading and WordPress Interactivity API retained.",
+      "selectors": [
+        ".wp-block-accordion-heading__toggle"
+      ]
+    },
+    "core/accordion-item": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/accordion-panel": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/archives": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/audio": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/avatar": {
+      "mode": "native",
+      "detail": "Native image and figure rules, preserve WordPress media size/ratio/link customization."
+    },
+    "core/block": {
+      "mode": "nonvisual",
+      "detail": "Editor/control-flow/composition block, not a visual UIBMS component; its rendered children retain their own styling."
+    },
+    "core/button": {
+      "mode": "projected",
+      "detail": "Native button declarations, geometry, interactions and preferences; anchor/editable representation.",
+      "selectors": [
+        ".wp-block-button__link"
+      ]
+    },
+    "core/buttons": {
+      "mode": "projected",
+      "detail": "Native cluster fallback only in the absence of a WordPress layout.",
+      "selectors": [
+        ".wp-block-buttons"
+      ]
+    },
+    "core/calendar": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/categories": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/code": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/column": {
+      "mode": "structural",
+      "detail": "Preserve WordPress column widths, layout, gallery crop and author-selected media proportions; allow direct children to shrink.",
+      "selectors": [
+        ".wp-block-columns",
+        ".wp-block-column",
+        ".wp-block-gallery",
+        ".wp-block-media-text"
+      ]
+    },
+    "core/columns": {
+      "mode": "structural",
+      "detail": "Preserve WordPress column widths, layout, gallery crop and author-selected media proportions; allow direct children to shrink.",
+      "selectors": [
+        ".wp-block-columns",
+        ".wp-block-column",
+        ".wp-block-gallery",
+        ".wp-block-media-text"
+      ]
+    },
+    "core/comment-author-name": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/comment-content": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/comment-date": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/comment-edit-link": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/comment-reply-link": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/comment-template": {
+      "mode": "structural",
+      "detail": "Native semantic list, without list markers/indentation on a collection wrapper; preserve query grid/list and comment nesting.",
+      "selectors": [
+        ".wp-block-post-template",
+        ".wp-block-term-template",
+        ".wp-block-comment-template"
+      ]
+    },
+    "core/comments": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/comments-pagination": {
+      "mode": "projected",
+      "detail": "Existing optional UIBMS pagination component adapted to native direct links and page-number wrappers. WordPress owns page URLs, query and interactivity.",
+      "selectors": [
+        ".wp-block-query-pagination",
+        ".wp-block-comments-pagination"
+      ]
+    },
+    "core/comments-pagination-next": {
+      "mode": "projected",
+      "detail": "Existing UIBMS pagination component, direct previous/next link.",
+      "selectors": [
+        ".wp-block-query-pagination-next",
+        ".wp-block-query-pagination-previous",
+        ".wp-block-comments-pagination-next",
+        ".wp-block-comments-pagination-previous"
+      ]
+    },
+    "core/comments-pagination-numbers": {
+      "mode": "projected",
+      "detail": "Existing UIBMS pagination number row, current-page states and target geometry.",
+      "selectors": [
+        ".wp-block-query-pagination-numbers",
+        ".wp-block-comments-pagination-numbers"
+      ]
+    },
+    "core/comments-pagination-previous": {
+      "mode": "projected",
+      "detail": "Existing UIBMS pagination component, direct previous/next link.",
+      "selectors": [
+        ".wp-block-query-pagination-next",
+        ".wp-block-query-pagination-previous",
+        ".wp-block-comments-pagination-next",
+        ".wp-block-comments-pagination-previous"
+      ]
+    },
+    "core/comments-title": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/cover": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/details": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/embed": {
+      "mode": "external",
+      "detail": "External/author-provided or specialized content; native surrounding HTML only. Keep embed, HTML, math renderer or shortcode behavior and styles."
+    },
+    "core/file": {
+      "mode": "projected",
+      "detail": "Native button alias for the download action; file name remains a normal link; preview remains WordPress-owned.",
+      "selectors": [
+        ".wp-block-file__button"
+      ]
+    },
+    "core/footnotes": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/freeform": {
+      "mode": "legacy",
+      "detail": "Compatibility only: preserve legacy markup and native descendants; no new legacy selectors or behavior."
+    },
+    "core/gallery": {
+      "mode": "structural",
+      "detail": "Preserve WordPress column widths, layout, gallery crop and author-selected media proportions; allow direct children to shrink.",
+      "selectors": [
+        ".wp-block-columns",
+        ".wp-block-column",
+        ".wp-block-gallery",
+        ".wp-block-media-text"
+      ]
+    },
+    "core/group": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/heading": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/home-link": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/html": {
+      "mode": "external",
+      "detail": "External/author-provided or specialized content; native surrounding HTML only. Keep embed, HTML, math renderer or shortcode behavior and styles."
+    },
+    "core/image": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/latest-comments": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/latest-posts": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/legacy-widget": {
+      "mode": "legacy",
+      "detail": "Compatibility only: preserve legacy markup and native descendants; no new legacy selectors or behavior."
+    },
+    "core/list": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/list-item": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/loginout": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/math": {
+      "mode": "external",
+      "detail": "External/author-provided or specialized content; native surrounding HTML only. Keep embed, HTML, math renderer or shortcode behavior and styles."
+    },
+    "core/media-text": {
+      "mode": "structural",
+      "detail": "Preserve WordPress column widths, layout, gallery crop and author-selected media proportions; allow direct children to shrink.",
+      "selectors": [
+        ".wp-block-columns",
+        ".wp-block-column",
+        ".wp-block-gallery",
+        ".wp-block-media-text"
+      ]
+    },
+    "core/missing": {
+      "mode": "nonvisual",
+      "detail": "Editor/control-flow/composition block, not a visual UIBMS component; its rendered children retain their own styling."
+    },
+    "core/more": {
+      "mode": "nonvisual",
+      "detail": "Editor/control-flow/composition block, not a visual UIBMS component; its rendered children retain their own styling."
+    },
+    "core/navigation": {
+      "mode": "structural",
+      "detail": "Navigation list normalization and neutral toggle controls; no replacement submenu/overlay behavior.",
+      "selectors": [
+        ".wp-block-navigation",
+        ".wp-block-navigation__submenu-icon"
+      ]
+    },
+    "core/navigation-link": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/navigation-submenu": {
+      "mode": "structural",
+      "detail": "Navigation list normalization and neutral toggle controls; no replacement submenu/overlay behavior.",
+      "selectors": [
+        ".wp-block-navigation",
+        ".wp-block-navigation__submenu-icon"
+      ]
+    },
+    "core/nextpage": {
+      "mode": "nonvisual",
+      "detail": "Editor/control-flow/composition block, not a visual UIBMS component; its rendered children retain their own styling."
+    },
+    "core/page-list": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/page-list-item": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/paragraph": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/pattern": {
+      "mode": "nonvisual",
+      "detail": "Editor/control-flow/composition block, not a visual UIBMS component; its rendered children retain their own styling."
+    },
+    "core/post-author": {
+      "mode": "legacy",
+      "detail": "Compatibility only: preserve legacy markup and native descendants; no new legacy selectors or behavior."
+    },
+    "core/post-author-biography": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/post-author-name": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/post-comments-count": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/post-comments-form": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/post-comments-link": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/post-content": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/post-date": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/post-excerpt": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/post-featured-image": {
+      "mode": "native",
+      "detail": "Native image and figure rules, preserve WordPress media size/ratio/link customization."
+    },
+    "core/post-navigation-link": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/post-template": {
+      "mode": "structural",
+      "detail": "Native semantic list, without list markers/indentation on a collection wrapper; preserve query grid/list and comment nesting.",
+      "selectors": [
+        ".wp-block-post-template",
+        ".wp-block-term-template",
+        ".wp-block-comment-template"
+      ]
+    },
+    "core/post-terms": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/post-time-to-read": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/post-title": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/preformatted": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/pullquote": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/query": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/query-no-results": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/query-pagination": {
+      "mode": "projected",
+      "detail": "Existing optional UIBMS pagination component adapted to native direct links and page-number wrappers. WordPress owns page URLs, query and interactivity.",
+      "selectors": [
+        ".wp-block-query-pagination",
+        ".wp-block-comments-pagination"
+      ]
+    },
+    "core/query-pagination-next": {
+      "mode": "projected",
+      "detail": "Existing UIBMS pagination component, direct previous/next link.",
+      "selectors": [
+        ".wp-block-query-pagination-next",
+        ".wp-block-query-pagination-previous",
+        ".wp-block-comments-pagination-next",
+        ".wp-block-comments-pagination-previous"
+      ]
+    },
+    "core/query-pagination-numbers": {
+      "mode": "projected",
+      "detail": "Existing UIBMS pagination number row, current-page states and target geometry.",
+      "selectors": [
+        ".wp-block-query-pagination-numbers",
+        ".wp-block-comments-pagination-numbers"
+      ]
+    },
+    "core/query-pagination-previous": {
+      "mode": "projected",
+      "detail": "Existing UIBMS pagination component, direct previous/next link.",
+      "selectors": [
+        ".wp-block-query-pagination-next",
+        ".wp-block-query-pagination-previous",
+        ".wp-block-comments-pagination-next",
+        ".wp-block-comments-pagination-previous"
+      ]
+    },
+    "core/query-title": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/query-total": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/quote": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/read-more": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/rss": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/search": {
+      "mode": "structural",
+      "detail": "Native inputs/buttons and label semantics; normal search row fallback; inside and expandable search retain WordPress layout and behavior.",
+      "selectors": [
+        ".wp-block-search__inside-wrapper",
+        ".wp-block-search__input"
+      ]
+    },
+    "core/separator": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/shortcode": {
+      "mode": "external",
+      "detail": "External/author-provided or specialized content; native surrounding HTML only. Keep embed, HTML, math renderer or shortcode behavior and styles."
+    },
+    "core/site-logo": {
+      "mode": "native",
+      "detail": "Native image and figure rules, preserve WordPress media size/ratio/link customization."
+    },
+    "core/site-tagline": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/site-title": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/social-link": {
+      "mode": "structural",
+      "detail": "Preserve the native icon/link, brand color, label and WordPress variant; minimum interactive target.",
+      "selectors": [
+        ".wp-block-social-link"
+      ]
+    },
+    "core/social-links": {
+      "mode": "projected",
+      "detail": "Native cluster fallback and semantic list normalization; native branded style and layout controls stay authoritative.",
+      "selectors": [
+        ".wp-block-social-links"
+      ]
+    },
+    "core/spacer": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/table": {
+      "mode": "structural",
+      "detail": "Native table/figure/caption; scroll overflow belongs to the figure wrapper.",
+      "selectors": [
+        ".wp-block-table"
+      ]
+    },
+    "core/tag-cloud": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/template-part": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/term-count": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/term-description": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/term-name": {
+      "mode": "native",
+      "detail": "Server-generated textual content, links or lists use the native UIBMS element defaults. WordPress owns content and taxonomy queries."
+    },
+    "core/term-template": {
+      "mode": "structural",
+      "detail": "Native semantic list, without list markers/indentation on a collection wrapper; preserve query grid/list and comment nesting.",
+      "selectors": [
+        ".wp-block-post-template",
+        ".wp-block-term-template",
+        ".wp-block-comment-template"
+      ]
+    },
+    "core/terms-query": {
+      "mode": "wordpress",
+      "detail": "Composition, layout or interactive structure remains WordPress-owned; native children inherit UIBMS. No blind mapping to a card, grid, dialog or disclosure."
+    },
+    "core/text-columns": {
+      "mode": "legacy",
+      "detail": "Compatibility only: preserve legacy markup and native descendants; no new legacy selectors or behavior."
+    },
+    "core/verse": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/video": {
+      "mode": "native",
+      "detail": "Native semantic document content; existing core typography, links, lists, technical and media rules, no duplicate mapping."
+    },
+    "core/widget-group": {
+      "mode": "legacy",
+      "detail": "Compatibility only: preserve legacy markup and native descendants; no new legacy selectors or behavior."
+    }
+  }
+}

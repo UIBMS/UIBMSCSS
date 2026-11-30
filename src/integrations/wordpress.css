@@ -1,0 +1,154 @@
+/* WordPress-only structural differences, not duplicate component styles.
+   The packager generates component aliases from the maintained native rules. */
+@layer defaults {
+
+    /* WordPress button links are anchors or editable elements. Keep their semantics,
+       but make the core button's min-block-size and padding effective. */
+    :where(:is(.wp-block-button__link, .wp-block-file__button, :is(.wp-block-search__button-outside, .wp-block-search__button-inside) .wp-block-search__button):not(button, input, [hidden])) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    /* The block adds a wrapper around each action. Let it shrink without
+       taking ownership of WordPress's explicit widths or alignment. */
+    :where(.wp-block-buttons > .wp-block-button) {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+
+    /* The table itself is styled by the native core table rules.
+       Its WordPress figure is the intrinsic overflow boundary. */
+    :where(.wp-block-table) {
+        max-inline-size: 100%;
+        overflow: auto;
+    }
+
+}
+
+@layer defaults {
+
+    /* WordPress collections are semantic lists but not prose lists. Do not
+       choose the grid, columns, widths, indentation of nested comments,
+       navigation visibility, or explicit author alignment for them. */
+    :where(.wp-block-post-template, .wp-block-term-template,
+        .wp-block-comment-template, .wp-block-social-links,
+        .wp-block-navigation__container, .wp-block-navigation__submenu-container) {
+        list-style: none;
+        padding-inline-start: 0;
+        margin-block: 0;
+    }
+
+    :where(.wp-block-post-template, .wp-block-term-template, .wp-block-social-links,
+        .wp-block-navigation__container, .wp-block-navigation__submenu-container):where(.is-layout-flex, .is-layout-grid) > :where(li) {
+        margin-block-start: 0;
+    }
+
+    /* Let layout owners shrink their children without prescribing a layout.
+       WordPress retains column ratios, wrapping, crop, and grid settings. */
+    :where(.wp-block-columns > .wp-block-column,
+        .wp-block-gallery > .wp-block-image,
+        .wp-block-media-text > :is(.wp-block-media-text__media, .wp-block-media-text__content),
+        .wp-block-post-template > li, .wp-block-term-template > li,
+        .wp-block-comment-template > li) {
+        min-inline-size: 0;
+    }
+
+    /* A search row is an intrinsic pair of native controls. Do not alter
+       WordPress's inside-button or expandable/hidden-search layout. */
+    :where(.wp-block-search:not(.wp-block-search__button-inside, .wp-block-search__button-only) .wp-block-search__inside-wrapper:not([hidden])) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: calc(var(--space) * 0.5);
+        max-inline-size: 100%;
+
+        & > :where(.wp-block-search__input) {
+            min-inline-size: min(100%, var(--target-size));
+            flex: 1 1 auto;
+        }
+
+        & > :where(.wp-block-search__button) {
+            flex: 0 1 auto;
+            margin-inline: 0;
+        }
+    }
+
+    /* Inside search is a composite field, not two shrinking action boxes.
+       Reserve a useful ten-character editing rail when space permits and
+       wrap the action to the next row rather than splitting its label.
+       The outer radius is bounded by the native concentric-frame rule;
+       sharp profiles stay sharp. WordPress retains its authored width,
+       explicit border/color styles and expandable-search behavior. */
+    :where(.wp-block-search__button-inside .wp-block-search__inside-wrapper:not([hidden])) {
+        --_uibms-search-inset: calc(var(--space) * 0.25);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--_uibms-search-inset);
+        max-inline-size: 100%;
+        padding: var(--_uibms-search-inset);
+        border: var(--border-width) solid var(--color-border-strong);
+        border-radius: min(calc(var(--radius) * 2), calc(var(--radius) + var(--_uibms-search-inset) + var(--border-width)));
+        background-color: var(--color-field);
+
+        & > :where(.wp-block-search__input) {
+            flex: 1 1 10ch;
+            min-inline-size: min(100%, max(10ch, var(--target-size)));
+            border: 0;
+            border-radius: var(--radius);
+            background-color: transparent;
+            padding-inline: max(calc(var(--space) * 0.75), var(--radius));
+        }
+
+        & > :where(.wp-block-search__button) {
+            flex: 0 0 auto;
+            max-inline-size: 100%;
+            margin-inline: 0;
+        }
+    }
+
+    /* Brand icons remain WordPress-owned. A link, not its surrounding li,
+       owns the accessible target. No replacement icon or brand color. */
+    :where(.wp-block-social-links .wp-block-social-link > :is(a[href], button.wp-block-social-link-anchor):not([hidden])) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: var(--target-size);
+        min-block-size: var(--target-size);
+    }
+
+}
+
+@layer features {
+
+    /* These native buttons reveal a menu or panel; they are not primary
+       actions. Keep WordPress state, visibility, icon placement, focus and
+       event handlers. Do not apply a decorative hover/press movement. */
+    :where(.wp-block-navigation :is(button.wp-block-navigation__submenu-icon,
+        button.wp-block-navigation-submenu__toggle,
+        button.wp-block-navigation__responsive-container-open,
+        button.wp-block-navigation__responsive-container-close),
+        button.wp-block-accordion-heading__toggle,
+        .wp-block-social-links .wp-block-social-link > button.wp-block-social-link-anchor) {
+        background-color: transparent;
+        color: inherit;
+        border-color: transparent;
+        box-shadow: none;
+        translate: none;
+        transition: none;
+    }
+
+    :where(button.wp-block-accordion-heading__toggle:not([hidden])) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        inline-size: 100%;
+        gap: calc(var(--space) * 0.5);
+        text-align: start;
+        font: inherit;
+    }
+
+}

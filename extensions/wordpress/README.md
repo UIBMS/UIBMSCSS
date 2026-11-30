@@ -1,0 +1,213 @@
+# UIBMS CSS — WordPress compatibility draft
+
+Status: experimental, not released or approved for production. No WordPress
+selectors are included in the standard or full core distributions. This is
+a CSS-only adapter, not a WordPress plugin or a new Gutenberg block library.
+
+## Next development phase
+
+See the [GEO-002 customization roadmap (batches 9–16)](ROADMAP.md).
+The plan is maintained in the repository and is not published on the
+public documentation website. Implementation remains pending.
+
+## Build and preview
+
+```sh
+npm --prefix tools install
+npm --prefix tools run test:wordpress
+```
+
+The existing native packager generates four experimental files under
+`extensions/wordpress/generated/`: `uibms.wordpress.css`,
+`uibms.wordpress.min.css`, `uibms.wordpress.scoped.css` and
+`uibms.wordpress.scoped.min.css`. The usual core packages are reproduced
+unchanged. Draft outputs are ignored by Git and excluded from the release
+manifest until the integration is approved. Open
+[the standalone HTML fixture](../../examples/wordpress.html) after building.
+
+Use matching global or scoped pairs, core first:
+
+```html
+<link rel="stylesheet" href="uibms.min.css">
+<link rel="stylesheet" href="uibms.wordpress.min.css">
+```
+
+Scoped adoption uses `uibms.scoped.min.css` and
+`uibms.wordpress.scoped.min.css` inside the existing `data-uibms` boundary.
+No new WordPress classes, runtime or geometry tokens are introduced.
+
+## Mapping inventory (batch 4)
+
+The [machine-readable catalogue](catalogue.json) classifies every **106** block
+metadata entry shipped by WordPress 6.9. It is checked against the installed
+version's `wp-includes/blocks/blocks-json.php` in CI. The categories describe
+styling ownership, not a claim that every variation was visually tested.
+
+| Category | Count | Meaning |
+| --- | ---: | --- |
+| Projected | 12 | Build-time aliases from native/optional UIBMS components |
+| Structural | 13 | Narrow wrapper, control role, or intrinsic layout adaptation |
+| Native | 55 | Semantic HTML covered by existing core rules |
+| WordPress | 12 | Native layouts and interactions retained; descendants use core |
+| External | 4 | External or arbitrary content; preserve its own renderer |
+| Legacy | 5 | Legacy/compatibility markup remains WordPress-owned |
+| Nonvisual | 5 | Editor/control-flow/composition block, not a new CSS component |
+
+The new mapped blocks include file downloads and both query and comments
+pagination. The pagination adapter projects the existing optional pagination
+component onto Gutenberg's native direct links and number wrappers; no
+duplicate geometry, native behavior changes or runtime dependencies.
+Search, social links, navigation, the 6.9 accordion heading and collection
+wrappers receive narrow, low-specificity structural adaptations. Column,
+gallery and media-text dimensions remain author/WordPress-owned. Ordinary
+Read More, post, comment and taxonomy links stay links, not action buttons.
+
+A selector projection retains the original declarations, cascade layer,
+conditional rules, nested states and GEO-002 mathematics. The adapter
+source adds only differences required by WordPress wrappers and anchor
+display. The core stays independent. WordPress owns block semantics,
+interactivity, navigation, user-selected widths and layouts.
+
+## Important integration boundary
+
+The CSS intentionally preserves the framework's existing low-specificity,
+layered cascade. WordPress core block styles, generated global styles
+(`theme.json`), theme styles and inline block overrides may take precedence
+over these defaults. Merely enqueueing both files in an arbitrary existing
+theme does **not** guarantee identical appearance to the standalone fixture.
+For headless output with no competing WordPress style defaults, the adapter
+can supply the initial baseline directly. In a WordPress theme, establish
+an explicit, tested theme.json/cascade integration that preserves structural
+block CSS and user customizations; do not strip the block library wholesale
+or force rules with !important.
+
+Native outline and other block variants, broader editor/frontend parity, and
+additional theme/plugin compatibility remain release gates. The standalone
+fixture approximates markup; the reference-theme CI installs real WordPress,
+generates the saved fixture through Gutenberg's native serialization API,
+checks block validity before and after storage, and checks rendered blocks. The CSS adapter is not a replacement
+for WordPress block-library styles, server rendering, or its Interactivity API. Anchor links
+remain links, and CSS cannot implement disabled link behavior.
+
+Official references:
+- [Button](https://developer.wordpress.org/block-editor/reference-guides/core-blocks/core-blocks-design/core-block-button/)
+- [Buttons](https://developer.wordpress.org/block-editor/reference-guides/core-blocks/core-blocks-design/core-block-buttons/)
+- [Theme support and structural block styles](https://developer.wordpress.org/block-editor/how-to-guides/themes/theme-support/)
+- [Global styles and theme.json](https://developer.wordpress.org/themes/global-settings-and-styles/)
+
+## Validation before release
+
+The draft build tests assert source declaration parity, selector isolation,
+scoped output, and absence of WordPress selectors in principal bundles.
+The browser regression fixture checks button geometry across density,
+shape, font size, and text direction, layout fallback, hidden state,
+unlayered author overrides, and scope isolation.
+
+```sh
+python tests/wordpress.py --browser chromium
+python tests/wordpress.py --browser firefox
+python tests/wordpress.py --browser webkit
+```
+
+Do not promote outputs to the release manifest until real WordPress editor
+and frontend tests, block-style precedence and the repository's full
+GEO-002 validation have passed.
+
+
+## Reference theme (batches 2–3)
+
+The generated `uibms-reference/` directory is a minimal installable block
+theme for WordPress 6.9+. Build with `npm --prefix tools run test:wordpress`,
+then copy that **generated** directory to `wp-content/themes/` or install
+the CI ZIP artifact. Activate UIBMS Reference on a test WordPress site.
+It is an optional test theme, not a dependency of the standalone CSS adapter.
+
+### Cascade and token contract
+
+1. Native UIBMS CSS remains layered, with a single source for geometry and colors.
+2. Keep WordPress block-library CSS and its native layout/interactive behavior.
+3. The theme's generated theme.json references UIBMS variables directly for
+   the document background, text, font, and block gap. It projects the native
+   button declarations into WordPress's supported element-style fields where
+   unlayered WordPress defaults would otherwise mask the framework.
+   Native hover and press color formulas are also projected; the physical
+   padding fields use the same symmetric logical tangent-rail calculation.
+4. Gutenberg presets, inline block styles, WordPress user Global Styles, and
+   ordinary custom CSS remain available. No !important or stylesheet stripping
+   is used. A site-wide custom button fill should set its own hover and active
+   colors in Global Styles/CSS; otherwise the generated baseline state formulas
+   continue using the UIBMS accent. WordPress's global pseudo-state output can
+   also differ from the native hover media guard on touch devices.
+5. The frontend receives the ordinary core/adapter. The editor receives
+   build-generated equivalents scoped to WordPress's existing
+   .editor-styles-wrapper. No new JS or admin-wide styling is required.
+   Document-wide layer names and keyframes are not selector-isolated.
+
+The theme intentionally uses independent editorial layout widths of 42rem/72rem.
+The ordinary width is root-relative, rather than a local 65ch, so headings and
+large social icons share the prose rail. WordPress owns root-padding-aware
+wide/full alignment, using the existing UIBMS space token for the gutters.
+These are reference-theme layout choices, not new framework geometry tokens.
+Dynamic UIBMS palette swatches in the WordPress color picker, appearance
+settings UI, outline variants, touch-state parity and custom style variations
+remain future integration work. The core is not changed. The theme and bridge
+are experimental. A real WordPress smoke test validates selected core paths;
+full block/variation and cross-version visual parity remain future work.
+
+See [WordPress global styles](https://developer.wordpress.org/themes/global-settings-and-styles/styles/applying-styles/)
+and [editor asset loading](https://developer.wordpress.org/block-editor/how-to-guides/enqueueing-assets-in-the-editor/).
+
+
+## Frontend/editor consistency (batch 5)
+
+The reference theme's global style controls project the maintained optional
+pagination link color and text decoration, while the adapter maps Gutenberg's
+href-less preview anchors and current-page class to the same geometry/state
+as the frontend. A narrow query-number editor adjustment removes the preview's
+extra per-item margin so the shared native row gap owns spacing. The editor's
+social-link editing button and the public link share the target-size baseline.
+Their behavior, brand colors and native variants remain WordPress-owned.
+
+The installed WordPress test compares content rails within each viewport,
+pagination number and current-page computed styles, author-controlled heading
+alignment and size, and social target sizes in both contexts. The public
+frontend is tested without the admin toolbar. Editor previews may deliberately
+show different query results, example page numbers and editing controls.
+Responsive, additional variants and comprehensive accessibility auditing
+remain subsequent work; no claim of pixel equality for the editor chrome.
+
+
+## Batch 6 — Responsive geometry and accessibility
+
+The reference theme's search cascade bridge extracts the existing native
+field, intrinsic search row and focus declarations; the public search button
+and Gutenberg's editable label use the native button projection. Ordinary
+search controls can wrap. The inside-button composite also wraps when needed,
+retaining a useful field rail and theme-aware concentric frame instead of
+crushing the button label. Expandable search retains WordPress's native
+layout and interactive behavior. The inside wrapper restores a focus indicator
+when WordPress suppresses its input outline. The existing default density,
+radius and target tokens remain authoritative; inline/preset choices are
+preserved. Tests exercise real frontend/editor search style parity, 320px
+reflow, RTL and increased root type size, keyboard focus and default action
+text contrast. These checks are selected regression scenarios, not a WCAG
+AAA conformance audit or a real-device browser matrix.
+
+
+## Batch 7 — Site-wide appearance settings
+
+The reference theme includes Appearance → UIBMS Appearance, using native
+WordPress settings and capability/nonce enforcement. Eight independent
+maintained profiles (theme, palette, density, shape, border, shadow,
+typography, effects) persist in the theme's namespaced option. Choices and
+defaults are derived from the documentation's profile catalogue and the
+maintained CSS source. Build-generated configuration-layer declarations
+apply to the public root and the editor canvas, without injecting runtime
+JavaScript or accepting arbitrary CSS through the settings form. Root-level
+explicit data attributes and ordinary local contexts remain authoritative.
+Save then reload the website/editor; this is not a live preview panel.
+WordPress Global Styles remains available for explicit custom block
+typography, color and supported spacing controls. The web Theme Customizer
+still exports custom CSS for developer-managed integrations. Liquid Silicone
+and the experimental documentation-only palettes are intentionally not
+included in this reference theme. No second design system or new attributes.
