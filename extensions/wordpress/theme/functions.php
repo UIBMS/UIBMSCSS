@@ -7,6 +7,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/appearance.php';
 require_once __DIR__ . '/colors.php';
 require_once __DIR__ . '/geometry.php';
+require_once __DIR__ . '/sections.php';
 
 function uibms_reference_enqueue_css() {
     // enqueue_block_assets also reaches the parent editor document. Use

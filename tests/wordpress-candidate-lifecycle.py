@@ -32,7 +32,7 @@ with sync_playwright() as p:
     front=browser.new_page(viewport={"width":1280,"height":900},reduced_motion="reduce")
     try:
         # Seed the prior experimental version via its exact validated ZIP.
-        install(old,"0.0.1")
+        install(old,"0.0.2")
         editor.goto(base+"/wp-login.php")
         editor.locator("#user_login").fill(os.environ["WP_TEST_USER"])
         editor.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"])
@@ -70,7 +70,7 @@ with sync_playwright() as p:
             front.screenshot(path="wordpress-reference-lifecycle-"+stage+".png",full_page=True)
             print("PASS",stage,s,flush=True)
         verify("baseline")
-        install(new,"0.0.2")
+        install(new,"0.0.3")
         verify("upgrade")
         alternate=next(x for x in wp("theme","list","--status=inactive","--field=name").splitlines() if x!="uibms-reference")
         wp("theme","activate",alternate)
@@ -80,9 +80,9 @@ with sync_playwright() as p:
         assert native_state()==saved
         wp("theme","activate","uibms-reference")
         verify("switch-back")
-        install(old,"0.0.1")
+        install(old,"0.0.2")
         verify("rollback")
-        install(new,"0.0.2")
+        install(new,"0.0.3")
         verify("reupgrade")
         # Restore the profile through the native settings UI; keep native
         # Global Styles and template/page settings independent.

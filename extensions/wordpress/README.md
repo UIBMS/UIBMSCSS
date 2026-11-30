@@ -479,3 +479,42 @@ The native linked-corner and complete uniform per-side border representations
 are normalized at their input owner before the existing CSS formula consumes
 them. Incomplete, conflicting, or genuinely different corners/sides remain
 native. No corner or border metadata is rewritten in a saved block.
+
+## Theme page building — full-width sections (v0.0.3 candidate)
+
+The normal Page and Single templates already permit top-level native full
+alignment. A block nested inside an ordinary content-width Group cannot
+escape that Group just by requesting full alignment; the parent owns the
+available width. Move the section to the top-level page content or align
+the parent to full. WordPress may omit the wide/full toolbar options in
+flow, flex and grid parents because children already belong to that layout.
+
+For deliberate full-width pages, select **Full-width Sections** (site header
+and footer, no generated page title) or **Blank Full-width Canvas** (no theme
+header, footer or generated title) in the native page Template control. Both
+use one full-aligned native Content block with a constrained inner layout,
+so individual children can choose ordinary, wide or full alignment.
+Adjacent top-level sections have an editable native local block gap of
+zero; no global spacing preference is changed. Add an appropriate H1 in
+the content of title-free pages.
+
+Search the ordinary Gutenberg block inserter for **UIBMS Section** (full
+outer native Group/semantic section, constrained inner text) or
+**UIBMS Full-width Container** (full outer native Group with unconstrained
+flow children, useful for edge-to-edge media). These are native Group
+variations registered in PHP using WordPress's supported filter.
+There is no new custom block type, runtime, content schema, geometry
+calculation, or independent configuration. Use native color, spacing,
+layout, width, border and alignment controls. The latter variation has
+no automatic text gutter; add native padding or a constrained inner
+Group when placing readable text there. Custom local layouts, authored
+padding, native template overrides and nested boundaries remain native.
+
+The previous default templates and stored content are unchanged.
+Existing customized templates are not overwritten on upgrade. The
+new options are intended for top-level content; they do not force
+arbitrarily nested blocks outside their owning layout. The
+installed section suite checks the real native alignment toolbar,
+inserter, template assignment, full-bleed outer and inner geometry,
+native save/reparse, theme-independent Group markup and narrow RTL.
+Final verification belongs to the exact candidate CI revision.

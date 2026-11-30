@@ -74,5 +74,21 @@
       "title": "Footer",
       "area": "footer"
     }
+  ],
+  "customTemplates": [
+    {
+      "name": "uibms-sections",
+      "title": "Full-width Sections",
+      "postTypes": [
+        "page"
+      ]
+    },
+    {
+      "name": "uibms-canvas",
+      "title": "Blank Full-width Canvas",
+      "postTypes": [
+        "page"
+      ]
+    }
   ]
 }
