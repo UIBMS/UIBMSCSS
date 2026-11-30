@@ -139,6 +139,9 @@ jobs:
           wp option update show_on_front page
           wp option update page_on_front "$page_id"
           echo "WP_TEST_PAGE=$page_id" >> "$GITHUB_ENV"
+          global_id=$(wp eval 'echo WP_Theme_JSON_Resolver::get_user_global_styles_post_id();')
+          test -n "$global_id"
+          echo "WP_GLOBAL_STYLES_ID=$global_id" >> "$GITHUB_ENV"
           php -S 127.0.0.1:8080 -t "$WP_ROOT" > "$RUNNER_TEMP/wordpress-http.log" 2>&1 &
           for attempt in $(seq 1 30); do
             if curl -fsS "$WP_BASE/" >/dev/null; then
@@ -162,6 +165,7 @@ jobs:
         run: |
           python tests/wordpress-theme.py
           python tests/wordpress-appearance.py
+          python tests/wordpress-geometry.py
       - name: Preserve WordPress integration diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
