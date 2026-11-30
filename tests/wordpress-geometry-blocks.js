@@ -13,7 +13,10 @@ async (postId) => {
             b('button',{text:'Inherited action',url:'#end'}),
             b('button',{text:'Local action',url:'#end',style:{border:border('22px')}}),
             b('button',{text:'Zero radius action',url:'#end',style:{border:border('0px','0px')}}),
-            b('button',{text:'Manual action',url:'#end',style:{border:border('22px'),spacing:{padding:pad('5px')}}})
+            b('button',{text:'Manual action',url:'#end',style:{border:border('22px'),spacing:{padding:pad('5px')}}}),
+            b('button',{text:'Outline local geometry',url:'#end',className:'is-style-outline',style:{border:border('22px')}}),
+            b('button',{text:'Outline inherited geometry',url:'#end',className:'is-style-outline'}),
+            b('button',{text:'Outline manual geometry',url:'#end',className:'is-style-outline',style:{border:border('22px'),spacing:{padding:pad('5px')}}})
         ]),
         group('text-frame',{color:fill,border:border('32px')},[paragraph('Text-bearing rounded surface')]),
         group('global-frame',{color:fill},[paragraph('Inherited surface geometry')]),
@@ -21,6 +24,13 @@ async (postId) => {
         group('manual-frame',{color:fill,border:border('32px'),spacing:{padding:pad('8px')}},[paragraph('Manual surface spacing')]),
         group('media-frame',{color:fill,border:border('32px'),spacing:{padding:pad('8px')}},[image()]),
         group('manual-media',{color:fill,border:border('32px'),spacing:{padding:pad('8px')}},[image({style:{border:{radius:'3px'}}})]),
+        b('search',{label:'Geometry search',showLabel:true,buttonText:'Geometry search action',placeholder:'Geometry search input',buttonPosition:'button-outside',style:{border:{radius:'22px',width:'2px',color:'#444444'}}}),
+        b('search',{label:'Inside geometry search',showLabel:true,buttonText:'Inside find',placeholder:'Inside geometry input',buttonPosition:'button-inside',style:{border:{radius:'22px',width:'2px',color:'#444444'}}}),
+        b('accordion',{anchor:'geometry-accordion',style:{color:fill,border:border('32px')}},[
+            b('accordion-item',{},[b('accordion-heading',{title:'Geometry accordion heading',level:3}),b('accordion-panel',{},[paragraph('Geometry accordion content')])])
+        ]),
+        b('list',{anchor:'geometry-list',style:{color:fill,border:border('32px')}},[b('list-item',{content:'Geometry list item'})]),
+        b('table',{body:[{cells:[{content:'Geometry table cell',tag:'td'},{content:'Value',tag:'td'}]}]}),
         paragraph('End of geometry fixture')
     ];
     const saved=serialize(blocks);

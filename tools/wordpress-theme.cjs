@@ -87,6 +87,7 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     const geometry = require('./wordpress-geometry.cjs')({ src, read, theme, base });
     require('./wordpress-search.cjs')({ src, read, theme });
     const layout = require('./wordpress-layout.cjs')({ root, src, read, serialize, theme });
+    require('./wordpress-components.cjs')({ src, read, theme, geometry });
 
     // Match the native core scoping implementation exactly, with WordPress's
     // existing editor canvas class as the adoption boundary. No admin-wide reset.

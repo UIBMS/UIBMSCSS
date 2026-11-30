@@ -34,11 +34,53 @@
     function ordinary(a) {
         return !a.className&&!a.align&&!(a.metadata?.bindings&&Object.keys(a.metadata.bindings).length);
     }
+    function localAction(local) {
+        const b=local.border||{};
+        if (b.radius==null||b.width==null) return {};
+        const values=border(local,true);
+        if (!values||values.includes('var(--radius)')||values.includes('var(--border-width)')) return {};
+        return {'--_uibms-wp-button-radius':values[0],'--_uibms-wp-button-border':values[1]};
+    }
+    function textSurface(style,attrs,schema,list) {
+        const b=border(style,false);
+        if (!b||style.spacing?.padding!=null||(!attrs.backgroundColor&&!style.color?.background&&b[1]==='0px')) return {};
+        return {
+            '--_uibms-wp-frame-radius':b[0],
+            '--_uibms-wp-frame-border':b[1],
+            '--_uibms-wp-frame-inset':schema.surfaceInset,
+            'padding-block':schema.surfaceInset,
+            'padding-inline-start':list?schema.listRail:schema.groupRail,
+            'padding-inline-end':schema.groupRail
+        };
+    }
     function plan(name, attrs, children, globals, schema) {
-        if (!schema.version||!ordinary(attrs)) return {};
+        const outline=name==='core/button'&&typeof attrs.className==='string'&&/^is-style-outline(?: is-style-outline--[0-9]+)?$/.test(attrs.className);
+        if (!schema.version||!ordinary(outline?{...attrs,className:undefined}:attrs)) return {};
         const local=attrs.style||{};
+        if (name==='core/search') {
+            const position=attrs.buttonPosition??'button-outside';
+            if (!['button-outside','no-button','button-inside'].includes(position)) return {};
+            if (typeof local.border?.radius!=='string'||typeof local.border?.width!=='string'||
+                !/(px|rem)$/.test(local.border.radius)||!/(px|rem)$/.test(local.border.width)) return {};
+            const actionPlan=localAction(local);
+            if (!Object.keys(actionPlan).length||position!=='button-inside') return actionPlan;
+            const out={
+                '--_uibms-wp-search-radius':actionPlan['--_uibms-wp-button-radius'],
+                '--_uibms-wp-search-border':actionPlan['--_uibms-wp-button-border']
+            };
+            const action=globals.searchAction||{}, b=border(action,true), p=action.spacing?.padding||{};
+            if (!b||typeof p!=='object'||Object.entries(schema.buttonPadding).some(([side,v])=>p[side]!=null&&p[side]!==v)) return out;
+            out['--_uibms-wp-button-radius']=actionPlan['--_uibms-wp-button-radius'];
+            if (b[1]!=='var(--border-width)') out['--_uibms-wp-button-border']=b[1];
+            return out;
+        }
+        if (name==='core/accordion'||name==='core/list') {
+            const list=name==='core/list';
+            if (list&&(local.border?.radius==null||local.border?.width==null||local.border?.style==null)) return {};
+            return textSurface(merge(globals[list?'list':'accordion'],local),attrs,schema,list);
+        }
         if (name==='core/button') {
-            const style=merge(globals.button,local), b=border(style,true);
+            const style=merge(outline?(globals.outline??globals.button):globals.button,local), b=border(style,true);
             if (!b||local.spacing?.padding!=null) return {};
             const p=style.spacing?.padding||{};
             if (Object.entries(schema.buttonPadding).some(([side,v])=>p[side]!=null&&p[side]!==v)) return {};
@@ -134,7 +176,7 @@
             return createElement(BlockListBlock,{...props,wrapperProps:{...props.wrapperProps,style}});
         }
         return function UIBMSGeometry(props) {
-            if (props.name!=='core/button'&&props.name!=='core/group') return createElement(BlockListBlock,props);
+            if (!['core/button','core/group','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
             return createElement(GeometryBlock,props);
         };
     });

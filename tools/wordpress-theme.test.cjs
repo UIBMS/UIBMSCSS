@@ -102,13 +102,26 @@ for (const name of ['core/query-pagination', 'core/comments-pagination']) {
 }
 const preview = postcss.parse(theme.styles.css);
 preview.walkRules(rule => {
-    assert.ok(rule.selector.includes('[data-type="core/query-pagination-numbers"]') || rule.selector.includes('.wp-block-search__') || rule.selector.includes('--_uibms-wp-media-radius'));
+    const componentSelectors = [
+        '.wp-block-table :is(td,th)',
+        '.wp-block-accordion-heading__toggle:not([hidden])',
+        '.wp-block-accordion-heading__toggle:hover .wp-block-accordion-heading__toggle-title'
+    ];
+    assert.ok(rule.selector.includes('[data-type="core/query-pagination-numbers"]') || rule.selector.includes('.wp-block-search__') || rule.selector.includes('--_uibms-wp-media-radius') || componentSelectors.includes(rule.selector));
 });
 assert.equal(preview.nodes[0].nodes[0].value, pageItem.margin);
 assert.equal(preview.nodes[1].nodes[0].value, pageLink['text-decoration']);
 assert.ok(theme.styles.css.includes('min-inline-size:min(100%, var(--target-size))'));
 assert.ok(theme.styles.css.includes('.wp-block-search__inside-wrapper:focus-within'));
-assert.ok(!theme.styles.css.includes('!important'));
+let compositeRadiusCount=0;
+preview.walkDecls(d=>{
+    if (!d.important) return;
+    assert.equal(d.prop,'border-radius');
+    assert.equal(d.parent.selector,'.wp-block-search__button-inside[style*="--_uibms-wp-search-radius:"] .wp-block-search__inside-wrapper');
+    assert.ok(d.value.includes('--_uibms-wp-search-radius')&&d.value.includes('--_uibms-wp-search-border'));
+    compositeRadiusCount++;
+});
+assert.equal(compositeRadiusCount,1);
 assert.equal(theme.styles.color.background,'var(--color-background)');
 assert.equal(theme.styles.spacing.blockGap,'var(--space)');
 assert.equal(button.border.radius,base['border-radius']);
@@ -122,6 +135,11 @@ assert.equal(geometry.buttonRail,expectedRail);
 assert.equal(geometry.version,1);
 assert.ok(geometry.groupRail.includes('--_uibms-wp-frame-radius'));
 assert.ok(geometry.imageRadius.includes('--_uibms-wp-frame-inset'));
+assert.equal(geometry.listRail,'calc('+geometry.groupRail+' + '+typeValue(source('elements/lists.css'),':where(ul, ol)','padding-inline-start')+')');
+assert.ok(theme.styles.css.includes('.wp-block-table :is(td,th){padding:'+typeValue(source('elements/tables.css'),':where(th, td)','padding')+';}'));
+assert.ok(theme.styles.css.includes('.wp-block-accordion-heading__toggle:not([hidden]){min-block-size:'+typeValue(source('elements/disclosure.css'),':where(summary)','min-block-size')));
+assert.ok(theme.styles.css.includes('.wp-block-accordion-heading__toggle:hover .wp-block-accordion-heading__toggle-title{text-decoration:inherit;}'));
+assert.deepEqual(theme.styles.blocks['core/button'].variations.outline.spacing.padding,button.spacing.padding);
 assert.equal(button.typography.fontWeight,base['font-weight']);
 assert.ok(button[':hover'].color.background.includes('--_uibms-hover-strength'));
 assert.ok(button[':active'].color.background.includes('--_uibms-press-strength'));

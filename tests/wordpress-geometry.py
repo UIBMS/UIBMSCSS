@@ -33,13 +33,64 @@ def check(scope,radius,border,padding,global_frame=False,editor=False):
         ("Local action",22,2,20),
         ("Zero radius action",0,0,12),
         ("Manual action",22,2,5),
+        ("Outline local geometry",22,2,20),
+        ("Outline inherited geometry",radius,2,max(12,min(radius,22)-2)),
+        ("Outline manual geometry",22,2,5),
     ]:
         e=scope.locator(".wp-block-button__link",has_text=text).first
         e.wait_for(timeout=90000)
         s=e.evaluate(STYLE)
+        if text=="Outline local geometry":
+            print("Outline native owner and computed declarations:",e.evaluate("""e=>{
+                const w=e.closest('.wp-block-button');
+                const matches=[];
+                function walk(rules) {
+                    for (const rule of rules) {
+                        if(rule.selectorText && rule.style?.paddingInline) {
+                            try {if(e.matches(rule.selectorText)) matches.push([rule.selectorText,rule.style.paddingInline]);}catch{}
+                        }
+                        if(rule.cssRules) walk(rule.cssRules);
+                    }
+                }
+                for(const sheet of e.ownerDocument.styleSheets) {try{walk(sheet.cssRules);}catch{}}
+                return {action:e.outerHTML,wrapper:w?.outerHTML,matchingRails:matches};
+            }"""),flush=True)
         for k,v in [("radius",r),("border",b),("left",p),("right",p)]:
             near(s[k],v,("editor" if editor else "front",text,k,s))
         assert s["height"]>=43.9,(text,s)
+    # The native editor stores the placeholder text in its editable input's
+    # value, while the public field uses a placeholder attribute.
+    field=scope.locator('.wp-block-search__button-outside .wp-block-search__input').first
+    action=scope.locator('.wp-block-search__button',has_text="Geometry search action").first
+    for control in (field,action):
+        control.wait_for(timeout=90000)
+        s=control.evaluate(STYLE)
+        for k,v in [("radius",22),("border",2),("left",20),("right",20)]:
+            near(s[k],v,("search",editor,k,s))
+    inside=scope.locator('.wp-block-search__button-inside .wp-block-search__inside-wrapper').first
+    inside.wait_for(timeout=90000)
+    outer=inside.evaluate(STYLE)
+    for k,v in [("radius",27),("border",2),("left",3),("right",3)]:
+        near(outer[k],v,("inside composite",editor,k,outer))
+    inner=inside.locator('.wp-block-search__input').evaluate(STYLE)
+    for k,v in [("radius",22),("border",0),("left",22),("right",22)]:
+        near(inner[k],v,("inside field",editor,k,inner))
+    inner_action=inside.locator('.wp-block-search__button').evaluate(STYLE)
+    near(inner_action["radius"],22,"inside authored action radius")
+    assert inner_action["height"]>=43.9,(editor,inner_action)
+    assert inside.evaluate("e=>e.scrollWidth<=e.clientWidth+2"),("inside overflow",editor)
+    accordion=scope.locator('.wp-block-accordion').filter(has_text="Geometry accordion heading").first
+    s=accordion.evaluate(STYLE)
+    for k,v in [("radius",32),("border",2),("left",30),("right",30),("top",12)]:
+        near(s[k],v,("accordion",editor,k,s))
+    native_list=scope.locator('.wp-block-list').filter(has_text="Geometry list item").first
+    s=native_list.evaluate(STYLE)
+    near(s["radius"],32,"list radius")
+    near(s["border"],2,"list border")
+    near(s["left"],48,"list rail plus markers")
+    near(s["right"],30,"list trailing rail")
+    table=scope.locator(".wp-block-table td",has_text="Geometry table cell").first
+    near(table.evaluate("e=>parseFloat(getComputedStyle(e).paddingLeft)"),9,"source cell padding")
     s=group(scope,"text-frame",editor).evaluate(STYLE)
     for k,v in [("radius",32),("border",2),("left",30),("right",30),("top",12)]: near(s[k],v,("text frame",k,s))
     near(group(scope,"manual-frame",editor).evaluate(STYLE)["left"],8,"manual group padding")
