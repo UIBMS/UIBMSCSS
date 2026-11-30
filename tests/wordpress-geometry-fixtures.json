@@ -346,7 +346,7 @@
     "expected": {}
   },
   {
-    "name": "asymmetric media inset",
+    "name": "asymmetric media inset uses largest bound",
     "block": "core/group",
     "attrs": {
       "layout": {
@@ -379,7 +379,12 @@
         }
       }
     ],
-    "expected": {}
+    "expected": {
+      "--_uibms-wp-frame-radius": "32px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "max(8px, 12px)",
+      "--_uibms-wp-media-radius": "$imageRadius"
+    }
   },
   {
     "name": "global text group",
@@ -929,6 +934,569 @@
         }
       }
     },
+    "expected": {}
+  },
+  {
+    "name": "media frame ratio with automatic height",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/image",
+        "attrs": {
+          "width": "100%",
+          "aspectRatio": "16/9",
+          "scale": "cover",
+          "linkDestination": "none"
+        }
+      }
+    ],
+    "global": {},
+    "expected": {
+      "--_uibms-wp-frame-radius": "32px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "8px",
+      "--_uibms-wp-media-radius": "$imageRadius"
+    }
+  },
+  {
+    "name": "native video sole frame",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/video",
+        "attrs": {
+          "controls": true
+        }
+      }
+    ],
+    "global": {},
+    "expected": {
+      "--_uibms-wp-frame-radius": "32px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "8px",
+      "--_uibms-wp-media-radius": "$imageRadius"
+    }
+  },
+  {
+    "name": "native captioned video stays independent",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/video",
+        "attrs": {
+          "caption": "Caption",
+          "controls": true
+        }
+      }
+    ],
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "native animated video remains Studio owned",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/video",
+        "attrs": {
+          "gasVideoScrollEnabled": true,
+          "gasVideoScroll": {
+            "pin": true
+          }
+        }
+      }
+    ],
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "native legacy animated video remains independent",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/video",
+        "attrs": {
+          "gmsVideoScrollEnabled": true
+        }
+      }
+    ],
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "video with own padding not a shared edge",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/video",
+        "attrs": {
+          "style": {
+            "spacing": {
+              "padding": {
+                "top": "4px"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "inherited video margins not a shared edge",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/video",
+        "attrs": {
+          "controls": true
+        }
+      }
+    ],
+    "global": {
+      "video": {
+        "spacing": {
+          "margin": {
+            "top": "4px"
+          }
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "image with own margin not a shared edge",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/image",
+        "attrs": {
+          "width": "100%",
+          "style": {
+            "spacing": {
+              "margin": {
+                "left": "5px"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "linked media not a shared edge",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/image",
+        "attrs": {
+          "width": "100%",
+          "linkDestination": "media"
+        }
+      }
+    ],
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "explicit media height remains native",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/image",
+        "attrs": {
+          "width": "100%",
+          "height": "120px",
+          "aspectRatio": "16/9",
+          "scale": "contain"
+        }
+      }
+    ],
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "asymmetric mixed units bound resolved in CSS",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "0px",
+            "right": "1rem",
+            "bottom": "8px",
+            "left": "2rem"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/image",
+        "attrs": {
+          "width": "100%"
+        }
+      }
+    ],
+    "global": {},
+    "expected": {
+      "--_uibms-wp-frame-radius": "32px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "max(0px, 1rem, 8px, 2rem)",
+      "--_uibms-wp-media-radius": "$imageRadius"
+    }
+  },
+  {
+    "name": "unknown inset remains native",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "right": "8px",
+            "bottom": "8px",
+            "left": "10%"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/image",
+        "attrs": {
+          "width": "100%"
+        }
+      }
+    ],
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "native gallery remains independent",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/gallery",
+        "attrs": {}
+      }
+    ],
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "native cover remains independent",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "default"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/cover",
+        "attrs": {
+          "backgroundType": "video"
+        }
+      }
+    ],
+    "global": {},
     "expected": {}
   }
 ]

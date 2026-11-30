@@ -54,6 +54,7 @@ function uibms_reference_geometry_globals() {
         'button' => uibms_reference_geometry_merge( $styles['elements']['button'] ?? array(), $styles['blocks']['core/button'] ?? array() ),
         'group'  => uibms_reference_geometry_merge( $styles['blocks']['core/group'] ?? array() ),
         'image'  => uibms_reference_geometry_merge( $styles['blocks']['core/image'] ?? array() ),
+        'video'  => uibms_reference_geometry_merge( $styles['blocks']['core/video'] ?? array() ),
         'outline' => uibms_reference_geometry_merge( $styles['elements']['button'] ?? array(), $styles['blocks']['core/button'] ?? array(), $styles['blocks']['core/button']['variations']['outline'] ?? array() ),
         'accordion' => uibms_reference_geometry_merge( $styles['blocks']['core/accordion'] ?? array() ),
         'list' => uibms_reference_geometry_merge( $styles['blocks']['core/list'] ?? array() ),
@@ -77,7 +78,10 @@ function uibms_reference_geometry_border( $style, $button ) {
     return null !== $radius && null !== $width ? array( $radius, $width ) : null;
 }
 
-function uibms_reference_geometry_uniform_padding( $padding ) {
+/** A uniform circular inner radius is bounded by the largest physical inset.
+ * Keep lengths as CSS inputs: mixed px/rem values resolve at the owner.
+ * Incomplete, preset, elliptical and arbitrary CSS stay native. */
+function uibms_reference_geometry_media_inset( $padding ) {
     if ( ! is_array( $padding ) ) {
         return uibms_reference_geometry_length( $padding );
     }
@@ -89,7 +93,33 @@ function uibms_reference_geometry_uniform_padding( $padding ) {
         }
         $values[] = $v;
     }
-    return count( array_unique( $values ) ) === 1 ? $values[0] : null;
+    $values = array_values( array_unique( $values ) );
+    return count( $values ) === 1 ? $values[0] : 'max(' . implode( ', ', $values ) . ')';
+}
+
+/** Only sole media that actually occupies the frame's inner edges.
+ * Do not assume a caption, link, author-set margin, or Studio owner is
+ * an ordinary media-only inset. Native sizing/crop attributes stay saved. */
+function uibms_reference_geometry_media_eligible( $child, $globals ) {
+    $name = $child['name'] ?? '';
+    $attrs = $child['attrs'] ?? array();
+    if ( ! in_array( $name, array( 'core/image', 'core/video' ), true ) ||
+        ! uibms_reference_geometry_ordinary( $attrs ) || ! empty( $attrs['caption'] ) ||
+        ! empty( $attrs['href'] ) || ! empty( $attrs['lightbox']['enabled'] ) ) {
+        return false;
+    }
+    $style = uibms_reference_geometry_merge( $globals[ 'core/image' === $name ? 'image' : 'video' ] ?? array(), $attrs['style'] ?? array() );
+    if ( ! empty( $style['border'] ) || ! empty( $style['spacing']['margin'] ) || ! empty( $style['spacing']['padding'] ) ) {
+        return false;
+    }
+    if ( 'core/image' === $name ) {
+        // A 100%-width image may own an aspect ratio without a fixed height.
+        return '100%' === ( $attrs['width'] ?? null ) && empty( $attrs['height'] ) &&
+            in_array( $attrs['linkDestination'] ?? '', array( '', 'none' ), true );
+    }
+    // Animation Studio owns its independently pinned or scrubbed video.
+    return empty( $attrs['gasVideoScrollEnabled'] ) && empty( $attrs['gmsVideoScrollEnabled'] ) &&
+        empty( $attrs['gasVideoScroll'] ) && empty( $attrs['gmsVideoScroll'] );
 }
 
 /** Restrict proof cases to ordinary native block variants and geometry owners. */
@@ -226,7 +256,7 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
         return array();
     }
     $padding = $style['spacing']['padding'] ?? null;
-    $inset = null === $padding ? $schema['surfaceInset'] : uibms_reference_geometry_uniform_padding( $padding );
+    $inset = null === $padding ? $schema['surfaceInset'] : uibms_reference_geometry_media_inset( $padding );
     $frame = array(
         '--_uibms-wp-frame-radius' => $border[0],
         '--_uibms-wp-frame-border' => $border[1],
@@ -244,17 +274,9 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
             'padding-left' => $schema['groupRail'], 'padding-right' => $schema['groupRail'],
         ) );
     }
-    if ( count( $children ) !== 1 || 'core/image' !== $children[0]['name'] || null === $inset ) {
-        return array();
-    }
-    $image = $children[0]['attrs'] ?? array();
-    if ( ! uibms_reference_geometry_ordinary( $image ) ||
-        '100%' !== ( $image['width'] ?? null ) ||
-        ! empty( $image['height'] ) || ! empty( $image['aspectRatio'] ) ||
-        ! empty( $image['caption'] ) || ! empty( $image['href'] ) ||
-        ! empty( $image['lightbox']['enabled'] ) || ! empty( $image['style']['border'] ) ||
-        ! empty( $globals['image']['border'] ) ||
-        ! in_array( $attrs['layout']['type'] ?? 'default', array( 'default' ), true ) ) {
+    if ( count( $children ) !== 1 || null === $inset ||
+        'default' !== ( $attrs['layout']['type'] ?? 'default' ) ||
+        ! uibms_reference_geometry_media_eligible( $children[0], $globals ) ) {
         return array();
     }
     $frame['--_uibms-wp-media-radius'] = $schema['imageRadius'];
@@ -275,8 +297,8 @@ function uibms_reference_geometry_render( $content, $block ) {
     $children = array();
     foreach ( $block['innerBlocks'] ?? array() as $child ) {
         $attrs = $child['attrs'] ?? array();
-        // Source-backed image fields (caption/link) need a markup check too.
-        if ( 'core/image' === ( $child['blockName'] ?? '' ) ) {
+        // Source-backed media fields (caption/link) need a markup check too.
+        if ( in_array( $child['blockName'] ?? '', array( 'core/image', 'core/video' ), true ) ) {
             $p = new WP_HTML_Tag_Processor( $child['innerHTML'] ?? '' );
             while ( $p->next_tag() ) {
                 if ( 'FIGCAPTION' === $p->get_tag() || 'A' === $p->get_tag() ) {

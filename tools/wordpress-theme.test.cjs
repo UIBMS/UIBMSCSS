@@ -135,6 +135,8 @@ assert.equal(geometry.buttonRail,expectedRail);
 assert.equal(geometry.version,1);
 assert.ok(geometry.groupRail.includes('--_uibms-wp-frame-radius'));
 assert.ok(geometry.imageRadius.includes('--_uibms-wp-frame-inset'));
+assert.ok(theme.styles.css.includes(' > .wp-block-video video{border-radius:var(--_uibms-wp-media-radius);}'));
+assert.ok(theme.styles.css.includes(' > :where(.wp-block-image,.wp-block-video){margin-block:0;margin-inline:0;}'));
 assert.equal(geometry.listRail,'calc('+geometry.groupRail+' + '+typeValue(source('elements/lists.css'),':where(ul, ol)','padding-inline-start')+')');
 assert.ok(theme.styles.css.includes('.wp-block-table :is(td,th){padding:'+typeValue(source('elements/tables.css'),':where(th, td)','padding')+';}'));
 assert.ok(theme.styles.css.includes('.wp-block-accordion-heading__toggle:not([hidden]){min-block-size:'+typeValue(source('elements/disclosure.css'),':where(summary)','min-block-size')));
