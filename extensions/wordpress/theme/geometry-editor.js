@@ -54,7 +54,7 @@
         };
     }
     function plan(name, attrs, children, globals, schema) {
-        const outline=name==='core/button'&&attrs.className==='is-style-outline';
+        const outline=name==='core/button'&&typeof attrs.className==='string'&&/^is-style-outline(?: is-style-outline--[0-9]+)?$/.test(attrs.className);
         if (!schema.version||!ordinary(outline?{...attrs,className:undefined}:attrs)) return {};
         const local=attrs.style||{};
         if (name==='core/search') {

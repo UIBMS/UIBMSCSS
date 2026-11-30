@@ -133,7 +133,10 @@ function uibms_reference_geometry_text_surface( $style, $attrs, $schema, $list )
 
 /** Pure plan: values are trusted formulas or validated input lengths. */
 function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $schema ) {
-    $outline = 'core/button' === $name && 'is-style-outline' === ( $attrs['className'] ?? '' );
+    // WordPress 6.9 appends its own variation-instance class during
+    // render_block_data; do not treat that native class as author CSS.
+    $outline = 'core/button' === $name && is_string( $attrs['className'] ?? null ) &&
+        preg_match( '/^is-style-outline(?: is-style-outline--[0-9]+)?$/D', $attrs['className'] );
     $qualification = $attrs;
     if ( $outline ) {
         unset( $qualification['className'] );

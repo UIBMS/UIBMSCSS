@@ -58,7 +58,9 @@ def check(scope,radius,border,padding,global_frame=False,editor=False):
         for k,v in [("radius",r),("border",b),("left",p),("right",p)]:
             near(s[k],v,("editor" if editor else "front",text,k,s))
         assert s["height"]>=43.9,(text,s)
-    field=scope.locator('.wp-block-search__input[placeholder="Geometry search input"]').first
+    # The native editor stores the placeholder text in its editable input's
+    # value, while the public field uses a placeholder attribute.
+    field=scope.locator('.wp-block-search__button-outside .wp-block-search__input').first
     action=scope.locator('.wp-block-search__button',has_text="Geometry search action").first
     for control in (field,action):
         control.wait_for(timeout=90000)
