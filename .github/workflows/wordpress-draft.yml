@@ -155,8 +155,8 @@ jobs:
           media_id=$(wp media import "$RUNNER_TEMP/uibms-media-test.jpg" --title="Native media fixture" --porcelain)
           wp post meta update "$page_id" _thumbnail_id "$media_id"
           echo "WP_TEST_MEDIA=$media_id" >> "$GITHUB_ENV"
-          # Produce a short, local video with an actual intrinsic aspect ratio.
-          ffmpeg -hide_banner -loglevel error -f lavfi -i color=c=steelblue:s=320x180:r=15 -t 2 -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$WP_ROOT/uibms-media-test.mp4"
+          # Original 320x180, two-second H.264 fixture, generated offline.
+          cp tests/wordpress-media-test.mp4 "$WP_ROOT/uibms-media-test.mp4"
           php -S 127.0.0.1:8080 -t "$WP_ROOT" > "$RUNNER_TEMP/wordpress-http.log" 2>&1 &
           for attempt in $(seq 1 30); do
             if curl -fsS "$WP_BASE/" >/dev/null; then
