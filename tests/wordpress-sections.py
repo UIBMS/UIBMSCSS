@@ -120,7 +120,9 @@ with sync_playwright() as p:
             if toggle.get_attribute("aria-expanded")!="true":
                 toggle.click()
             editor.locator(".block-editor-inserter__search input").fill(title)
-            editor.get_by_role("button",name=title,exact=True).first.click(timeout=30000)
+            # Gutenberg 6.9 uses an accessible option in the inserter listbox,
+            # even though its underlying DOM element is a button.
+            editor.get_by_role("option",name=title,exact=True).first.click(timeout=30000)
             editor.wait_for_function("""marker=>wp.data.select('core/block-editor').getBlocks().some(b=>
                 b.name==='core/group'&&JSON.stringify(b.innerBlocks).includes(marker))""",arg=marker,timeout=30000)
             if toggle.get_attribute("aria-expanded")=="true":
