@@ -38,6 +38,21 @@ def check(scope,radius,border,padding,global_frame=False,editor=False):
         e=scope.locator(".wp-block-button__link",has_text=text).first
         e.wait_for(timeout=90000)
         s=e.evaluate(STYLE)
+        if text=="Outline local geometry":
+            print("Outline native owner and computed declarations:",e.evaluate("""e=>{
+                const w=e.closest('.wp-block-button');
+                const matches=[];
+                function walk(rules) {
+                    for (const rule of rules) {
+                        if(rule.selectorText && rule.style?.paddingInline) {
+                            try {if(e.matches(rule.selectorText)) matches.push([rule.selectorText,rule.style.paddingInline]);}catch{}
+                        }
+                        if(rule.cssRules) walk(rule.cssRules);
+                    }
+                }
+                for(const sheet of e.ownerDocument.styleSheets) {try{walk(sheet.cssRules);}catch{}}
+                return {action:e.outerHTML,wrapper:w?.outerHTML,matchingRails:matches};
+            }"""),flush=True)
         for k,v in [("radius",r),("border",b),("left",p),("right",p)]:
             near(s[k],v,("editor" if editor else "front",text,k,s))
         assert s["height"]>=43.9,(text,s)
