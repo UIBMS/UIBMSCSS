@@ -169,3 +169,18 @@ frontend is tested without the admin toolbar. Editor previews may deliberately
 show different query results, example page numbers and editing controls.
 Responsive, additional variants and comprehensive accessibility auditing
 remain subsequent work; no claim of pixel equality for the editor chrome.
+
+
+## Batch 6 — Responsive geometry and accessibility
+
+The reference theme's search cascade bridge extracts the existing native
+field, intrinsic search row and focus declarations; the public search button
+and Gutenberg's editable label use the native button projection. Ordinary
+search controls can wrap; inside/expandable search retains WordPress's native
+layout and interactive behavior. The inside wrapper restores a focus indicator
+when WordPress suppresses its input outline. The existing default density,
+radius and target tokens remain authoritative; inline/preset choices are
+preserved. Tests exercise real frontend/editor search style parity, 320px
+reflow, RTL and increased root type size, keyboard focus and default action
+text contrast. These checks are selected regression scenarios, not a WCAG
+AAA conformance audit or a real-device browser matrix.

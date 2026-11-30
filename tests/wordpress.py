@@ -84,6 +84,9 @@ with sync_playwright() as p:
             assert page.locator(".wp-block-query-pagination-next").evaluate("e => getComputedStyle(e).display") == "grid"
             assert page.locator(".wp-block-query-pagination").evaluate("e => getComputedStyle(e).display") == "flex"
             assert page.locator(".wp-block-search__inside-wrapper").first.evaluate("e => getComputedStyle(e).display") == "flex"
+            for selector in ("#wp-search", ".wp-block-search__button-outside button"):
+                assert page.locator(selector).evaluate("e => e.getBoundingClientRect().height >= 44")
+            assert page.locator(".wp-block-search__inside-wrapper").first.evaluate("e => e.scrollWidth <= e.clientWidth + 2")
             assert page.locator("#search-owned").evaluate("e => getComputedStyle(e).display") == "block"
             assert page.locator(".wp-block-search .screen-reader-text").evaluate("e => getComputedStyle(e).position") == "absolute"
             assert page.locator("#ordinary-screen-reader-class").evaluate("e => getComputedStyle(e).position") != "absolute"

@@ -55,6 +55,66 @@ def assert_custom_heading(heading):
 def assert_target(element):
     assert element.evaluate("e => e.getBoundingClientRect().width >= 44 && e.getBoundingClientRect().height >= 44")
 
+
+# Real layout measurements. Numeric checks intentionally allow subpixel
+# rounding but do not ignore horizontal overflow or missing focus indicators.
+SEARCH_STYLE = """e => {
+    const s = getComputedStyle(e);
+    return Object.fromEntries(['borderRadius','borderTopWidth','paddingInlineStart',
+        'paddingInlineEnd','paddingBlockStart','minBlockSize','backgroundColor',
+        'color','fontSize','fontWeight'].map(k => [k,s[k]]));
+}"""
+def search_check(scope, label):
+    field = scope.locator(".wp-block-search__button-outside .wp-block-search__input").first
+    action = scope.locator(".wp-block-search__button-outside .wp-block-search__button").first
+    assert_target(field)
+    assert_target(action)
+    for control in (field, action):
+        assert control.evaluate("""e => {
+            const c=getComputedStyle(e);
+            const radius=parseFloat(c.borderTopLeftRadius);
+            return parseFloat(c.paddingInlineStart)+parseFloat(c.borderLeftWidth)+1 >= radius;
+        }"""), (label, control.evaluate(SEARCH_STYLE))
+    return field.evaluate(SEARCH_STYLE), action.evaluate(SEARCH_STYLE)
+
+def responsive_check(page, base):
+    page.set_viewport_size({"width":320,"height":800})
+    page.goto(base + "/", wait_until="networkidle")
+    for direction, density, shape, font in (("ltr","compact","soft",16),("rtl","spacious","organic",20)):
+        page.evaluate("""([dir,density,shape,font]) => {
+            const e=document.documentElement;
+            e.dir=dir;e.dataset.density=density;e.dataset.shape=shape;
+            e.style.fontSize=font+'px';
+        }""", [direction,density,shape,font])
+        search_check(page, direction)
+        assert page.evaluate("""() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2"""), (
+            "Responsive page overflow", direction, page.evaluate("() => ({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})"))
+        row=page.locator(".wp-block-search__button-outside .wp-block-search__inside-wrapper").first
+        assert row.evaluate("e => e.scrollWidth <= e.clientWidth+2"), ("search overflow", direction)
+        page.locator(".wp-block-search__button-outside .wp-block-search__input").first.focus()
+        assert page.locator(".wp-block-search__button-outside .wp-block-search__input").first.evaluate(
+            "e => getComputedStyle(e).outlineStyle !== 'none'")
+        inside=page.locator(".wp-block-search__button-inside .wp-block-search__inside-wrapper")
+        inside.locator("input").focus()
+        assert inside.evaluate("e => getComputedStyle(e).outlineStyle !== 'none'")
+        page.screenshot(path="wordpress-reference-mobile-"+direction+".png", full_page=True)
+    page.set_viewport_size({"width":1280,"height":900})
+    page.goto(base + "/", wait_until="networkidle")
+
+def contrast(element):
+    return element.evaluate("""e => {
+        const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+        ctx.canvas.width=1;ctx.canvas.height=1;
+        const luminance = value => {
+            ctx.clearRect(0,0,1,1);ctx.fillStyle=value;ctx.fillRect(0,0,1,1);
+            const p=Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+            return .2126*p[0]+.7152*p[1]+.0722*p[2];
+        };
+        const c=getComputedStyle(e);
+        const a=luminance(c.color),b=luminance(c.backgroundColor);
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    }""")
+
 with sync_playwright() as p:
     browser = p.chromium.launch()
     context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
@@ -99,6 +159,7 @@ with sync_playwright() as p:
         custom = page.locator(".wp-block-button__link", has_text="Custom appearance")
         assert custom.evaluate("e => getComputedStyle(e).borderRadius") == "3px"
         assert custom.evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(34, 85, 170)"
+        assert contrast(actual) >= 4.5, ("Default button text contrast", contrast(actual))
         resting = actual.evaluate("e => getComputedStyle(e).backgroundColor")
         actual.hover()
         hover = actual.evaluate("e => getComputedStyle(e).backgroundColor")
@@ -117,6 +178,7 @@ with sync_playwright() as p:
         assert search.locator("button[type=submit]").count() == 1
         search_input = search.locator("input[type=search]")
         assert search_input.evaluate("e => !!document.querySelector('label[for='+CSS.escape(e.id)+']')")
+        frontend_search = search_check(page, "Frontend search")
         download = page.locator(".wp-block-file__button[download]")
         assert download.count() == 1
         assert download.evaluate("e => !!getComputedStyle(e).getPropertyValue('--_uibms-button-fill').trim()")
@@ -161,6 +223,7 @@ with sync_playwright() as p:
         page.locator(".wp-block-details summary").evaluate("e => e.blur()")
         page.mouse.move(0, 0)
         page.screenshot(path="wordpress-reference-frontend.png", full_page=True)
+        responsive_check(page, base)
         frontend_context.close()
         page = editor_page
 
@@ -194,6 +257,8 @@ with sync_playwright() as p:
         for selector in (".wp-block-heading", ".wp-block-social-links"):
             assert_rail(editor_prose, canvas.locator(selector).first, "Editor " + selector)
         assert_custom_heading(canvas.get_by_text("Custom centered heading", exact=True))
+        editor_search = search_check(canvas, "Editor search")
+        assert editor_search == frontend_search, ("Search visual parity", editor_search, frontend_search)
         editor_social = canvas.locator(".wp-block-social-links button.wp-block-social-link-anchor").first
         assert_target(editor_social)
         numbers = canvas.locator(".wp-block-query-pagination-numbers")
@@ -207,6 +272,7 @@ with sync_playwright() as p:
         print("Frontend/editor content rails, author heading overrides, social targets and pagination preview parity passed.")
 
         page.screenshot(path="wordpress-reference-editor.png")
+        print("Responsive search geometry, 320px reflow, RTL, enlarged type, keyboard focus and default button contrast passed.")
         print("Installed WordPress theme: native actions, user overrides, search, download, columns, social links, query pagination, interactive accordion, editor parity and admin isolation passed.")
     except Exception:
         page.screenshot(path="wordpress-reference-failure.png", full_page=True)

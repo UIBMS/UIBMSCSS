@@ -35,10 +35,13 @@ for (const name of ['core/query-pagination', 'core/comments-pagination']) {
 }
 const preview = postcss.parse(theme.styles.css);
 preview.walkRules(rule => {
-    assert.ok(rule.selector.includes('[data-type="core/query-pagination-numbers"]'));
+    assert.ok(rule.selector.includes('[data-type="core/query-pagination-numbers"]') || rule.selector.includes('.wp-block-search__'));
 });
 assert.equal(preview.nodes[0].nodes[0].value, pageItem.margin);
 assert.equal(preview.nodes[1].nodes[0].value, pageLink['text-decoration']);
+assert.ok(theme.styles.css.includes('min-inline-size:min(100%, var(--target-size))'));
+assert.ok(theme.styles.css.includes('.wp-block-search__inside-wrapper:focus-within'));
+assert.ok(!theme.styles.css.includes('!important'));
 assert.equal(theme.styles.color.background,'var(--color-background)');
 assert.equal(theme.styles.spacing.blockGap,'var(--space)');
 assert.equal(button.border.radius,base['border-radius']);

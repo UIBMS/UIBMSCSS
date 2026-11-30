@@ -82,6 +82,8 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
         preview + ' > .page-numbers { margin: ' + pageItem.margin + '; } ' +
         preview + ' > a.page-numbers:not([href]) { text-decoration: ' + pageLink['text-decoration'] + '; }';
 
+    require('./wordpress-search.cjs')({ src, read, theme });
+
     // Match the native core scoping implementation exactly, with WordPress's
     // existing editor canvas class as the adoption boundary. No admin-wide reset.
     function editorBundle(ast) {

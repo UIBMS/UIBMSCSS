@@ -4,7 +4,7 @@
 
     /* WordPress button links are anchors or editable elements. Keep their semantics,
        but make the core button's min-block-size and padding effective. */
-    :where(:is(.wp-block-button__link, .wp-block-file__button):not(button, input, [hidden])) {
+    :where(:is(.wp-block-button__link, .wp-block-file__button, .wp-block-search__button-outside .wp-block-search__button):not(button, input, [hidden])) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -66,12 +66,12 @@
         max-inline-size: 100%;
 
         & > :where(.wp-block-search__input) {
-            min-inline-size: 0;
+            min-inline-size: min(100%, var(--target-size));
             flex: 1 1 auto;
         }
 
         & > :where(.wp-block-search__button) {
-            flex: 0 0 auto;
+            flex: 0 1 auto;
             margin-inline: 0;
         }
     }

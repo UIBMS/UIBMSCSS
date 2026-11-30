@@ -27,6 +27,8 @@ async (postId) => {
             textAlign:'center', style:{typography:{fontSize:'22px'}}}),
         block('search', {label:'Find posts', showLabel:true, buttonText:'Search',
             placeholder:'Search content', buttonPosition:'button-outside'}),
+        block('search', {label:'Inside search', showLabel:true, buttonText:'Find',
+            placeholder:'Search inside', buttonPosition:'button-inside'}),
         block('file', {href:file, fileId:'wp-block-file--media', fileName:'Sample file',
             textLinkHref:file, showDownloadButton:true, downloadButtonText:'Download sample',
             displayPreview:false}),
