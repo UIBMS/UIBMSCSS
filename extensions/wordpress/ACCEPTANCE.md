@@ -2,7 +2,7 @@
 
 This document is a test plan and evidence register, not a release approval.
 The candidate ZIP is version 0.0.2, retaining the native 6.9+ block theme
-and declared PHP 7.4 minimum. The existing 0.0.1 Batch 14 build is the
+and historical PHP 7.4 minimum. The existing 0.0.1 Batch 14 build is the
 upgrade/rollback fixture. Nothing is published or added to core distributions.
 
 ## Required exact-revision gates
@@ -13,7 +13,7 @@ upgrade/rollback fixture. Nothing is published or added to core distributions.
 | Core/adapter | Existing full cross-engine source/geometry and website checks | Pending |
 | Installed WordPress 6.9 / PHP 8.3 Chromium | Full previous installed suite plus new candidate checks | Pending |
 | Installed Firefox and WebKit / PHP 8.3 | Candidate representative native serialization, geometry, reset, keyboard/targets, reflow, semantics and editor isolation | Pending |
-| Installed Chromium / PHP 7.4 | Candidate representative suite against declared minimum PHP | Pending |
+| Installed Chromium / PHP 8.3 | Candidate representative suite against current minimum PHP | Pending |
 | Clean install/upgrade/switch/rollback/reupgrade | Real ZIP via native theme upgrader; preserve page, template, native Global Styles and profile | Pending |
 | Optional Animation Studio | Separate private workflow pinned to exact final theme source; no public dependency | Pending |
 | Screenshot review | Review candidate actual WordPress frontend/editor and narrow/forced colors outputs | Pending |
@@ -61,3 +61,5 @@ Use only a disposable test site and a human-operated browser:
   animation pause/reduced motion, save/reset/history, fresh install and
   rollback from the delivered ZIP. Record device/browser/build, result,
   screenshot and issue rather than infer from emulation.
+
+Batch 18 candidate: PHP 8.3 is the minimum tested and declared version. The legacy 7.4 CI job is removed. Recursive native layout geometry must pass the installed editor/frontend test on Chromium, Firefox and WebKit, including explicit-zero/reset, decoration independence, Cover and Media & Text. No release or merge acceptance is implied by candidate metadata.
