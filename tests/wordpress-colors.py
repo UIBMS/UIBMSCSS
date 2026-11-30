@@ -249,14 +249,24 @@ with sync_playwright() as p:
             top=open_palette()
             editor.get_by_role("button",name="Color options",exact=True).first.click()
             editor.get_by_text("Show details",exact=True).click()
-            editor.get_by_role("button",name="Edit: Primary action (Light)",exact=True).click()
-            editor.get_by_label("Hex color",exact=True).fill("245F9E")
-            editor.get_by_label("Hex color",exact=True).press("Tab")
-            # Explicitly set matching action ink through the native picker.
-            editor.get_by_role("button",name="Edit: Action text (Light)",exact=True).click()
-            editor.get_by_label("Hex color",exact=True).fill("FFFFFF")
-            editor.get_by_label("Hex color",exact=True).press("Tab")
+            def edit_swatch(label,slug,hex_value):
+                editor.get_by_role("button",name="Edit: "+label,exact=True).click()
+                picker=editor.get_by_label("Hex color",exact=True)
+                picker.fill(hex_value)
+                # The stock ColorPicker and PaletteEdit debounce changes.
+                # Wait for the native edited entity, while the picker is
+                # mounted, instead of closing it and cancelling the edit.
+                editor.wait_for_function("""([id,slug,hex])=>{
+                    const record=wp.data.select('core').getEditedEntityRecord('root','globalStyles',id);
+                    const slot=record?.settings?.color?.palette?.theme?.find(c=>c.slug===slug);
+                    return slot?.color?.toLowerCase()==='#'+hex.toLowerCase();
+                }""",arg=[record,slug,hex_value],timeout=15000)
+                picker.press("Escape")
+                expect(picker).to_be_hidden(timeout=10000)
+            edit_swatch("Primary action (Light)","uibms-light-accent","245F9E")
+            edit_swatch("Action text (Light)","uibms-light-on-accent","FFFFFF")
             editor.get_by_role("button",name="Done",exact=True).click()
+            expect(top.get_by_role("button",name="Save",exact=True)).to_be_enabled(timeout=15000)
             editor.screenshot(path="wordpress-reference-colors-native-palette.png")
             save_ui(top)
             saved=read_styles(editor,record)
