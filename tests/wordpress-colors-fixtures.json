@@ -1,0 +1,256 @@
+[
+  {
+    "name": "inherited default",
+    "attrs": {},
+    "expected": {}
+  },
+  {
+    "name": "explicit hex fill",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "#245F9E"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-action-fill": "#245f9e",
+      "--_uibms-wp-local-hover": "$hover",
+      "--_uibms-wp-local-active": "$active"
+    }
+  },
+  {
+    "name": "opaque OKLCH",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "oklch(44% 0.13 250)"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-action-fill": "oklch(44% 0.13 250)",
+      "--_uibms-wp-local-hover": "$hover",
+      "--_uibms-wp-local-active": "$active"
+    }
+  },
+  {
+    "name": "native preset",
+    "attrs": {
+      "backgroundColor": "uibms-light-accent"
+    },
+    "presets": {
+      "uibms-light-accent": "#27568a"
+    },
+    "expected": {
+      "--_uibms-wp-action-fill": "var(--wp--preset--color--uibms-light-accent)",
+      "--_uibms-wp-local-hover": "$hover",
+      "--_uibms-wp-local-active": "$active"
+    }
+  },
+  {
+    "name": "native block-type fill",
+    "config": {
+      "blockFill": "#336699"
+    },
+    "expected": {
+      "--_uibms-wp-action-fill": "#336699",
+      "--_uibms-wp-local-hover": "$hover",
+      "--_uibms-wp-local-active": "$active"
+    }
+  },
+  {
+    "name": "block fill overridden locally",
+    "config": {
+      "blockFill": "#336699"
+    },
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "#295577"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-action-fill": "#295577",
+      "--_uibms-wp-local-hover": "$hover",
+      "--_uibms-wp-local-active": "$active"
+    }
+  },
+  {
+    "name": "manual geometry remains independent",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "#295577"
+        },
+        "spacing": {
+          "padding": {
+            "left": "5px"
+          }
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-action-fill": "#295577",
+      "--_uibms-wp-local-hover": "$hover",
+      "--_uibms-wp-local-active": "$active"
+    }
+  },
+  {
+    "name": "explicit hover",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "#295577"
+        }
+      }
+    },
+    "config": {
+      "explicitStates": {
+        "hover": "#193b55"
+      }
+    },
+    "expected": {
+      "--_uibms-wp-action-fill": "#295577",
+      "--_uibms-wp-local-hover": "#193b55",
+      "--_uibms-wp-local-active": "$active"
+    }
+  },
+  {
+    "name": "unsupported explicit hover",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "#295577"
+        }
+      }
+    },
+    "config": {
+      "explicitStates": {
+        "hover": false
+      }
+    },
+    "expected": {
+      "--_uibms-wp-action-fill": "#295577",
+      "--_uibms-wp-local-active": "$active"
+    }
+  },
+  {
+    "name": "gradient",
+    "attrs": {
+      "style": {
+        "color": {
+          "gradient": "linear-gradient(90deg,#fff,#000)"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "global gradient",
+    "config": {
+      "blockGradient": true,
+      "blockFill": "#295577"
+    },
+    "expected": {}
+  },
+  {
+    "name": "translucent hex",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "#11223380"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "translucent rgb",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "rgb(12 23 34 / .5)"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "translucent preset",
+    "attrs": {
+      "backgroundColor": "custom-alpha"
+    },
+    "presets": {
+      "custom-alpha": "#12345680"
+    },
+    "expected": {}
+  },
+  {
+    "name": "unknown preset",
+    "attrs": {
+      "backgroundColor": "unknown"
+    },
+    "expected": {}
+  },
+  {
+    "name": "outline",
+    "attrs": {
+      "className": "is-style-outline",
+      "style": {
+        "color": {
+          "background": "#112233"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "bound background",
+    "attrs": {
+      "metadata": {
+        "bindings": {
+          "backgroundColor": {
+            "source": "other"
+          }
+        }
+      },
+      "style": {
+        "color": {
+          "background": "#112233"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "unsafe input",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "red; color:blue"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "unresolved custom variable",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "var(--unknown)"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "unsafe preset slug",
+    "attrs": {
+      "backgroundColor": "x);color:red"
+    },
+    "expected": {}
+  }
+]

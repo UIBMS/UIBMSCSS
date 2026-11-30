@@ -193,6 +193,9 @@ function uibms_reference_geometry_render( $content, $block ) {
         $children[] = array( 'name' => $child['blockName'], 'attrs' => $attrs );
     }
     $plan = uibms_reference_geometry_plan( $name, $block['attrs'] ?? array(), $children, uibms_reference_geometry_globals(), uibms_reference_geometry_schema() );
+    if ( 'core/button' === $name ) {
+        $plan = array_merge( $plan, uibms_reference_color_action_plan( $block['attrs'] ?? array(), uibms_reference_color_action_context( uibms_reference_color_context() ) ) );
+    }
     if ( ! $plan ) {
         return $content;
     }
@@ -216,7 +219,8 @@ function uibms_reference_geometry_editor() {
     wp_enqueue_script( 'uibms-reference-geometry', get_template_directory_uri() . '/geometry-editor.js',
         array( 'wp-hooks', 'wp-element', 'wp-data', 'wp-block-editor' ), (string) filemtime( $file ), true );
     wp_add_inline_script( 'uibms-reference-geometry', 'window.UIBMSReferenceGeometryConfig=' . wp_json_encode(
-        array( 'schema' => uibms_reference_geometry_schema(), 'globals' => uibms_reference_geometry_globals() ),
+        array( 'schema' => uibms_reference_geometry_schema(), 'globals' => uibms_reference_geometry_globals(),
+            'colors' => uibms_reference_color_action_context( uibms_reference_color_context() ) ),
         JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
     ) . ';', 'before' );
 }

@@ -67,8 +67,50 @@
         if (p===null) for (const side of ['top','right','bottom','left']) frame['padding-'+side]=inset;
         return frame;
     }
+    // Native color inputs, not computed DOM colors. Keep parity with the
+    // PHP adapter via shared fixtures; no browser-side color arithmetic.
+    function colorLiteral(value, opaque=false) {
+        if (typeof value!=='string') return null;
+        value=value.trim().toLowerCase();
+        if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/.test(value)) return value;
+        if (/^#(?:[0-9a-f]{4}|[0-9a-f]{8})$/.test(value))
+            return !opaque || (value.length===5?value.endsWith('f'):value.endsWith('ff')) ? value : null;
+        if (!opaque&&value==='transparent') return value;
+        const m=value.match(/^(rgb|rgba|hsl|hsla|oklch|oklab|lch|lab)\(([-+0-9.e%,/ ]+)\)$/);
+        if (!m) return null;
+        if (opaque&&(['rgba','hsla'].includes(m[1])||m[2].includes('/')||(m[2].match(/,/g)||[]).length>2)) return null;
+        return value;
+    }
+    function colorValue(value,presets,opaque=false) {
+        const m=typeof value==='string'&&value.trim().match(/^(?:var\(--wp--preset--color--([a-z0-9-]+)\)|var:preset\|color\|([a-z0-9-]+))$/);
+        if (m) {
+            const slug=m[1]||m[2];
+            return colorLiteral(presets[slug],opaque)===null?null:'var(--wp--preset--color--'+slug+')';
+        }
+        return colorLiteral(value,opaque);
+    }
+    function actionPlan(attrs,config={}) {
+        if (attrs.className||Object.keys(attrs.metadata?.bindings||{}).length||
+            attrs.gradient||attrs.style?.color?.gradient||config.elementGradient||config.blockGradient) return {};
+        const presets=config.presets||{};
+        const slug=attrs.backgroundColor;
+        let value=attrs.style?.color?.background??config.blockFill??null;
+        if (slug!=null) {
+            if (typeof slug!=='string'||!(/^[a-z0-9-]+$/.test(slug))) return {};
+            value='var(--wp--preset--color--'+slug+')';
+        }
+        const fill=colorValue(value,presets,true);
+        if (fill===null) return {};
+        const out={'--_uibms-wp-action-fill':fill};
+        for (const state of ['hover','active']) {
+            const explicit=config.explicitStates?.[state]??null;
+            const v=explicit===null?config.states?.[state]:colorValue(explicit,presets);
+            if (v!=null) out['--_uibms-wp-local-'+state]=v;
+        }
+        return out;
+    }
     if (typeof module!=='undefined'&&module.exports) {
-        module.exports={length,plan};
+        module.exports={length,plan,colorLiteral,colorValue,actionPlan};
         return;
     }
     const config=root.UIBMSReferenceGeometryConfig;
@@ -83,6 +125,7 @@
             },[props.name,props.clientId]);
             const children=(blocks||[]).map(b=>({name:b.name,attrs:b.attributes}));
             const derived=plan(props.name,props.attributes||{},children,config.globals,config.schema);
+            if (props.name==='core/button') Object.assign(derived,actionPlan(props.attributes||{},config.colors));
             const style={...props.wrapperProps?.style};
             for (const [key,value] of Object.entries(derived)) {
                 const prop=key.startsWith('--')?key:key.replace(/-([a-z])/g,(_,c)=>c.toUpperCase());

@@ -69,6 +69,17 @@
       "reset": "remove the native Global Styles or block property to restore nearest inherited/profile default",
       "fallback": "system font stacks; native Font Library installed faces; arbitrary custom CSS remains a deliberate override",
       "test": "native defaults, body and H2 independently, local heading preset/custom/reset, variable font selection/loading, fluid sizing, 200% text and 320px reflow"
+    },
+    {
+      "property": "semantic colors",
+      "source": "src/tokens/colors.css; src/palettes/*.css; src/profiles/border.css; src/elements/buttons.css",
+      "wp": "settings.color.palette.theme and custom; styles.color, styles.elements.link/button and styles.blocks.core/button; native core/button color attributes",
+      "owner": "site adoption boundary for role inputs; ordinary action owner for explicit solid fills",
+      "units": "paired scheme presets, native concrete color values and known preset references; source CSS resolves actual color and interaction mix",
+      "derived": "existing independent semantic ink and surface relationships, color-mix interaction states, selection tint and decorative borders",
+      "reset": "remove native palette override or individual style; preserve user palette snapshot across profile changes until native reset",
+      "fallback": "native gradients, translucent or unsupported custom values and explicit CSS; no automatic contrast promise",
+      "test": "swatch/source color comparison, actual native Global Styles and palette persistence, light/dark/auto, scoped action states, contrast and geometry independence"
     }
   ],
   "otherOwnership": [
@@ -82,7 +93,7 @@
       "area": "colors",
       "source": "src/tokens/colors.css; src/palettes/",
       "wp": "native color presets and global/block styles",
-      "status": "batch 11"
+      "status": "Batch 11: paired native semantic presets generated from maintained OKLCH, saved native palette roles and source-derived solid action states"
     },
     {
       "area": "layout",

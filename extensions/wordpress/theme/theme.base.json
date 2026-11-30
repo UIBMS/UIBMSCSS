@@ -6,7 +6,11 @@
     "color": {
       "custom": true,
       "defaultPalette": false,
-      "defaultGradients": false
+      "defaultGradients": false,
+      "customGradient": true,
+      "background": true,
+      "text": true,
+      "link": true
     },
     "typography": {
       "customFontSize": true,
