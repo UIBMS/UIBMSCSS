@@ -44,7 +44,8 @@ module.exports = ({ src, read, theme, geometry }) => {
         // Only its qualified computed wrapper radius is replaced; authored
         // child radii, actual borders and all unsupported variants are native.
         inside + '{border-radius:' + outerRadius + ' !important;}' +
-        inside + ' > :where(.wp-block-search__input){padding-inline:' + innerRail + ';}' +
+        inside + ' > :where(.wp-block-search__input){border-radius:var(--_uibms-wp-search-radius);padding-inline:' + innerRail + ';}' +
+        inside + ' > :where(.wp-block-search__button){border-radius:var(--_uibms-wp-search-radius);}' +
         search + ' .wp-block-search__button:not(.has-icon){padding-inline:' + geometry.buttonRail + ';}' +
         // Table cell spacing and figure padding are distinct native owners.
         // Retain WordPress borders, alignment, stripe/fixed-layout variants.
