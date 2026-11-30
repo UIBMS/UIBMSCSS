@@ -4,6 +4,12 @@ Status: experimental, not released or approved for production. No WordPress
 selectors are included in the standard or full core distributions. This is
 a CSS-only adapter, not a WordPress plugin or a new Gutenberg block library.
 
+## Next development phase
+
+See the [GEO-002 customization roadmap (batches 9–16)](ROADMAP.md).
+The plan is maintained in the repository and is not published on the
+public documentation website. Implementation remains pending.
+
 ## Build and preview
 
 ```sh
