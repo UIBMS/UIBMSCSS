@@ -197,7 +197,7 @@
     }
   },
   {
-    "name": "neutral layout",
+    "name": "rounded group without background",
     "block": "core/group",
     "attrs": {
       "style": {
@@ -213,7 +213,15 @@
         "name": "core/paragraph"
       }
     ],
-    "expected": {}
+    "expected": {
+      "--_uibms-wp-frame-radius": "32px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-top": "$surfaceInset",
+      "padding-bottom": "$surfaceInset",
+      "padding-left": "$groupRail",
+      "padding-right": "$groupRail"
+    }
   },
   {
     "name": "manual text group",
@@ -2051,6 +2059,149 @@
       "--_uibms-wp-frame-inset": "$surfaceInset",
       "padding-block": "$surfaceInset",
       "padding-inline": "$surfaceInset"
+    }
+  },
+  {
+    "name": "core/group zero border no background",
+    "block": "core/group",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "0px",
+          "style": "none"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/columns"
+      }
+    ],
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "0px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline": "$surfaceInset"
+    }
+  },
+  {
+    "name": "core/group zero border transparent background",
+    "block": "core/group",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "0px",
+          "style": "none"
+        },
+        "color": {
+          "background": "transparent"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/columns"
+      }
+    ],
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "0px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline": "$surfaceInset"
+    }
+  },
+  {
+    "name": "core/column zero border no background",
+    "block": "core/column",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "0px",
+          "style": "none"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "0px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "core/column zero border transparent background",
+    "block": "core/column",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "0px",
+          "style": "none"
+        },
+        "color": {
+          "background": "transparent"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "0px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "core/columns zero border no background",
+    "block": "core/columns",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "0px",
+          "style": "none"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "0px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "core/columns zero border transparent background",
+    "block": "core/columns",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "0px",
+          "style": "none"
+        },
+        "color": {
+          "background": "transparent"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "0px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
     }
   }
 ]
