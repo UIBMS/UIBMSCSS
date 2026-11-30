@@ -17,6 +17,28 @@ native.walkRules(rule => {
 });
 const button = theme.styles.elements.button;
 assert.equal(theme.version,3);
+assert.equal(theme.settings.layout.contentSize, '42rem');
+assert.equal(theme.settings.useRootPaddingAwareAlignments, true);
+assert.equal(theme.styles.spacing.padding.left, 'var(--space)');
+assert.equal(theme.styles.spacing.padding.right, 'var(--space)');
+const pagination = postcss.parse(fs.readFileSync(path.join(root,'extensions/engines/components/pagination.css'),'utf8'));
+let pageLink, pageItem;
+pagination.walkRules(rule => {
+    const decls = Object.fromEntries(rule.nodes.filter(n => n.type === 'decl').map(n => [n.prop,n.value]));
+    if (rule.selector === '& > :where(ul) > :where(li) > :where(:is(a[href],button,span))') pageLink = decls;
+    if (rule.selector === '& > :where(ul) > :where(li)') pageItem = decls;
+});
+assert.ok(pageLink && pageItem);
+for (const name of ['core/query-pagination', 'core/comments-pagination']) {
+    assert.equal(theme.styles.blocks[name].elements.link.color.text, pageLink.color);
+    assert.equal(theme.styles.blocks[name].elements.link.typography.textDecoration, pageLink['text-decoration']);
+}
+const preview = postcss.parse(theme.styles.css);
+preview.walkRules(rule => {
+    assert.ok(rule.selector.includes('[data-type="core/query-pagination-numbers"]'));
+});
+assert.equal(preview.nodes[0].nodes[0].value, pageItem.margin);
+assert.equal(preview.nodes[1].nodes[0].value, pageLink['text-decoration']);
 assert.equal(theme.styles.color.background,'var(--color-background)');
 assert.equal(theme.styles.spacing.blockGap,'var(--space)');
 assert.equal(button.border.radius,base['border-radius']);

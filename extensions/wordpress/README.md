@@ -137,8 +137,11 @@ It is an optional test theme, not a dependency of the standalone CSS adapter.
    .editor-styles-wrapper. No new JS or admin-wide styling is required.
    Document-wide layer names and keyframes are not selector-isolated.
 
-The theme intentionally uses independent editorial layout widths of 65ch/72rem;
-these are reference-theme layout choices, not new framework geometry tokens.
+The theme intentionally uses independent editorial layout widths of 42rem/72rem.
+The ordinary width is root-relative, rather than a local 65ch, so headings and
+large social icons share the prose rail. WordPress owns root-padding-aware
+wide/full alignment, using the existing UIBMS space token for the gutters.
+These are reference-theme layout choices, not new framework geometry tokens.
 Dynamic UIBMS palette swatches in the WordPress color picker, appearance
 settings UI, outline variants, touch-state parity and custom style variations
 remain future integration work. The core is not changed. The theme and bridge
@@ -147,3 +150,22 @@ full block/variation and cross-version visual parity remain future work.
 
 See [WordPress global styles](https://developer.wordpress.org/themes/global-settings-and-styles/styles/applying-styles/)
 and [editor asset loading](https://developer.wordpress.org/block-editor/how-to-guides/enqueueing-assets-in-the-editor/).
+
+
+## Frontend/editor consistency (batch 5)
+
+The reference theme's global style controls project the maintained optional
+pagination link color and text decoration, while the adapter maps Gutenberg's
+href-less preview anchors and current-page class to the same geometry/state
+as the frontend. A narrow query-number editor adjustment removes the preview's
+extra per-item margin so the shared native row gap owns spacing. The editor's
+social-link editing button and the public link share the target-size baseline.
+Their behavior, brand colors and native variants remain WordPress-owned.
+
+The installed WordPress test compares content rails within each viewport,
+pagination number and current-page computed styles, author-controlled heading
+alignment and size, and social target sizes in both contexts. The public
+frontend is tested without the admin toolbar. Editor previews may deliberately
+show different query results, example page numbers and editing controls.
+Responsive, additional variants and comprehensive accessibility auditing
+remain subsequent work; no claim of pixel equality for the editor chrome.

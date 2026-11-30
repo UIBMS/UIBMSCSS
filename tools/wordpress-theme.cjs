@@ -49,6 +49,39 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     theme.styles.elements.button[':hover'] = { color: { background: stateColor(hover['background-color']) } };
     theme.styles.elements.button[':active'] = { color: { background: stateColor(active['background-color']) } };
 
+
+    // WordPress global link defaults are unlayered. Project the pagination
+    // link appearance into its native block style controls, not into a
+    // higher-specificity blanket override of all links.
+    const pagination = read(path.join(root, 'extensions/engines/components/pagination.css'));
+    const paginationRule = selector => {
+        let found;
+        pagination.walkRules(rule => { if (rule.selector === selector) found = rule; });
+        assert.ok(found, 'Review WordPress pagination theme bridge: ' + selector);
+        return Object.fromEntries(found.nodes.filter(n => n.type === 'decl').map(n => [n.prop,n.value]));
+    };
+    const pageLink = paginationRule('& > :where(ul) > :where(li) > :where(:is(a[href],button,span))');
+    const pageItem = paginationRule('& > :where(ul) > :where(li)');
+    theme.styles.blocks ??= {};
+    for (const name of ['core/query-pagination', 'core/comments-pagination']) {
+        const styles = theme.styles.blocks[name] ??= {};
+        styles.elements ??= {};
+        styles.elements.link = {
+            color: { text: pageLink.color },
+            typography: { textDecoration: pageLink['text-decoration'] }
+        };
+    }
+
+    // Gutenberg 6.9's query numbers preview uses href-less anchors and a
+    // fixed 2px margin. Native pagination uses one gap on the owning row.
+    // These are editor placeholders, not actual links with custom styles.
+    // Keep this unlayered adjustment as narrow as the conflicting editor
+    // rule and let WordPress load it through its global styles pipeline.
+    const preview = '.wp-block-query-pagination-numbers[data-type="core/query-pagination-numbers"]';
+    theme.styles.css = (theme.styles.css || '') +
+        preview + ' > .page-numbers { margin: ' + pageItem.margin + '; } ' +
+        preview + ' > a.page-numbers:not([href]) { text-decoration: ' + pageLink['text-decoration'] + '; }';
+
     // Match the native core scoping implementation exactly, with WordPress's
     // existing editor canvas class as the adoption boundary. No admin-wide reset.
     function editorBundle(ast) {

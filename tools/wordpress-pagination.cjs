@@ -25,9 +25,11 @@ module.exports = ({ read, src, postcss, result }) => {
             if (selector === '& > :where(ul)') node.selector = '& > ' + numbers;
             else if (selector === '& > :where(ul) > :where(li)') node.remove();
             else if (selector.startsWith('& > :where(ul) > :where(li) > :where(')) {
-                node.selector = items(selector.slice('& > :where(ul) > :where(li) > '.length));
+                // Gutenberg query number previews use anchors without href.
+                // They share appearance, not link interaction or focus.
+                node.selector = items(selector.slice('& > :where(ul) > :where(li) > '.length).replace(':is(a[href],button,span)', ':is(a,button,span)'));
             } else if (selector.startsWith('& :where(')) {
-                node.selector = items(selector.slice(2));
+                node.selector = items(selector.slice(2).replace(':where([aria-current="page"])', ':where([aria-current="page"], .page-numbers.current)'));
             } else throw Error('Review WordPress pagination selector: ' + selector);
         }
     }
@@ -39,7 +41,7 @@ module.exports = ({ read, src, postcss, result }) => {
     const media = forced.parent.clone();
     media.removeAll();
     const local = postcss.rule({ selector: roots, nodes: [] });
-    local.append(forced.clone({ selector: items(':where([aria-current="page"])') }));
+    local.append(forced.clone({ selector: items(':where([aria-current="page"], .page-numbers.current)') }));
     media.append(local);
     preferences.append(media);
     result.append(preferences);

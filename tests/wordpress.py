@@ -31,7 +31,7 @@ def fixture():
     <nav class="pagination" aria-label="Native pagination"><ul><li><a id="native-page" href="#details">2</a></li><li><span id="native-current" aria-current="page">1</span></li></ul></nav>
     <nav class="wp-block-query-pagination" aria-label="Query pagination">
       <a class="wp-block-query-pagination-previous" href="#details">Previous</a>
-      <div class="wp-block-query-pagination-numbers"><span class="page-numbers current" id="wp-current" aria-current="page">1</span><a id="wp-page" class="page-numbers" href="#details">2</a><span class="page-numbers dots">…</span><a class="page-numbers" id="hidden-page" href="#details" hidden>3</a></div>
+      <div class="wp-block-query-pagination-numbers"><span class="page-numbers current" id="wp-current" aria-current="page">1</span><a id="wp-page" class="page-numbers" href="#details">2</a><span class="page-numbers dots">…</span><a class="page-numbers" id="preview-page">4</a><span class="page-numbers current" id="preview-current">5</span><a class="page-numbers" id="hidden-page" href="#details" hidden>3</a></div>
       <a class="wp-block-query-pagination-next" href="#details">Next</a>
     </nav>
     <nav class="wp-block-comments-pagination"><div class="wp-block-comments-pagination-numbers"><a id="comment-page" class="page-numbers" href="#details">2</a></div></nav>
@@ -76,6 +76,9 @@ with sync_playwright() as p:
             }"""
             for mapped, native in (("#download", "#native"), ("#wp-page", "#native-page"), ("#comment-page", "#native-page"), ("#wp-current", "#native-current")):
                 actual, expected = [page.locator(s).evaluate(style) for s in (mapped,native)]
+                assert actual == expected, (scoped, density, shape, direction, size, mapped, actual, expected)
+            for mapped, native in (("#preview-page", "#native-page"), ("#preview-current", "#native-current")):
+                actual, expected = [page.locator(s).evaluate(style) for s in (mapped, native)]
                 assert actual == expected, (scoped, density, shape, direction, size, mapped, actual, expected)
             assert page.locator(".wp-block-query-pagination-numbers").evaluate("e => getComputedStyle(e).display") == "flex"
             assert page.locator(".wp-block-query-pagination-next").evaluate("e => getComputedStyle(e).display") == "grid"

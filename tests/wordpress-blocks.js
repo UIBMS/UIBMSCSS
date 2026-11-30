@@ -23,6 +23,8 @@ async (postId) => {
             {content:'Native table',tag:'td'}, {content:'Value',tag:'td'}
         ]}]}),
         block('heading', {content:'WordPress block catalogue', level:2}),
+        block('heading', {content:'Custom centered heading', level:3,
+            textAlign:'center', style:{typography:{fontSize:'22px'}}}),
         block('search', {label:'Find posts', showLabel:true, buttonText:'Search',
             placeholder:'Search content', buttonPosition:'button-outside'}),
         block('file', {href:file, fileId:'wp-block-file--media', fileName:'Sample file',

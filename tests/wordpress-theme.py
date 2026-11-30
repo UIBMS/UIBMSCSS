@@ -33,6 +33,28 @@ def assert_parity(actual, native, context):
     a, n = actual.evaluate(STYLE), native.evaluate(STYLE)
     assert a == n, (context, a, n)
 
+
+# Compare rails within each viewport, not absolute screen x-coordinates:
+# Gutenberg's editing chrome changes the available canvas width.
+RAIL = """e => { const r = e.getBoundingClientRect(); return {x:r.x,width:r.width}; }"""
+PAGE_STYLE = """e => {
+    const s = getComputedStyle(e);
+    const props = ['display','backgroundColor','color','borderRadius','borderTopWidth',
+                   'paddingInlineStart','paddingInlineEnd','paddingBlockStart',
+                   'paddingBlockEnd','minBlockSize','minInlineSize','fontWeight','textDecorationLine'];
+    return Object.fromEntries(props.map(k => [k,s[k]]));
+}"""
+def assert_rail(reference, element, label):
+    a, b = [x.evaluate(RAIL) for x in (reference, element)]
+    assert abs(a["x"] - b["x"]) <= 2 and abs(a["width"] - b["width"]) <= 2, (label, a, b)
+
+def assert_custom_heading(heading):
+    assert heading.evaluate("e => getComputedStyle(e).textAlign") == "center"
+    assert heading.evaluate("e => getComputedStyle(e).fontSize") == "22px"
+
+def assert_target(element):
+    assert element.evaluate("e => e.getBoundingClientRect().width >= 44 && e.getBoundingClientRect().height >= 44")
+
 with sync_playwright() as p:
     browser = p.chromium.launch()
     context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
@@ -54,6 +76,10 @@ with sync_playwright() as p:
         generated = page.evaluate(fixture_script, int(post))
         assert generated["count"] >= 25, generated
         print("Gutenberg serialized and parsed", generated["count"], "native block instances without invalid markup.")
+        editor_page = page
+        frontend_context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+        page = frontend_context.new_page()
+        page.set_default_timeout(45000)
         page.goto(base + "/", wait_until="networkidle")
         assert page.title()
         assert page.locator("main").count() == 1
@@ -96,13 +122,22 @@ with sync_playwright() as p:
         assert download.evaluate("e => !!getComputedStyle(e).getPropertyValue('--_uibms-button-fill').trim()")
         assert page.locator(".wp-block-columns > .wp-block-column").count() == 2
         social = page.locator(".wp-block-social-links a[href]").first
-        assert social.evaluate("e => e.getBoundingClientRect().width >= 44 && e.getBoundingClientRect().height >= 44")
+        assert_target(social)
+        prose = page.get_by_text("Semantic content and native Gutenberg components.", exact=True)
+        for selector in ("main > .wp-block-post-title", ".wp-block-heading", ".wp-block-social-links"):
+            assert_rail(prose, page.locator(selector).first, "Frontend " + selector)
+        assert_custom_heading(page.get_by_role("heading", name="Custom centered heading"))
         pagination = page.locator(".wp-block-query-pagination").first
         current = pagination.locator(".page-numbers[aria-current=page]")
         assert current.inner_text().strip() == "1"
         assert current.evaluate("e => getComputedStyle(e).display") == "grid"
         assert current.evaluate("e => e.getBoundingClientRect().height >= 44")
         assert page.locator(".wp-block-post-template").evaluate("e => getComputedStyle(e).listStyleType") == "none"
+        numbered_link = pagination.locator("a.page-numbers").first
+        front_current = current.evaluate(PAGE_STYLE)
+        front_number = numbered_link.evaluate(PAGE_STYLE)
+        assert front_number["textDecorationLine"] == "none", front_number
+        assert_target(numbered_link)
         next_link = pagination.locator("a.wp-block-query-pagination-next")
         assert next_link.count() == 1
         page2 = page.context.new_page()
@@ -120,7 +155,14 @@ with sync_playwright() as p:
         accordion.click()
         expect(accordion).to_have_attribute("aria-expanded", "false", timeout=10000)
         page.mouse.move(0, 0)
+        # Reclose the details block so the visual samples represent the same
+        # default content state (and avoid an artificial focus outline).
+        page.locator(".wp-block-details summary").click()
+        page.locator(".wp-block-details summary").evaluate("e => e.blur()")
+        page.mouse.move(0, 0)
         page.screenshot(path="wordpress-reference-frontend.png", full_page=True)
+        frontend_context.close()
+        page = editor_page
 
         page.goto(base + "/wp-admin/post.php?post=" + post + "&action=edit", wait_until="domcontentloaded")
         # The core-block-only 6.9 post editor should use an iframe; do not
@@ -148,11 +190,26 @@ with sync_playwright() as p:
         assert canvas.locator(".wp-block-search").count() >= 1
         assert canvas.locator(".wp-block-columns").count() >= 1
         assert canvas.get_by_text("Block contains unexpected or invalid content.", exact=False).count() == 0
+        editor_prose = canvas.get_by_text("Semantic content and native Gutenberg components.", exact=True)
+        for selector in (".wp-block-heading", ".wp-block-social-links"):
+            assert_rail(editor_prose, canvas.locator(selector).first, "Editor " + selector)
+        assert_custom_heading(canvas.get_by_text("Custom centered heading", exact=True))
+        editor_social = canvas.locator(".wp-block-social-links button.wp-block-social-link-anchor").first
+        assert_target(editor_social)
+        numbers = canvas.locator(".wp-block-query-pagination-numbers")
+        preview_current = numbers.locator(".page-numbers.current")
+        preview_number = numbers.locator("a.page-numbers").first
+        assert_target(preview_current)
+        assert_target(preview_number)
+        assert preview_number.evaluate(PAGE_STYLE) == front_number, ("Pagination number parity", preview_number.evaluate(PAGE_STYLE), front_number)
+        assert preview_current.evaluate(PAGE_STYLE) == front_current, ("Current page parity", preview_current.evaluate(PAGE_STYLE), front_current)
+        assert preview_number.evaluate("e => getComputedStyle(e).marginInlineEnd") == "0px"
+        print("Frontend/editor content rails, author heading overrides, social targets and pagination preview parity passed.")
+
         page.screenshot(path="wordpress-reference-editor.png")
         print("Installed WordPress theme: native actions, user overrides, search, download, columns, social links, query pagination, interactive accordion, editor parity and admin isolation passed.")
     except Exception:
         page.screenshot(path="wordpress-reference-failure.png", full_page=True)
         raise
     finally:
-        context.close()
         browser.close()

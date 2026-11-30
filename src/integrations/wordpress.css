@@ -78,7 +78,7 @@
 
     /* Brand icons remain WordPress-owned. A link, not its surrounding li,
        owns the accessible target. No replacement icon or brand color. */
-    :where(.wp-block-social-links .wp-block-social-link > a[href]:not([hidden])) {
+    :where(.wp-block-social-links .wp-block-social-link > :is(a[href], button.wp-block-social-link-anchor):not([hidden])) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -97,7 +97,8 @@
         button.wp-block-navigation-submenu__toggle,
         button.wp-block-navigation__responsive-container-open,
         button.wp-block-navigation__responsive-container-close),
-        button.wp-block-accordion-heading__toggle) {
+        button.wp-block-accordion-heading__toggle,
+        .wp-block-social-links .wp-block-social-link > button.wp-block-social-link-anchor) {
         background-color: transparent;
         color: inherit;
         border-color: transparent;
