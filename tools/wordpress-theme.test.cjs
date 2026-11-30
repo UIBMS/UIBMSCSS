@@ -62,10 +62,12 @@ assert.equal(theme.settings.spacing.margin,true);
 const layoutCSS=postcss.parse(read('assets/css/uibms.wordpress.layout.min.css'));
 const layoutEditorCSS=postcss.parse(read('assets/css/uibms.wordpress.layout.editor.min.css'));
 const normalize=ast=>ast.toString().replace(/\s+/g,'');
-assert.equal(layoutEditorCSS.nodes.length,1);
-assert.equal(layoutEditorCSS.nodes[0].name,'scope');
-assert.ok(layoutEditorCSS.nodes[0].params.includes('.editor-styles-wrapper'));
-assert.equal(normalize(layoutCSS),layoutEditorCSS.nodes[0].nodes.map(n=>normalize(n)).join(''));
+const layoutNodes=layoutCSS.nodes.filter(n=>n.type!=='comment');
+const editorNodes=layoutEditorCSS.nodes.filter(n=>n.type!=='comment');
+assert.equal(editorNodes.length,1);
+assert.equal(editorNodes[0].name,'scope');
+assert.ok(editorNodes[0].params.includes('.editor-styles-wrapper'));
+assert.deepEqual(layoutNodes.map(normalize),editorNodes[0].nodes.map(normalize));
 const columnMinimum=typeValue(patterns,'&:where(.grid:not(.flex, .stack, .cluster, .sidebar, .split))','grid-template-columns').match(/min\(100%, [0-9.]+rem\)/)[0].replace(/\s+/g,'');
 let minFound=0,wrapFound=0;
 layoutCSS.walkDecls(d=>{
