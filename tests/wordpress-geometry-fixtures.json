@@ -2026,5 +2026,31 @@
       }
     ],
     "expected": {}
+  },
+  {
+    "name": "rounded group containing native columns uses structural inset",
+    "block": "core/group",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/columns"
+      }
+    ],
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "1px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline": "$surfaceInset"
+    }
   }
 ]
