@@ -51,6 +51,38 @@ assert.equal(theme.styles.typography.fontSize,'var(--font-size)');
 assert.equal(theme.styles.typography.fontFamily,'var(--font-family)');
 assert.equal(theme.styles.typography.lineHeight,'var(--line-height)');
 assert.equal(theme.settings.layout.contentSize, '42rem');
+const patterns = source('layouts/patterns.css');
+assert.equal(theme.settings.layout.wideSize,typeValue(patterns,':where(.container)','max-inline-size'));
+assert.equal(theme.styles.spacing.padding.left,typeValue(patterns,':where(.container)','padding-inline'));
+assert.equal(theme.styles.spacing.padding.right,typeValue(patterns,':where(.container)','padding-inline'));
+assert.equal(theme.styles.spacing.blockGap,typeValue(patterns,'&:where(.stack:not(.grid, .flex, .cluster, .sidebar, .split))','gap'));
+assert.equal(theme.settings.spacing.customSpacingSize,true);
+assert.equal(theme.settings.spacing.padding,true);
+assert.equal(theme.settings.spacing.margin,true);
+const layoutCSS=postcss.parse(read('assets/css/uibms.wordpress.layout.min.css'));
+const layoutEditorCSS=postcss.parse(read('assets/css/uibms.wordpress.layout.editor.min.css'));
+const normalize=ast=>ast.toString().replace(/\s+/g,'');
+assert.equal(layoutEditorCSS.nodes.length,1);
+assert.equal(layoutEditorCSS.nodes[0].name,'scope');
+assert.ok(layoutEditorCSS.nodes[0].params.includes('.editor-styles-wrapper'));
+assert.equal(normalize(layoutCSS),layoutEditorCSS.nodes[0].nodes.map(n=>normalize(n)).join(''));
+const columnMinimum=typeValue(patterns,'&:where(.grid:not(.flex, .stack, .cluster, .sidebar, .split))','grid-template-columns').match(/min\(100%, [0-9.]+rem\)/)[0].replace(/\s+/g,'');
+let minFound=0,wrapFound=0;
+layoutCSS.walkDecls(d=>{
+    if(d.important) {
+        assert.equal(d.prop,'flex-wrap');
+        assert.equal(d.value,'wrap');
+        assert.ok(d.parent.selector.includes('.is-not-stacked-on-mobile'));
+        assert.ok(d.parent.selector.includes('flex-basis'));
+        wrapFound++;
+    }
+    if(d.prop==='min-inline-size'&&d.parent.selector.includes('flex-basis')){
+        assert.equal(d.value.replace(/\s+/g,''),columnMinimum);minFound++;
+    }
+});
+assert.equal(minFound,1);
+assert.equal(wrapFound,1);
+for(const name of ['page','single']) assert.ok(read('templates/'+name+'.html').includes('wp:post-content {"align":"full","layout":{"type":"constrained"}}'));
 assert.equal(theme.settings.useRootPaddingAwareAlignments, true);
 assert.equal(theme.styles.spacing.padding.left, 'var(--space)');
 assert.equal(theme.styles.spacing.padding.right, 'var(--space)');

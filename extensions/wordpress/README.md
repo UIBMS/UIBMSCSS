@@ -329,3 +329,55 @@ Native saved settings apply after reload. Live unsaved Site Editor
 synchronization beyond native WordPress behavior remains Batch 15.
 Only the optional reference theme is changed; core distributions and
 public documentation website remain independent.
+
+
+## Batch 12 — native layout, spacing and responsive geometry
+
+The reference theme's native Layout settings own the independent editorial
+content width (42rem default), wide width (generated from the maintained
+UIBMS container), site padding and block gap. The default inline gutter
+and gap are generated from the existing container and stack declarations
+and resolve the active density token. Native spacing presets, custom
+units, per-block padding/margin/gap, local content widths, alignment,
+template parts and patterns remain WordPress-owned. There is no separate
+layout setting store or JavaScript layout engine.
+
+Page and single templates give the native Post Content block full
+alignment inside the root constrained main container. Its own constrained
+layout then controls ordinary and wide content; WordPress's native
+root-padding-aware alignment calculates full-width escape using the
+actual configured padding. This avoids accidentally nesting a wide
+child in an ordinary-width Post Content box. Header and footer remain
+native editable template parts on the shared editorial rail.
+
+The optional reference-only layout stylesheet adds intrinsic safeguards
+to native WordPress owners. Equal automatic Columns that allow stacking
+use the maintained UIBMS grid minimum, bounded by 100% of their own
+available width. The native flex algorithm accounts for the actual gap
+and wraps when the items cannot fit. The single important declaration
+overrides WordPress's own forced desktop nowrap only for these automatic
+columns; explicit flex-basis ratios and the no-stack choice retain
+native behavior. Native Row, Stack, Grid, Query and Terms keep their
+own layout, explicit track counts, gaps, margins and order. The native
+flow margin and flex/grid gap each have one owner.
+
+Ordinary Media/Text blocks that allow stacking also respond to their
+own container at WordPress's existing 600px breakpoint, including
+narrow desktop columns. The native media position and crop, explicit
+ratios and no-stack option remain intact; the content inset derives
+from the existing density token, and RTL text direction is preserved.
+The container query only establishes containment in normal flow,
+constrained, editor-root or column contexts, not arbitrary intrinsic
+flex items. Cover retains native dimensions, crop, overlay, layout and
+content positioning. Navigation retains the native responsive menu,
+keyboard/focus and overlay behavior. No generic structural element
+is turned into a layout or surface.
+
+These safeguards are generated as an extra reference-theme stylesheet,
+with the same rules scoped to the existing editor canvas. The standalone
+WordPress adapter and universal CSS distribution remain unchanged.
+Explicit widths, custom layout variants, nowrap and custom CSS are
+author choices; not every unreasonable dimension can be made responsive
+without changing that intent. Broader component shape-rail and media
+geometry coverage remains Batches 13–14. No public documentation website
+publication is part of this batch.

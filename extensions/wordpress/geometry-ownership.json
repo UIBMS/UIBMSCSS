@@ -1,7 +1,7 @@
 {
   "version": 1,
   "baseline": "WordPress 6.9",
-  "status": "batch-9 proof, not full compatibility",
+  "status": "Incremental WordPress ownership proofs through Batch 12; not full compatibility",
   "precedence": "Native resolved theme and user styles, then supported native local attributes; existing explicit CSS and native manual spacing remain escape hatches. Local profiles supply fallbacks.",
   "inputs": [
     {
@@ -80,6 +80,17 @@
       "reset": "remove native palette override or individual style; preserve user palette snapshot across profile changes until native reset",
       "fallback": "native gradients, translucent or unsupported custom values and explicit CSS; no automatic contrast promise",
       "test": "swatch/source color comparison, actual native Global Styles and palette persistence, light/dark/auto, scoped action states, contrast and geometry independence"
+    },
+    {
+      "property": "layout and spacing",
+      "source": "src/layouts/patterns.css; src/tokens/spacing.css; extensions/wordpress/layout.css",
+      "wp": "settings.layout.contentSize/wideSize, styles.spacing.padding/blockGap/margin, native layout/block alignment and spacing supports",
+      "owner": "WordPress root padding-aware constrained layout and nearest native flow/flex/grid owner",
+      "units": "native independent content/wide widths and gutters; source-derived auto-column minimum and gap; native 600px Media/Text breakpoint",
+      "derived": "root rail, native full-width negative inset, one native gap per owning layout, equal-column wrapping based on available width, container-relative Media/Text stacking",
+      "reset": "remove native global/local override to restore inherited spacing and width",
+      "fallback": "explicit column ratios, no-stack, native grid counts/minimums, local padding and native navigation behavior retained; arbitrary custom CSS and unreasonable explicit dimensions remain author-owned",
+      "test": "native settings and actual rails; default/custom/reset; nested flow/flex/grid; 320–1440px LTR/RTL; native navigation overlay and long text"
     }
   ],
   "otherOwnership": [
@@ -99,7 +110,7 @@
       "area": "layout",
       "source": "src/layouts/; src/tokens/spacing.css",
       "wp": "native layout and spacing",
-      "status": "batch 12"
+      "status": "Batch 12: native content/wide widths, root gutters and block gap, intrinsic equal columns and nested Media/Text"
     },
     {
       "area": "appearance",
