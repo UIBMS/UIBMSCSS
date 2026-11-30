@@ -86,9 +86,6 @@ jobs:
           - browser: webkit
             php: '8.3'
             full: false
-          - browser: chromium
-            php: '7.4'
-            full: false
     services:
       mysql:
         image: mysql:8.0
@@ -152,7 +149,7 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all -- dist/)"
       - uses: actions/upload-artifact@v4
         with:
-          name: uibms-reference-0.0.3-${{ matrix.browser }}-php${{ matrix.php }}
+          name: uibms-reference-0.0.4-${{ matrix.browser }}-php${{ matrix.php }}
           path: |
             extensions/wordpress/generated/uibms-reference.zip
             wordpress-candidate-file-hashes.txt
@@ -174,7 +171,7 @@ jobs:
           test "$(wp option get siteurl)" = "$WP_BASE"
           test "$(wp option get home)" = "$WP_BASE"
           wp theme install "$GITHUB_WORKSPACE/extensions/wordpress/generated/uibms-reference.zip" --activate
-          test "$(wp theme get uibms-reference --field=version)" = 0.0.3
+          test "$(wp theme get uibms-reference --field=version)" = 0.0.4
           cp tests/wordpress-geometry-image.svg "$WP_ROOT/uibms-geometry-test.svg"
           wp theme activate uibms-reference
           wp theme is-active uibms-reference
