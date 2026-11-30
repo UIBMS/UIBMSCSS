@@ -1970,5 +1970,61 @@
     "name": "neutral column",
     "block": "core/column",
     "expected": {}
+  },
+  {
+    "name": "mixed flow group with text and columns",
+    "block": "core/group",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/heading"
+      },
+      {
+        "name": "core/columns"
+      }
+    ],
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "1px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "mixed flow group manual zero",
+    "block": "core/group",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        },
+        "spacing": {
+          "padding": 0
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/heading"
+      },
+      {
+        "name": "core/columns"
+      }
+    ],
+    "expected": {}
   }
 ]
