@@ -14,8 +14,9 @@ function uibms_reference_enqueue_css() {
     $editor = is_admin();
     $core = $editor ? 'uibms.editor.min.css' : 'uibms.min.css';
     $adapter = $editor ? 'uibms.wordpress.editor.min.css' : 'uibms.wordpress.min.css';
+    $layout = $editor ? 'uibms.wordpress.layout.editor.min.css' : 'uibms.wordpress.layout.min.css';
     $directory = get_theme_file_path( 'assets/css/' );
-    if ( ! is_readable( $directory . $core ) || ! is_readable( $directory . $adapter ) ) {
+    if ( ! is_readable( $directory . $core ) || ! is_readable( $directory . $adapter ) || ! is_readable( $directory . $layout ) ) {
         return;
     }
     wp_enqueue_style(
@@ -30,6 +31,12 @@ function uibms_reference_enqueue_css() {
         get_theme_file_uri( 'assets/css/' . $adapter ),
         array( 'uibms-reference-core' ),
         (string) filemtime( $directory . $adapter )
+    );
+    wp_enqueue_style(
+        'uibms-reference-layout',
+        get_theme_file_uri( 'assets/css/' . $layout ),
+        array( 'uibms-reference-wordpress' ),
+        (string) filemtime( $directory . $layout )
     );
 }
 add_action( 'enqueue_block_assets', 'uibms_reference_enqueue_css' );

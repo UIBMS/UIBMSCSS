@@ -24,8 +24,7 @@
       "dropCap": true
     },
     "layout": {
-      "contentSize": "42rem",
-      "wideSize": "72rem"
+      "contentSize": "42rem"
     },
     "spacing": {
       "blockGap": true,
@@ -51,12 +50,9 @@
       "lineHeight": "var(--line-height)"
     },
     "spacing": {
-      "blockGap": "var(--space)",
       "padding": {
         "top": "0px",
-        "bottom": "0px",
-        "left": "var(--space)",
-        "right": "var(--space)"
+        "bottom": "0px"
       }
     },
     "elements": {

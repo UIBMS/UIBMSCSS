@@ -16,6 +16,7 @@ on:
       - 'tests/wordpress-geometry*'
       - 'tests/wordpress-typography*'
       - 'tests/wordpress-colors*'
+      - 'tests/wordpress-layout*'
       - 'tests/wordpress_native.py'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
@@ -140,6 +141,8 @@ jobs:
           php tests/wordpress-inventory.php "$WP_ROOT"
           wp post create --post_type=post --post_status=publish --post_title="Catalogue entry one" --post_content="Post one" --porcelain
           wp post create --post_type=post --post_status=publish --post_title="Catalogue entry two" --post_content="Post two" --porcelain
+          wp term create category "Layout alpha"
+          wp term create category "Layout beta"
           wp eval 'if (!wp_is_block_theme()) { throw new Exception("Expected block theme"); }'
           page_id=$(wp post create --post_type=page --post_status=publish --post_title="Compatibility fixture" --post_content="" --porcelain)
           wp option update show_on_front page
@@ -148,7 +151,7 @@ jobs:
           php -S 127.0.0.1:8080 -t "$WP_ROOT" > "$RUNNER_TEMP/wordpress-http.log" 2>&1 &
           for attempt in $(seq 1 30); do
             if curl -fsS "$WP_BASE/" >/dev/null; then
-              for asset in uibms.min.css uibms.wordpress.min.css uibms.editor.min.css uibms.wordpress.editor.min.css; do
+              for asset in uibms.min.css uibms.wordpress.min.css uibms.editor.min.css uibms.wordpress.editor.min.css uibms.wordpress.layout.min.css uibms.wordpress.layout.editor.min.css; do
                 curl -fsS "$WP_BASE/wp-content/themes/uibms-reference/assets/css/$asset" >/dev/null
               done
               exit 0
@@ -171,6 +174,7 @@ jobs:
           python tests/wordpress-geometry.py
           python tests/wordpress-typography.py
           python tests/wordpress-colors.py
+          python tests/wordpress-layout.py
       - name: Preserve WordPress integration diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

@@ -86,6 +86,7 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     const colors = require('./wordpress-colors.cjs')({ src, read, theme, appearance });
     const geometry = require('./wordpress-geometry.cjs')({ src, read, theme, base });
     require('./wordpress-search.cjs')({ src, read, theme });
+    const layout = require('./wordpress-layout.cjs')({ root, src, read, serialize, theme });
 
     // Match the native core scoping implementation exactly, with WordPress's
     // existing editor canvas class as the adoption boundary. No admin-wide reset.
@@ -110,6 +111,8 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     fs.writeFileSync(path.join(assets, 'uibms.wordpress.min.css'), adapter);
     fs.writeFileSync(path.join(assets, 'uibms.editor.min.css'), editorBundle(editorCore));
     fs.writeFileSync(path.join(assets, 'uibms.wordpress.editor.min.css'), editorBundle(editorAdapter));
+    fs.writeFileSync(path.join(assets, 'uibms.wordpress.layout.min.css'), layout.frontend);
+    fs.writeFileSync(path.join(assets, 'uibms.wordpress.layout.editor.min.css'), layout.editor);
     fs.writeFileSync(path.join(destination, 'colors.json'), JSON.stringify(colors, null, 2) + '\n');
     fs.writeFileSync(path.join(destination, 'appearance.json'), JSON.stringify(appearance, null, 2) + '\n');
     fs.copyFileSync(path.join(root, 'LICENSE'), path.join(destination, 'LICENSE'));

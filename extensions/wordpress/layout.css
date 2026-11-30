@@ -1,0 +1,71 @@
+/* Native layout safeguards for the optional reference theme only.
+   WordPress owns layout classes, widths, padding, margins, gap and alignment.
+   No universal grid, new HTML class, computed measurement or breakpoint scale. */
+
+/* A flex/grid item must be able to shrink to its owning track. Do not
+   constrain full-bleed blocks, explicit floats or the native menu overlay. */
+:where(.is-layout-flex, .is-layout-grid) > :where(:not(.alignfull, .alignleft, .alignright, [hidden])) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+/* Long unbroken strings must not establish an accidental minimum width.
+   Preserve preformatted content, native tables and deliberate no-wrap rows. */
+:where(.wp-block-group, .wp-block-column, .wp-block-post-template > li,
+    .wp-block-term-template > li, .wp-block-cover__inner-container,
+    .wp-block-media-text__content) > :where(p, h1, h2, h3, h4, h5, h6, ul, ol) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+/* The native cover keeps its positioning, overlay, dimensions and crop.
+   Its existing inner container is the editorial layout owner. */
+:where(.wp-block-cover__inner-container) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+/* Media/Text has native physical media placement (direction:ltr) and
+   an independent content inset. Use the same density unit for that inset
+   instead of a percentage which becomes unusable in narrow tracks. */
+.wp-block-media-text > .wp-block-media-text__content {
+    min-inline-size: 0;
+    padding-inline: var(--space);
+    overflow-wrap: anywhere;
+}
+.wp-block-media-text > .wp-block-media-text__content:where(:dir(rtl)) {
+    direction: rtl;
+}
+
+/* Reuse WordPress 6.9's existing 600px Media/Text stack threshold,
+   but also respond to actual available width within an ordinary flow or
+   constrained layout. Avoid size containment on intrinsic flex items.
+   The native "stack on mobile" choice remains the qualification. */
+:where(.is-layout-flow, .is-layout-constrained, .is-root-container, .wp-block-column)
+    > .wp-block-media-text.is-stacked-on-mobile:not(.alignleft, .alignright) {
+    container-type: inline-size;
+    container-name: uibms-wp-media-text;
+}
+
+@container uibms-wp-media-text (max-width: 600px) {
+    .wp-block-media-text.is-stacked-on-mobile > .wp-block-media-text__media {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+    .wp-block-media-text.is-stacked-on-mobile > .wp-block-media-text__content {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        padding-block-start: var(--space);
+    }
+}
+
+/* Native navigation retains menu visibility, overlay, focus and triggers.
+   Only the inline link text and existing flex containers are bounded. */
+:where(.wp-block-navigation, .wp-block-navigation__container,
+    .wp-block-navigation-item, .wp-block-page-list) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+:where(.wp-block-navigation-item__content, .wp-block-site-title a) {
+    overflow-wrap: anywhere;
+}
