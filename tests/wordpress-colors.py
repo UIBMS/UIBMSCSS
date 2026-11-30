@@ -94,6 +94,12 @@ def contrast(a,b):
 def state_check(scope,page,text,expected,ink=None,explicit_hover=None,explicit_active=None,min_contrast=None):
     item=action(scope,text)
     page.mouse.move(0,0)
+    if scope is not page:
+        # A previous press selects a Gutenberg block and opens its floating
+        # toolbar. Clear selection using the native store before the next
+        # real pointer interaction; never force through editor chrome.
+        page.evaluate("()=>wp.data.dispatch('core/block-editor').clearSelectedBlock()")
+        expect(page.locator('.block-editor-block-popover').first).to_be_hidden(timeout=15000)
     item.scroll_into_view_if_needed()
     rest=style(item)
     close(rest["fill"],expected,text+" resting fill")
