@@ -9,7 +9,15 @@
       "defaultGradients": false
     },
     "typography": {
-      "customFontSize": true
+      "customFontSize": true,
+      "defaultFontSizes": true,
+      "lineHeight": true,
+      "fontStyle": true,
+      "fontWeight": true,
+      "letterSpacing": true,
+      "textDecoration": true,
+      "textTransform": true,
+      "dropCap": true
     },
     "layout": {
       "contentSize": "42rem",

@@ -14,6 +14,8 @@ on:
       - 'tests/wordpress-blocks.js'
       - 'tests/wordpress-inventory.php'
       - 'tests/wordpress-geometry*'
+      - 'tests/wordpress-typography*'
+      - 'tests/wordpress_native.py'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
 
@@ -164,6 +166,7 @@ jobs:
           python tests/wordpress-theme.py
           python tests/wordpress-appearance.py
           python tests/wordpress-geometry.py
+          python tests/wordpress-typography.py
       - name: Preserve WordPress integration diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

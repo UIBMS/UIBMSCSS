@@ -58,6 +58,17 @@
       "reset": "remove image override or frame qualification",
       "fallback": "caption/link/lightbox/custom border/variant/global border retain native behavior",
       "test": "concentric frame and explicit image radius"
+    },
+    {
+      "property": "typography",
+      "source": "src/tokens/typography.css; src/profiles/typography.css; src/elements/typography.css; src/elements/media.css",
+      "wp": "styles.typography, styles.elements.heading and h1–h6, styles.elements.caption, native block typography supports and font/size presets",
+      "owner": "body/editor canvas for inherited text; each semantic element and block for explicit values",
+      "units": "WordPress-supported font family, size, weight, style, line height and letter spacing; existing CSS fluid expressions",
+      "derived": "existing relative line-box, optical spacing, wrapped content and control rail expressions at their owners; independent rem-based layout and density remain unchanged",
+      "reset": "remove the native Global Styles or block property to restore nearest inherited/profile default",
+      "fallback": "system font stacks; native Font Library installed faces; arbitrary custom CSS remains a deliberate override",
+      "test": "native defaults, body and H2 independently, local heading preset/custom/reset, variable font selection/loading, fluid sizing, 200% text and 320px reflow"
     }
   ],
   "otherOwnership": [
@@ -65,7 +76,7 @@
       "area": "typography",
       "source": "src/tokens/typography.css; src/profiles/typography.css; src/elements/typography.css",
       "wp": "native styles.typography, elements.h1–h6, font library",
-      "status": "existing profile baseline; batch 10"
+      "status": "Batch 10: source-derived native defaults and presets, native Font Library and Global Styles ownership; validation recorded in PR"
     },
     {
       "area": "colors",
