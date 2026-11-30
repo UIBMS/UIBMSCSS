@@ -79,9 +79,9 @@
         if (!values||values.includes('var(--radius)')||values.includes('var(--border-width)')) return {};
         return {'--_uibms-wp-button-radius':values[0],'--_uibms-wp-button-border':values[1]};
     }
-    function textSurface(style,attrs,schema,list) {
+    function textSurface(style,attrs,schema,list,layout=false) {
         const b=border(style,false);
-        if (!b||style.spacing?.padding!=null||(!attrs.backgroundColor&&!style.color?.background&&b[1]==='0px')) return {};
+        if (!b||style.spacing?.padding!=null||(!layout&&!attrs.backgroundColor&&!style.color?.background&&b[1]==='0px')) return {};
         return {
             '--_uibms-wp-frame-radius':b[0],
             '--_uibms-wp-frame-border':b[1],
@@ -129,11 +129,11 @@
         }
         const layout=attrs.layout?.type??'default';
         if (['core/columns','core/column'].includes(name)||(name==='core/group'&&['flex','grid'].includes(layout))) {
-            return textSurface(merge(globals[name.slice(5)],local),attrs,schema,false);
+            return textSurface(merge(globals[name.slice(5)],local),attrs,schema,false,true);
         }
         if (name!=='core/group'||!['default','constrained'].includes(layout)) return {};
         const style=merge(globals.group,local), b=border(style,false);
-        if (!b||(!attrs.backgroundColor&&!style.color?.background)||!children.length) return {};
+        if (!b||!children.length) return {};
         const p=style.spacing?.padding??null;
         const inset=p===null?schema.surfaceInset:mediaInset(p);
         const frame={'--_uibms-wp-frame-radius':b[0],'--_uibms-wp-frame-border':b[1],'--_uibms-wp-frame-inset':inset};
@@ -142,7 +142,7 @@
         }
         // Layout-only native groups use the structural inset, not the text rail.
         if (p===null&&children.length&&children.every(c=>['core/group','core/columns','core/column'].includes(c.name))) return {...frame,'padding-block':inset,'padding-inline':inset};
-        if (p===null&&children.some(c=>['core/paragraph','core/heading','core/list','core/quote'].includes(c.name))) return textSurface(style,attrs,schema,false);
+        if (p===null&&children.some(c=>['core/paragraph','core/heading','core/list','core/quote'].includes(c.name))) return textSurface(style,attrs,schema,false,true);
         if (children.length!==1||inset===null||layout!=='default'||!mediaEligible(children[0],globals)) return {};
         frame['--_uibms-wp-media-radius']=schema.imageRadius;
         if (p===null) for (const side of ['top','right','bottom','left']) frame['padding-'+side]=inset;
