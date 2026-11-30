@@ -1,7 +1,7 @@
 """Live native authored geometry proof on a disposable WordPress site."""
 import os
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from wordpress_native import global_styles_id, read_styles, save_styles
 
 base=os.environ["WP_BASE"]
@@ -140,7 +140,9 @@ with sync_playwright() as p:
             check(front,r,b,pad,global_frame)
             editor.goto(edit,wait_until="domcontentloaded")
             canvas=editor.frame_locator('iframe[name="editor-canvas"]')
-            canvas.locator(".wp-block-button__link",has_text="Inherited action").wait_for(timeout=90000)
+            # Native editor iframe styles arrive asynchronously after markup.
+            # Keep the exact geometry assertion, but wait for its computed CSS.
+            expect(canvas.locator(".wp-block-button__link",has_text="Inherited action").first).to_have_css("padding-left",f"{pad}px",timeout=30000)
             assert canvas.get_by_text("This block has encountered an error and cannot be previewed.",exact=False).count()==0
             assert canvas.get_by_text("Block contains unexpected or invalid content.",exact=False).count()==0
             check(canvas,r,b,pad,global_frame,True)
@@ -176,7 +178,9 @@ with sync_playwright() as p:
             near(s["radius"],20,"local reset radius")
             near(s["left"],17,"local reset rail")
             editor.reload(wait_until="domcontentloaded")
-            s=editor.frame_locator('iframe[name="editor-canvas"]').locator(".wp-block-button__link",has_text="Local action").evaluate(STYLE,timeout=90000)
+            reset_action=editor.frame_locator('iframe[name="editor-canvas"]').locator(".wp-block-button__link",has_text="Local action")
+            expect(reset_action).to_have_css("padding-left","17px",timeout=30000)
+            s=reset_action.evaluate(STYLE,timeout=90000)
             near(s["radius"],20,"editor local reset radius")
             near(s["left"],17,"editor local reset rail")
             set_styles({})
@@ -185,7 +189,9 @@ with sync_playwright() as p:
             near(s["radius"],4,"global reset radius")
             near(s["left"],12,"global reset rail")
             editor.reload(wait_until="domcontentloaded")
-            s=editor.frame_locator('iframe[name="editor-canvas"]').locator(".wp-block-button__link",has_text="Inherited action").evaluate(STYLE,timeout=90000)
+            reset_action=editor.frame_locator('iframe[name="editor-canvas"]').locator(".wp-block-button__link",has_text="Inherited action")
+            expect(reset_action).to_have_css("padding-left","12px",timeout=30000)
+            s=reset_action.evaluate(STYLE,timeout=90000)
             near(s["radius"],4,"editor global reset radius")
             near(s["left"],12,"editor global reset rail")
         finally:
