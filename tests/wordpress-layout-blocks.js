@@ -22,6 +22,9 @@ async (postId) => {
         group('flow-gap',{layout:{type:'default'}},[
             p('Flow first paragraph.'),b('heading',{level:3,content:'Flow second heading.'}),p('Flow third paragraph.')
         ]),
+        group('manual-gap',{layout:{type:'default'},style:{spacing:{padding:{top:'8px',bottom:'8px',left:'8px',right:'8px'},blockGap:'0px'}}},[
+            p('Manual first paragraph.'),p('Manual second paragraph.')
+        ]),
         group('row-gap',{align:'wide',layout:{type:'flex',flexWrap:'wrap'},style:gap('18px','22px')},[
             p('Row alpha'),p('Row beta'),p('Row gamma')
         ]),
