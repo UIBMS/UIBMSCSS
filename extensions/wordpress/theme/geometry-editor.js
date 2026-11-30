@@ -140,6 +140,8 @@
         if (children.every(c=>['core/paragraph','core/heading','core/list','core/quote'].includes(c.name))&&p===null) {
             return {...frame,'padding-top':inset,'padding-bottom':inset,'padding-left':schema.groupRail,'padding-right':schema.groupRail};
         }
+        // Layout-only native groups use the structural inset, not the text rail.
+        if (p===null&&children.length&&children.every(c=>['core/group','core/columns','core/column'].includes(c.name))) return {...frame,'padding-block':inset,'padding-inline':inset};
         if (p===null&&children.some(c=>['core/paragraph','core/heading','core/list','core/quote'].includes(c.name))) return textSurface(style,attrs,schema,false);
         if (children.length!==1||inset===null||layout!=='default'||!mediaEligible(children[0],globals)) return {};
         frame['--_uibms-wp-media-radius']=schema.imageRadius;
