@@ -169,6 +169,19 @@ with sync_playwright() as p:
         editor.goto(edit,wait_until="domcontentloaded")
         canvas=editor.frame_locator('iframe[name="editor-canvas"]')
         loc(canvas,"Inherited semantic text.")
+        # Gutenberg mounts the block before the iframe's theme assets have
+        # necessarily finished loading. Synchronize on the independent core
+        # token and stylesheet readiness, not any expected palette color.
+        frame=editor.locator('iframe[name="editor-canvas"]').element_handle().content_frame()
+        frame.wait_for_function("""()=>{
+            const root=document.querySelector('.editor-styles-wrapper');
+            if(!root || document.readyState!=='complete') return false;
+            const core=getComputedStyle(root);
+            return !!core.getPropertyValue('--_uibms-neutral-page').trim() &&
+                   !!core.getPropertyValue('--color-background').trim() &&
+                   !!core.getPropertyValue('--space').trim();
+        }""",timeout=90000)
+        frame.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         assert canvas.get_by_text("This block has encountered an error and cannot be previewed.",exact=False).count()==0
         assert not editor.locator("body").evaluate("e=>!!getComputedStyle(e).getPropertyValue('--color-accent').trim()")
         return canvas

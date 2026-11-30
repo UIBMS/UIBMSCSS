@@ -58,10 +58,21 @@
         if (!schema.version||!ordinary(outline?{...attrs,className:undefined}:attrs)) return {};
         const local=attrs.style||{};
         if (name==='core/search') {
-            if (!['button-outside','no-button'].includes(attrs.buttonPosition??'button-outside')||attrs.buttonUseIcon) return {};
+            const position=attrs.buttonPosition??'button-outside';
+            if (!['button-outside','no-button','button-inside'].includes(position)) return {};
             if (typeof local.border?.radius!=='string'||typeof local.border?.width!=='string'||
                 !/(px|rem)$/.test(local.border.radius)||!/(px|rem)$/.test(local.border.width)) return {};
-            return localAction(local);
+            const actionPlan=localAction(local);
+            if (!Object.keys(actionPlan).length||position!=='button-inside') return actionPlan;
+            const out={
+                '--_uibms-wp-search-radius':actionPlan['--_uibms-wp-button-radius'],
+                '--_uibms-wp-search-border':actionPlan['--_uibms-wp-button-border']
+            };
+            const action=globals.searchAction||{}, b=border(action,true), p=action.spacing?.padding||{};
+            if (!b||typeof p!=='object'||Object.entries(schema.buttonPadding).some(([side,v])=>p[side]!=null&&p[side]!==v)) return out;
+            out['--_uibms-wp-button-radius']=actionPlan['--_uibms-wp-button-radius'];
+            if (b[1]!=='var(--border-width)') out['--_uibms-wp-button-border']=b[1];
+            return out;
         }
         if (name==='core/accordion'||name==='core/list') {
             const list=name==='core/list';

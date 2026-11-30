@@ -594,7 +594,7 @@
     "expected": {}
   },
   {
-    "name": "inside search remains native until shared owner proof",
+    "name": "inside search separates wrapper and action geometry",
     "block": "core/search",
     "attrs": {
       "buttonPosition": "button-inside",
@@ -606,10 +606,14 @@
         }
       }
     },
-    "expected": {}
+    "expected": {
+      "--_uibms-wp-search-radius": "22px",
+      "--_uibms-wp-search-border": "2px",
+      "--_uibms-wp-button-radius": "22px"
+    }
   },
   {
-    "name": "icon search remains native",
+    "name": "outside icon search preserves native icon and normalizes field geometry",
     "block": "core/search",
     "attrs": {
       "buttonPosition": "button-outside",
@@ -622,7 +626,10 @@
         }
       }
     },
-    "expected": {}
+    "expected": {
+      "--_uibms-wp-button-radius": "22px",
+      "--_uibms-wp-button-border": "2px"
+    }
   },
   {
     "name": "accordion local text surface",
@@ -824,6 +831,96 @@
     "block": "core/button",
     "attrs": {
       "className": "is-style-outline author-custom is-style-outline--2",
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "inside search uses independent inherited action border",
+    "block": "core/search",
+    "attrs": {
+      "buttonPosition": "button-inside",
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "global": {
+      "searchAction": {
+        "border": {
+          "width": "3px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-search-radius": "22px",
+      "--_uibms-wp-search-border": "2px",
+      "--_uibms-wp-button-radius": "22px",
+      "--_uibms-wp-button-border": "3px"
+    }
+  },
+  {
+    "name": "inside search manual global button padding remains native",
+    "block": "core/search",
+    "attrs": {
+      "buttonPosition": "button-inside",
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "global": {
+      "searchAction": {
+        "spacing": {
+          "padding": {
+            "left": "5px"
+          }
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-search-radius": "22px",
+      "--_uibms-wp-search-border": "2px"
+    }
+  },
+  {
+    "name": "inside search explicit zero",
+    "block": "core/search",
+    "attrs": {
+      "buttonPosition": "button-inside",
+      "style": {
+        "border": {
+          "radius": "0px",
+          "width": "0px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-search-radius": "0px",
+      "--_uibms-wp-search-border": "0px",
+      "--_uibms-wp-button-radius": "0px"
+    }
+  },
+  {
+    "name": "expandable search stays native",
+    "block": "core/search",
+    "attrs": {
+      "buttonPosition": "button-only",
+      "buttonUseIcon": true,
       "style": {
         "border": {
           "radius": "22px",

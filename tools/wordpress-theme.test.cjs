@@ -113,7 +113,15 @@ assert.equal(preview.nodes[0].nodes[0].value, pageItem.margin);
 assert.equal(preview.nodes[1].nodes[0].value, pageLink['text-decoration']);
 assert.ok(theme.styles.css.includes('min-inline-size:min(100%, var(--target-size))'));
 assert.ok(theme.styles.css.includes('.wp-block-search__inside-wrapper:focus-within'));
-assert.ok(!theme.styles.css.includes('!important'));
+let compositeRadiusCount=0;
+preview.walkDecls(d=>{
+    if (!d.important) return;
+    assert.equal(d.prop,'border-radius');
+    assert.equal(d.parent.selector,'.wp-block-search__button-inside[style*="--_uibms-wp-search-radius:"] .wp-block-search__inside-wrapper');
+    assert.ok(d.value.includes('--_uibms-wp-search-radius')&&d.value.includes('--_uibms-wp-search-border'));
+    compositeRadiusCount++;
+});
+assert.equal(compositeRadiusCount,1);
 assert.equal(theme.styles.color.background,'var(--color-background)');
 assert.equal(theme.styles.spacing.blockGap,'var(--space)');
 assert.equal(button.border.radius,base['border-radius']);

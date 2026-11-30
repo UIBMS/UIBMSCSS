@@ -411,3 +411,15 @@ Global/live editing scope and media geometry remain the later batches.
 No new public classes, settings, runtime calculations or saved block
 metadata. Shared normalization cases and native editor/frontend checks
 are added; validation evidence and completion status are pending.
+
+The inside-search composite takes the native uniform inner radius and
+actual outer border as separate inputs. Its wrapper uses the maintained
+bounded composite radius and structural inset; WordPress's generated
+inner-radius-plus-4px wrapper declaration is replaced only for qualified
+native values. That one scoped important declaration is necessary to
+supersede the native calculated inline radius, not an author's inner
+radius, border, width or arbitrary CSS. The inner field's rail uses the
+source's borderless rule; the independently bordered button uses its
+own native global element input. Expandable search stays native.
+The palette test also waits for iframe stylesheet readiness before
+measuring colors; expected colors and tolerances are unchanged.

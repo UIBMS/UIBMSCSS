@@ -96,11 +96,11 @@
       "property": "contextual component geometry (Batch 13 draft)",
       "source": "src/elements/buttons.css; src/elements/forms.css; src/styles/surfaces.css; src/elements/lists.css; src/elements/tables.css; src/elements/disclosure.css; src/integrations/wordpress.css",
       "wp": "native core/button outline, core/search, core/accordion, core/list and core/table",
-      "owner": "native core/button fill and outline variation (resolved native element/block/variant and local geometry); qualified explicit outside/no-button search; ordinary authored accordion surface; explicitly bordered list; table cells independently of figure padding",
+      "owner": "native core/button fill and outline variation (resolved native element/block/variant and local geometry); qualified outside/no-button and inside search (separate frame, field and button owners); ordinary authored accordion surface; explicitly bordered list; table cells independently of figure padding",
       "units": "uniform nonnegative px/rem; native explicit manual padding remains authoritative",
-      "derived": "existing bounded button rail, field tangent rail, surface rail and list marker inset; source table padding and native disclosure target",
+      "derived": "existing bounded button rail, field tangent rail, surface rail and list marker inset; source table padding and native disclosure target; source-derived composite outer radius with independent actual wrapper border and native inner action border",
       "reset": "remove qualification or explicit native values; inherited native style remains",
-      "fallback": "inside/icon/expandable search, nested list global border, individual corners, custom variants, and arbitrary CSS stay native; existing navigation/pagination/social rules unchanged",
+      "fallback": "expandable search, unsupported composite corners, nested list global border, individual corners, custom variants, and arbitrary CSS stay native; existing navigation/pagination/social rules unchanged",
       "test": "shared PHP/JS fixtures, generated-source parity and installed WordPress geometry checks; final evidence pending"
     }
   ],

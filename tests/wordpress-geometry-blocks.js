@@ -25,6 +25,7 @@ async (postId) => {
         group('media-frame',{color:fill,border:border('32px'),spacing:{padding:pad('8px')}},[image()]),
         group('manual-media',{color:fill,border:border('32px'),spacing:{padding:pad('8px')}},[image({style:{border:{radius:'3px'}}})]),
         b('search',{label:'Geometry search',showLabel:true,buttonText:'Geometry search action',placeholder:'Geometry search input',buttonPosition:'button-outside',style:{border:{radius:'22px',width:'2px',color:'#444444'}}}),
+        b('search',{label:'Inside geometry search',showLabel:true,buttonText:'Inside find',placeholder:'Inside geometry input',buttonPosition:'button-inside',style:{border:{radius:'22px',width:'2px',color:'#444444'}}}),
         b('accordion',{anchor:'geometry-accordion',style:{color:fill,border:border('32px')}},[
             b('accordion-item',{},[b('accordion-heading',{title:'Geometry accordion heading',level:3}),b('accordion-panel',{},[paragraph('Geometry accordion content')])])
         ]),

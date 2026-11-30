@@ -67,6 +67,18 @@ def check(scope,radius,border,padding,global_frame=False,editor=False):
         s=control.evaluate(STYLE)
         for k,v in [("radius",22),("border",2),("left",20),("right",20)]:
             near(s[k],v,("search",editor,k,s))
+    inside=scope.locator('.wp-block-search__button-inside .wp-block-search__inside-wrapper').first
+    inside.wait_for(timeout=90000)
+    outer=inside.evaluate(STYLE)
+    for k,v in [("radius",27),("border",2),("left",3),("right",3)]:
+        near(outer[k],v,("inside composite",editor,k,outer))
+    inner=inside.locator('.wp-block-search__input').evaluate(STYLE)
+    for k,v in [("radius",22),("border",0),("left",22),("right",22)]:
+        near(inner[k],v,("inside field",editor,k,inner))
+    inner_action=inside.locator('.wp-block-search__button').evaluate(STYLE)
+    near(inner_action["radius"],22,"inside authored action radius")
+    assert inner_action["height"]>=43.9,(editor,inner_action)
+    assert inside.evaluate("e=>e.scrollWidth<=e.clientWidth+2"),("inside overflow",editor)
     accordion=scope.locator('.wp-block-accordion').filter(has_text="Geometry accordion heading").first
     s=accordion.evaluate(STYLE)
     for k,v in [("radius",32),("border",2),("left",30),("right",30),("top",12)]:

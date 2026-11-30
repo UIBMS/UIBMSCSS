@@ -57,6 +57,7 @@ function uibms_reference_geometry_globals() {
         'outline' => uibms_reference_geometry_merge( $styles['elements']['button'] ?? array(), $styles['blocks']['core/button'] ?? array(), $styles['blocks']['core/button']['variations']['outline'] ?? array() ),
         'accordion' => uibms_reference_geometry_merge( $styles['blocks']['core/accordion'] ?? array() ),
         'list' => uibms_reference_geometry_merge( $styles['blocks']['core/list'] ?? array() ),
+        'searchAction' => uibms_reference_geometry_merge( $styles['elements']['button'] ?? array() ),
     );
 }
 
@@ -146,7 +147,8 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
     }
     $local = $attrs['style'] ?? array();
     if ( 'core/search' === $name ) {
-        if ( ! in_array( $attrs['buttonPosition'] ?? 'button-outside', array( 'button-outside', 'no-button' ), true ) || ! empty( $attrs['buttonUseIcon'] ) ) {
+        $position = $attrs['buttonPosition'] ?? 'button-outside';
+        if ( ! in_array( $position, array( 'button-outside', 'no-button', 'button-inside' ), true ) ) {
             return array();
         }
         // Native search skips numeric zero when serializing border width/radius.
@@ -155,7 +157,32 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
             ! preg_match( '/(?:px|rem)$/D', $local['border']['radius'] ) || ! preg_match( '/(?:px|rem)$/D', $local['border']['width'] ) ) {
             return array();
         }
-        return uibms_reference_geometry_local_action( $local );
+        $plan = uibms_reference_geometry_local_action( $local );
+        if ( ! $plan || 'button-inside' !== $position ) {
+            return $plan;
+        }
+        // WordPress authors the inner radius but applies the width to the
+        // outer wrapper. Its inner button has an independent element border.
+        $out = array(
+            '--_uibms-wp-search-radius' => $plan['--_uibms-wp-button-radius'],
+            '--_uibms-wp-search-border' => $plan['--_uibms-wp-button-border'],
+        );
+        $action = $globals['searchAction'] ?? array();
+        $border = uibms_reference_geometry_border( $action, true );
+        $padding = $action['spacing']['padding'] ?? array();
+        if ( null === $border || ! is_array( $padding ) ) {
+            return $out;
+        }
+        foreach ( $schema['buttonPadding'] as $side => $value ) {
+            if ( isset( $padding[ $side ] ) && $padding[ $side ] !== $value ) {
+                return $out;
+            }
+        }
+        $out['--_uibms-wp-button-radius'] = $plan['--_uibms-wp-button-radius'];
+        if ( 'var(--border-width)' !== $border[1] ) {
+            $out['--_uibms-wp-button-border'] = $border[1];
+        }
+        return $out;
     }
     if ( 'core/accordion' === $name || 'core/list' === $name ) {
         $is_list = 'core/list' === $name;
