@@ -1498,5 +1498,246 @@
     ],
     "global": {},
     "expected": {}
+  },
+  {
+    "name": "native linked corner radius",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": {
+            "topLeft": "20px",
+            "topRight": "20px",
+            "bottomLeft": "20px",
+            "bottomRight": "20px"
+          },
+          "width": "2px"
+        }
+      }
+    },
+    "global": {},
+    "expected": {
+      "--_uibms-wp-button-radius": "20px",
+      "--_uibms-wp-button-border": "2px"
+    }
+  },
+  {
+    "name": "native linked corner zero",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": {
+            "topLeft": 0,
+            "topRight": 0,
+            "bottomLeft": 0,
+            "bottomRight": 0
+          },
+          "width": 0
+        }
+      }
+    },
+    "global": {},
+    "expected": {
+      "--_uibms-wp-button-radius": "0px",
+      "--_uibms-wp-button-border": "0px"
+    }
+  },
+  {
+    "name": "native linked corner and complete uniform side border",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": {
+            "topLeft": "22px",
+            "topRight": "22px",
+            "bottomLeft": "22px",
+            "bottomRight": "22px"
+          },
+          "top": {
+            "width": "3px",
+            "style": "solid"
+          },
+          "right": {
+            "width": "3px",
+            "style": "solid"
+          },
+          "bottom": {
+            "width": "3px",
+            "style": "solid"
+          },
+          "left": {
+            "width": "3px",
+            "style": "solid"
+          },
+          "style": null,
+          "width": null
+        }
+      }
+    },
+    "global": {},
+    "expected": {
+      "--_uibms-wp-button-radius": "22px",
+      "--_uibms-wp-button-border": "3px"
+    }
+  },
+  {
+    "name": "uniform native global split border with local radius and width",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "18px",
+          "width": "1px"
+        }
+      }
+    },
+    "global": {
+      "button": {
+        "border": {
+          "radius": {
+            "topLeft": "22px",
+            "topRight": "22px",
+            "bottomLeft": "22px",
+            "bottomRight": "22px"
+          },
+          "top": {
+            "width": "3px",
+            "style": "solid"
+          },
+          "right": {
+            "width": "3px",
+            "style": "solid"
+          },
+          "bottom": {
+            "width": "3px",
+            "style": "solid"
+          },
+          "left": {
+            "width": "3px",
+            "style": "solid"
+          }
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-radius": "18px",
+      "--_uibms-wp-button-border": "1px"
+    }
+  },
+  {
+    "name": "asymmetric linked corner stays native",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": {
+            "topLeft": "8px",
+            "topRight": "20px",
+            "bottomLeft": "20px",
+            "bottomRight": "20px"
+          },
+          "width": "2px"
+        }
+      }
+    },
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "nonuniform native side width remains native",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "20px",
+          "top": {
+            "width": "2px",
+            "style": "solid"
+          },
+          "right": {
+            "width": "2px",
+            "style": "solid"
+          },
+          "bottom": {
+            "width": "2px",
+            "style": "solid"
+          },
+          "left": {
+            "width": "4px",
+            "style": "solid"
+          }
+        }
+      }
+    },
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "incomplete side border remains native",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "20px",
+          "left": {
+            "width": "2px",
+            "style": "solid"
+          }
+        }
+      }
+    },
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "conflicting uniform and split border stays native",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "20px",
+          "width": "4px",
+          "top": {
+            "width": "2px",
+            "style": "solid"
+          },
+          "right": {
+            "width": "2px",
+            "style": "solid"
+          },
+          "bottom": {
+            "width": "2px",
+            "style": "solid"
+          },
+          "left": {
+            "width": "2px",
+            "style": "solid"
+          }
+        }
+      }
+    },
+    "global": {},
+    "expected": {}
+  },
+  {
+    "name": "native linked percent corners remain native",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": {
+            "topLeft": "50%",
+            "topRight": "50%",
+            "bottomLeft": "50%",
+            "bottomRight": "50%"
+          },
+          "width": "2px"
+        }
+      }
+    },
+    "global": {},
+    "expected": {}
   }
 ]

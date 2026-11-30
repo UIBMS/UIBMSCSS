@@ -10,17 +10,40 @@
         if (/^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value)) return Number(value)===0?'0px':value+'px';
         return /^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:px|rem)$/.test(value)?value:null;
     }
+    function uniformRadius(value,tokens) {
+        if (!recordObject(value)) return length(value,tokens);
+        const values=['topLeft','topRight','bottomLeft','bottomRight'].map(c=>length(value[c],tokens));
+        return Object.keys(value).length===4&&!values.includes(null)&&new Set(values).size===1?values[0]:null;
+    }
+    function borderInput(b) {
+        const sides=['top','right','bottom','left'];
+        if (!recordObject(b)||!sides.every(k=>recordObject(b[k]))) return b;
+        const widths=[],kinds=[];
+        for (const side of sides) {
+            const entry=b[side],kind=entry.style;
+            if (!['none','hidden','solid','dotted','dashed','double'].includes(kind)) return b;
+            const width=['none','hidden'].includes(kind)?'0px':length(entry.width,['var(--border-width)']);
+            if (width===null) return b;
+            widths.push(width); kinds.push(kind);
+        }
+        if (new Set(widths).size!==1||new Set(kinds).size!==1||
+            (b.width!=null&&length(b.width,['var(--border-width)'])!==widths[0])||
+            (b.style!=null&&b.style!==kinds[0])) return b;
+        const out={...b,width:widths[0],style:kinds[0]};
+        for (const side of sides) delete out[side];
+        return out;
+    }
     function merge(...styles) {
         const out={};
         for (const style of styles) for (const key of ['border','spacing','color']) {
-            if (style?.[key] && typeof style[key]==='object') out[key]={...out[key],...style[key]};
+            if (style?.[key] && typeof style[key]==='object') out[key]={...out[key],...(key==='border'?borderInput(style[key]):style[key])};
         }
         return out;
     }
     function border(style, button) {
-        const b=style.border||{};
+        const b=borderInput(style.border||{});
         if (['left','right','top','bottom'].some(k=>b[k]!=null)) return null;
-        const radius=length(b.radius??(button?'var(--radius)':null),button?['var(--radius)']:[]);
+        const radius=uniformRadius(b.radius??(button?'var(--radius)':null),button?['var(--radius)']:[]);
         const kind=b.style??(button?'solid':'none');
         if (!['none','hidden','solid','dotted','dashed','double'].includes(kind)) return null;
         const width=['none','hidden'].includes(kind)?'0px':length(b.width??(button?'var(--border-width)':null),button?['var(--border-width)']:[]);
@@ -161,23 +184,82 @@
         }
         return out;
     }
+    // Resolve only the inputs consumed by the existing bridges. Native core
+    // data remains the sole state owner; these functions do not dispatch,
+    // persist, compute CSS dimensions, modify global styles or style the shell.
+    function recordObject(value) {
+        return value!==null&&typeof value==='object'&&!Array.isArray(value);
+    }
+    function mergeNative(base,user) {
+        const out=recordObject(base)?{...base}:{};
+        if (!recordObject(user)) return out;
+        for (const [k,v] of Object.entries(user)) {
+            if (['__proto__','constructor','prototype'].includes(k)) continue;
+            out[k]=recordObject(v)?mergeNative(out[k],v):v;
+        }
+        return out;
+    }
+    function nativeContext(config,record) {
+        if (!config.nativePreview||!recordObject(record)||!Object.hasOwn(record,'styles')||
+            !Object.hasOwn(record,'settings')) return {globals:config.globals,colors:config.colors};
+        const user=record.styles||{};
+        // Arrays in the native theme.json data are replacement values, not
+        // merged by index. Zero, empty native records and removal are distinct.
+        const styles=mergeNative(config.nativePreview.baseStyles,user);
+        const element=styles.elements?.button, blocks=styles.blocks||{}, button=blocks['core/button'];
+        const globals={
+            button:merge(element,button),group:merge(blocks['core/group']),
+            image:merge(blocks['core/image']),video:merge(blocks['core/video']),
+            outline:merge(element,button,button?.variations?.outline),
+            accordion:merge(blocks['core/accordion']),list:merge(blocks['core/list']),
+            searchAction:merge(element)
+        };
+        const palette=mergeNative(config.nativePreview.basePalette,record.settings?.color?.palette);
+        const presets=Object.create(null);
+        for (const origin of ['default','blocks','theme','custom']) {
+            if (!Array.isArray(palette[origin])) continue;
+            for (const item of palette[origin]) {
+                if (typeof item?.slug==='string'&&/^[a-z0-9-]+$/.test(item.slug)&&typeof item.color==='string')
+                    presets[item.slug]=item.color;
+            }
+        }
+        const ue=user.elements?.button||{}, ub=user.blocks?.['core/button']||{}, be=ub.elements?.button||{};
+        const explicitStates={};
+        for (const state of ['hover','active']) {
+            const k=':'+state;
+            explicitStates[state]=be[k]?.color?.background??ub[k]?.color?.background??ue[k]?.color?.background??null;
+            if ([be,ub,ue].some(style=>style[k]?.color?.gradient!=null)) explicitStates[state]=false;
+        }
+        const colors={
+            presets,elementFill:ue.color?.background??null,elementGradient:!!ue.color?.gradient,
+            blockFill:be.color?.background??ub.color?.background??null,
+            blockGradient:!!(ub.color?.gradient||be.color?.gradient),
+            explicitStates,states:config.colors.states
+        };
+        return {globals,colors};
+    }
     if (typeof module!=='undefined'&&module.exports) {
-        module.exports={length,plan,colorLiteral,colorValue,actionPlan};
+        module.exports={length,plan,colorLiteral,colorValue,actionPlan,nativeContext};
         return;
     }
     const config=root.UIBMSReferenceGeometryConfig;
     if (!config||!root.wp?.hooks||!root.wp?.data||!root.wp?.element) return;
-    const {createElement}=root.wp.element;
+    const {createElement,useMemo}=root.wp.element;
     const {useSelect}=root.wp.data;
     root.wp.hooks.addFilter('editor.BlockListBlock','uibms/reference-geometry',BlockListBlock=>{
         function GeometryBlock(props) {
-            const blocks=useSelect(select=>{
-                if (props.name!=='core/group') return null;
-                return select('core/block-editor').getBlocks(props.clientId);
+            const {blocks,record}=useSelect(select=>{
+                const id=config.nativePreview?.id;
+                const core=id?select('core'):null;
+                return {
+                    blocks:props.name==='core/group'?select('core/block-editor').getBlocks(props.clientId):null,
+                    record:core?.getEditedEntityRecord?.('root','globalStyles',id)||null
+                };
             },[props.name,props.clientId]);
+            const context=useMemo(()=>nativeContext(config,record),[record]);
             const children=(blocks||[]).map(b=>({name:b.name,attrs:b.attributes}));
-            const derived=plan(props.name,props.attributes||{},children,config.globals,config.schema);
-            if (props.name==='core/button') Object.assign(derived,actionPlan(props.attributes||{},config.colors));
+            const derived=plan(props.name,props.attributes||{},children,context.globals,config.schema);
+            if (props.name==='core/button') Object.assign(derived,actionPlan(props.attributes||{},context.colors));
             const style={...props.wrapperProps?.style};
             for (const [key,value] of Object.entries(derived)) {
                 const prop=key.startsWith('--')?key:key.replace(/-([a-z])/g,(_,c)=>c.toUpperCase());

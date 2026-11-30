@@ -56,6 +56,15 @@ with sync_playwright() as p:
         root.evaluate("e=>e.dataset.shape='sharp'")
         assert root.evaluate("e=>getComputedStyle(e).getPropertyValue('--radius').trim()")=="0px"
         page.goto(settings)
+        page.locator("button[name='uibms_reference_appearance[reset_profile]'][value='density']").click()
+        page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        expect(page.locator("#uibms-appearance-density")).to_have_value("compact")
+        for key,value in values.items():
+            if key!="density":
+                expect(page.locator("#uibms-appearance-"+key)).to_have_value(value)
+        front.goto(base+"/",wait_until="networkidle")
+        assert root.evaluate(STYLE)["--space"]=="0.75rem"
+        assert root.evaluate(STYLE)["--radius"]=="1rem"
         page.locator("button[name='uibms_reference_appearance[reset]']").click()
         page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
         for key,value in {"theme":"auto","palette":"default","density":"compact","shape":"soft","border":"subtle","shadow":"none","typography":"default","effects":"minimal"}.items():

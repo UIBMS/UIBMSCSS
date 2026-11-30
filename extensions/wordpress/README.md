@@ -439,3 +439,35 @@ measurement. Native Cover, Gallery, Featured Image and Media/Text
 keep their own dimensions, crop, focal point and responsive sources.
 The shared input fixtures verify qualification and fallback; installed
 WordPress and exact-revision Studio coexistence evidence is pending.
+
+## Batch 15 — Native Site Editor integration (draft)
+
+Appearance > Editor > Styles remains the primary interface for WordPress
+colors, typography, fonts, layout, spacing and individual block styles.
+The existing UIBMS Appearance settings page provides baseline profiles
+only, using the native Settings API, a native Site Editor link, per-profile
+reset and the existing all-profile reset. Existing option values are retained.
+The native theme JSON cache is invalidated on a profile update.
+
+The Site Editor geometry bridge now reads the edited native Global Styles
+entity through the public core-data selector (no experimental selector,
+private slot, dispatch, second save, or persistent state). The server exposes
+the existing authorized entity ID and separate native base-origin inputs.
+The existing plan functions then receive current native authored values for
+supported geometry and local/block-type solid action colors, including
+unsaved resets. CSS still computes the relationships. Missing/unauthorized
+entities fall back to the existing saved snapshot; ordinary Post Editor
+and public frontend use saved settings.
+
+Native undo, save, revision history and block content stay under Gutenberg
+ownership. Site-wide UIBMS profiles and the server-projected semantic root
+roles still require save and reload for full parity; native controls preview
+their own styles normally. Do not promise live root-role preview through a
+private canvas hook or inject a competing editor-wide stylesheet. Installed
+Site Editor preview/save/reset/undo/revision and authorization evidence
+is pending.
+
+The native linked-corner and complete uniform per-side border representations
+are normalized at their input owner before the existing CSS formula consumes
+them. Incomplete, conflicting, or genuinely different corners/sides remain
+native. No corner or border metadata is rewritten in a saved block.

@@ -9,10 +9,10 @@
       "source": "src/tokens/geometry.css; src/elements/buttons.css",
       "wp": "styles.elements.button.border.radius; styles.blocks.core/button.border.radius; attrs.style.border.radius",
       "owner": "core/button inner action",
-      "units": "nonnegative px/rem or numeric px, explicit zero",
+      "units": "nonnegative px/rem or numeric px, explicit zero; complete equal linked native corners",
       "derived": "existing bounded button tangent rail",
       "reset": "remove native radius value",
-      "fallback": "native style; unsupported individual corners/percent/calc/variants not normalized",
+      "fallback": "incomplete/asymmetric corners, percent/calc/variants remain native",
       "test": "button defaults/global/block/local/reset"
     },
     {
@@ -20,10 +20,10 @@
       "source": "src/elements/buttons.css; src/styles/surfaces.css",
       "wp": "border.width and border.style at the same owner",
       "owner": "action or qualified group",
-      "units": "px/rem; known uniform border style, none/hidden -> 0px",
+      "units": "px/rem; known uniform border style, including four complete identical native sides; none/hidden -> 0px",
       "derived": "source rail and frame inset",
       "reset": "native inherited border",
-      "fallback": "per-side and unsupported styles not normalized",
+      "fallback": "incomplete/conflicting/asymmetric sides and unsupported styles remain native",
       "test": "zero, thick solid, unsupported sides"
     },
     {

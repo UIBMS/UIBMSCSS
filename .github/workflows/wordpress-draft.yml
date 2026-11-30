@@ -18,6 +18,7 @@ on:
       - 'tests/wordpress-colors*'
       - 'tests/wordpress-layout*'
       - 'tests/wordpress-media*'
+      - 'tests/wordpress-site-editor*'
       - 'tests/wordpress_native.py'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
@@ -89,6 +90,8 @@ jobs:
       WP_BASE: http://127.0.0.1:8080
       WP_TEST_USER: uibms-test
       WP_TEST_PASSWORD: uibms-local-test-password
+      WP_LIMITED_USER: uibms-editor-test
+      WP_LIMITED_PASSWORD: uibms-local-editor-test-password
     steps:
       - uses: actions/checkout@v4
         with:
@@ -139,6 +142,7 @@ jobs:
           cp tests/wordpress-geometry-image.svg "$WP_ROOT/uibms-geometry-test.svg"
           wp theme activate uibms-reference
           wp theme is-active uibms-reference
+          wp user create "$WP_LIMITED_USER" limited@example.invalid --role=editor --user_pass="$WP_LIMITED_PASSWORD"
           php tests/wordpress-inventory.php "$WP_ROOT"
           wp post create --post_type=post --post_status=publish --post_title="Catalogue entry one" --post_content="Post one" --porcelain
           wp post create --post_type=post --post_status=publish --post_title="Catalogue entry two" --post_content="Post two" --porcelain
@@ -185,6 +189,7 @@ jobs:
           python tests/wordpress-colors.py
           python tests/wordpress-layout.py
           python tests/wordpress-media.py
+          python tests/wordpress-site-editor.py
       - name: Preserve WordPress integration diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
