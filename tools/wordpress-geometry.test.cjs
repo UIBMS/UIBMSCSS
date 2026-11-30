@@ -70,3 +70,19 @@ const transparent=hierarchy('core/group',{...frameAttrs,style:{...frameAttrs.sty
 assert.deepEqual(transparent,frame,'decoration cannot change the layout context');
 assert.deepEqual(hierarchy('core/group',{},layoutChild,{},schema).next,{radius:schema.surfaceRadius,depth:0});
 console.log('Recursive geometry: native owners, transparent wrappers, zero overrides and default context passed (JS).');
+
+let deep=frame.next;
+for(let i=0;i<32;i++){
+    const owner=hierarchy('core/group',frameAttrs,layoutChild,{},schema,deep);
+    assert.equal(owner.next.depth,deep.depth+1);
+    assert.equal(owner.plan['--_uibms-wp-context-radius-'+deep.depth],schema.imageRadius);
+    deep=owner.next;
+}
+const cover=hierarchy('core/cover',frameAttrs,layoutText,{},schema,frame.next);
+assert.equal(cover.plan['padding-inline-start'],schema.groupRail);
+const mediaText=hierarchy('core/media-text',frameAttrs,layoutText,{},schema,frame.next);
+assert.equal(mediaText.plan['--_uibms-wp-media-text-rail'],schema.groupRail);
+assert.equal(mediaText.plan['padding-inline-start'],undefined,'Media/Text grid does not own the text rail');
+const mediaManual=hierarchy('core/media-text',{style:{...frameAttrs.style,spacing:{padding:0}}},layoutText,{},schema,frame.next);
+assert.equal(mediaManual.plan['--_uibms-wp-media-text-rail'],undefined,'native manual root spacing remains authoritative');
+console.log('Recursive owner depth, Cover and Media/Text content rails passed (JS).');
