@@ -94,7 +94,11 @@ def check(scope,radius,border,padding,global_frame=False,editor=False):
     s=group(scope,"text-frame",editor).evaluate(STYLE)
     for k,v in [("radius",32),("border",2),("left",30),("right",30),("top",12)]: near(s[k],v,("text frame",k,s))
     near(group(scope,"manual-frame",editor).evaluate(STYLE)["left"],8,"manual group padding")
-    assert not group(scope,"neutral-group",editor).evaluate("e=>!!e.style.getPropertyValue('--_uibms-wp-frame-radius')")
+    neutral=group(scope,"neutral-group",editor)
+    if global_frame:
+        near(neutral.evaluate(STYLE)["left"],26,"uncolored group inherits global geometry")
+    else:
+        assert not neutral.evaluate("e=>!!e.style.getPropertyValue('--_uibms-wp-frame-radius')")
     if global_frame:
         s=group(scope,"global-frame",editor).evaluate(STYLE)
         near(s["radius"],28,"global group radius")
