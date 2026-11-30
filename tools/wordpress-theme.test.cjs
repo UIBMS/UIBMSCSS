@@ -131,6 +131,25 @@ for (const profile of profiles.filter(p=>p.key!=='material')) {
     }
 }
 assert.equal(Object.keys(schema.palette.options).length,9);
+const colors=JSON.parse(read('colors.json'));
+assert.equal(colors.version,1);
+assert.deepEqual(Object.keys(colors.profiles),Object.keys(schema.palette.options));
+assert.deepEqual(theme.settings.color.palette,colors.profiles[schema.palette.default].presets);
+assert.equal(theme.settings.color.customGradient,true);
+const expectedSlugs=colors.roles.flatMap(role=>['uibms-light-'+role,'uibms-dark-'+role]).sort();
+for(const [palette,p] of Object.entries(colors.profiles)) {
+    assert.deepEqual(p.presets.map(c=>c.slug).sort(),expectedSlugs);
+    assert.ok(p.presets.every(c=>/^#[0-9a-f]{6}$/.test(c.color)));
+    assert.equal(p.presets.find(c=>c.slug==='uibms-light-background').color,'#ffffff');
+    assert.equal(p.presets.find(c=>c.slug==='uibms-light-surface').color,'#ffffff');
+    assert.deepEqual(Object.keys(p.expressions),colors.roles);
+}
+assert.equal(colors.states.hover,button[':hover'].color.background);
+assert.equal(colors.states.active,button[':active'].color.background);
+assert.ok(colors.states.hover.includes('--_uibms-wp-action-fill'));
+assert.ok(colors.states.active.includes('--_uibms-wp-action-fill'));
+assert.notEqual(colors.profiles.ocean.presets.find(c=>c.slug==='uibms-light-accent').color,colors.profiles.natural.presets.find(c=>c.slug==='uibms-light-accent').color);
+assert.ok(read('colors.php').includes('wp_theme_json_data_theme'));
 assert.ok(schema.density.options.auto.frontend.includes('pointer: coarse'));
 assert.ok(schema.effects.options.none.editor.includes('--signature-time:0ms'));
 assert.ok(schema.typography.options.editorial.frontend.includes('Georgia'));

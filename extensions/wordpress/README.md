@@ -278,3 +278,54 @@ shell and Animation Studio editing interface remain native. Live unsaved
 Site Editor synchronization beyond native WordPress behavior remains
 in Batch 15. The extension stays experimental and unlisted on the
 public documentation website.
+
+
+## Batch 11 — semantic colors and native palette customization
+
+The reference theme exposes the fifteen independent maintained roles in
+native WordPress as named Light and Dark swatches with stable
+`uibms-light-*` / `uibms-dark-*` preset slugs. The build reads the
+maintained OKLCH tokens and palette source, resolving the source pair
+and aliases into concrete sRGB picker previews. This is not a new
+runtime palette: untouched semantic defaults still use the original
+OKLCH CSS, including the neutral foundation and light-dark() resolution.
+A native preset explicitly chosen for a block is a fixed scheme swatch.
+The adaptive semantic defaults respond to the current color scheme.
+Using separate light/dark slots avoids pretending a browser-dependent
+light-dark() value is an editable single-color WordPress swatch.
+
+Appearance > UIBMS Appearance chooses the inherited base palette and
+theme. Styles > Colors > Edit palette edits the native theme palette
+and adds independent custom swatches. WordPress saves the edited
+theme palette as a complete list, so it remains a native palette
+snapshot across base-profile changes until the native theme palette
+is reset. No second stored palette or custom color picker. Partial
+native role overrides are supported, too; absent slots inherit the
+selected source. Explicit local UIBMS palette boundaries remain
+independent. Root native Background, Text and Links styles take
+precedence over corresponding semantic role defaults when their
+colors are supported; direct button styles are action defaults,
+not a reason to tint the neutral surfaces. Panel/field and
+decorative-border/selection derivations stay in the maintained CSS.
+
+Ordinary solid core/button colors use the source's actual resting fill
+for default hover/press mixes, including native global/block-type
+and local preset/custom overrides. Explicit native state colors take
+precedence where supported. WordPress emits its native preset classes
+with important color declarations, and local custom colors are inline.
+A narrowly qualified state rule for the existing button owner is
+therefore important only while a supported authored solid action is
+hovered/pressed, never at rest or in forced colors. The bridge does
+not add a public class or mutate saved content; it uses the existing
+render/preview input adapter and source-derived state expressions.
+Explicit variants, gradients, translucent/unsupported action colors,
+and intentional developer CSS retain native behavior. A user-selected
+foreground/background can have inadequate contrast; preserve the
+choice and native contrast warnings rather than automatically changing
+the authored color. The default framework contrast targets remain
+unchanged; no blanket AAA guarantee is implied.
+
+Native saved settings apply after reload. Live unsaved Site Editor
+synchronization beyond native WordPress behavior remains Batch 15.
+Only the optional reference theme is changed; core distributions and
+public documentation website remain independent.

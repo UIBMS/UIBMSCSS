@@ -5,6 +5,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/appearance.php';
+require_once __DIR__ . '/colors.php';
 require_once __DIR__ . '/geometry.php';
 
 function uibms_reference_enqueue_css() {
@@ -23,7 +24,7 @@ function uibms_reference_enqueue_css() {
         array(),
         (string) filemtime( $directory . $core )
     );
-    wp_add_inline_style( 'uibms-reference-core', uibms_reference_appearance_css( $editor ) );
+    wp_add_inline_style( 'uibms-reference-core', uibms_reference_appearance_css( $editor ) . uibms_reference_color_css( $editor ) );
     wp_enqueue_style(
         'uibms-reference-wordpress',
         get_theme_file_uri( 'assets/css/' . $adapter ),

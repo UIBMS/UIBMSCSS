@@ -40,12 +40,11 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
         spacing: { padding: { top: blockPadding, bottom: blockPadding, left: inlinePadding, right: inlinePadding } },
         typography: { fontFamily: 'inherit', fontSize: 'inherit', lineHeight: 'inherit', fontWeight: base['font-weight'], textDecoration: 'none' }
     };
-    // Default states use the source's native color-mix formulas. Preset and
-    // inline block colors still win. A global custom button color should set
-    // its own WordPress hover/active colors when customizing the theme.
+    // Use source state formulas; the reference theme projects authored
+    // solid action fills into this optional owner-level input.
     const stateColor = value => value
-        .replace('var(--_uibms-button-fill)', 'var(--_uibms-button-fill, var(--color-accent))')
-        .replace('var(--_uibms-button-shade)', 'var(--_uibms-button-shade, oklch(0% 0 0))');
+        .replace('var(--_uibms-button-fill)', 'var(--_uibms-wp-action-fill, var(--_uibms-button-fill, var(--color-accent)))')
+        .replace('var(--_uibms-button-shade)', 'var(--_uibms-button-shade, ' + base['--_uibms-button-shade'] + ')');
     theme.styles.elements.button[':hover'] = { color: { background: stateColor(hover['background-color']) } };
     theme.styles.elements.button[':active'] = { color: { background: stateColor(active['background-color']) } };
 
@@ -83,6 +82,8 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
         preview + ' > a.page-numbers:not([href]) { text-decoration: ' + pageLink['text-decoration'] + '; }';
 
     require('./wordpress-typography.cjs')({ src, read, theme });
+    const appearance = require('./wordpress-appearance.cjs')({ root, src, read });
+    const colors = require('./wordpress-colors.cjs')({ src, read, theme, appearance });
     const geometry = require('./wordpress-geometry.cjs')({ src, read, theme, base });
     require('./wordpress-search.cjs')({ src, read, theme });
 
@@ -109,7 +110,7 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     fs.writeFileSync(path.join(assets, 'uibms.wordpress.min.css'), adapter);
     fs.writeFileSync(path.join(assets, 'uibms.editor.min.css'), editorBundle(editorCore));
     fs.writeFileSync(path.join(assets, 'uibms.wordpress.editor.min.css'), editorBundle(editorAdapter));
-    const appearance = require('./wordpress-appearance.cjs')({ root, src, read });
+    fs.writeFileSync(path.join(destination, 'colors.json'), JSON.stringify(colors, null, 2) + '\n');
     fs.writeFileSync(path.join(destination, 'appearance.json'), JSON.stringify(appearance, null, 2) + '\n');
     fs.copyFileSync(path.join(root, 'LICENSE'), path.join(destination, 'LICENSE'));
 };
