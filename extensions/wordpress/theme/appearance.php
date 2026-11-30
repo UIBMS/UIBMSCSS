@@ -85,7 +85,7 @@ function uibms_reference_render_appearance() {
             <a class="button" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'View website', 'uibms-reference' ); ?></a>
             <a class="button" href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php esc_html_e( 'Open Site Editor', 'uibms-reference' ); ?></a>
         </form>
-        <p><?php esc_html_e( 'Use WordPress Global Styles for custom block colors, fonts and other supported overrides. The optional Liquid Silicone engine and experimental documentation palettes are not included in this reference theme.', 'uibms-reference' ); ?></p>
+        <p><?php esc_html_e( 'The typography profile supplies inherited defaults. Use Appearance > Editor > Styles > Typography for body, headings, captions and block-level font settings; use the native Font Library to manage fonts. Explicit Global Styles and block settings take priority. Reset an individual WordPress setting to return to the profile baseline. Use Global Styles for custom colors and other supported overrides. The optional Liquid Silicone engine and experimental documentation palettes are not included in this reference theme.', 'uibms-reference' ); ?></p>
     </div>
     <?php
 }

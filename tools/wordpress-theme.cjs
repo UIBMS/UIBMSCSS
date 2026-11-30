@@ -82,6 +82,7 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
         preview + ' > .page-numbers { margin: ' + pageItem.margin + '; } ' +
         preview + ' > a.page-numbers:not([href]) { text-decoration: ' + pageLink['text-decoration'] + '; }';
 
+    require('./wordpress-typography.cjs')({ src, read, theme });
     const geometry = require('./wordpress-geometry.cjs')({ src, read, theme, base });
     require('./wordpress-search.cjs')({ src, read, theme });
 

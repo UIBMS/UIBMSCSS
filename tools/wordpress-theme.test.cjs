@@ -17,6 +17,39 @@ native.walkRules(rule => {
 });
 const button = theme.styles.elements.button;
 assert.equal(theme.version,3);
+const source = name => postcss.parse(fs.readFileSync(path.join(root,'src',name),'utf8'));
+const typography = source('elements/typography.css');
+const tokens = source('tokens/typography.css');
+const profilesSource = source('profiles/typography.css');
+const media = source('elements/media.css');
+function typeValue(ast, selector, property) {
+    const matches=[];
+    ast.walkRules(rule => {
+        if(rule.selector===selector) matches.push(...rule.nodes.filter(n=>n.type==='decl'&&n.prop===property));
+    });
+    assert.equal(matches.length,1,selector+' '+property);
+    return matches[0].value;
+}
+for(let n=1;n<=6;n++) {
+    assert.equal(theme.styles.elements['h'+n].typography.fontSize,typeValue(typography,':where(h'+n+')','font-size'));
+}
+assert.equal(theme.styles.elements.heading.typography.lineHeight,typeValue(typography,':where(h1, h2, h3, h4, h5, h6)','line-height'));
+assert.equal(theme.styles.elements.heading.typography.fontWeight,typeValue(typography,':where(h1, h2, h3, h4, h5, h6)','font-weight'));
+assert.equal(theme.styles.elements.caption.typography.fontSize,typeValue(media,':where(figcaption)','font-size'));
+const fontFamilies=Object.fromEntries(theme.settings.typography.fontFamilies.map(f=>[f.slug,f.fontFamily]));
+assert.equal(fontFamilies['uibms-system'],typeValue(tokens,':where(:root)','--font-family'));
+assert.equal(fontFamilies['uibms-serif'],typeValue(profilesSource,'&:where([data-typography="editorial"])','--font-family'));
+assert.equal(fontFamilies['uibms-mono'],typeValue(tokens,':where(:root)','--font-family-mono'));
+const fontSizes=Object.fromEntries(theme.settings.typography.fontSizes.map(f=>[f.slug,f]));
+assert.equal(fontSizes['uibms-text'].size,typeValue(tokens,':where(:root)','--font-size'));
+for(const [slug,heading] of [['uibms-fluid-heading','h2'],['uibms-fluid-display','h1']]) {
+    assert.equal('calc('+fontSizes[slug].size+' * var(--heading-scale, 1))',theme.styles.elements[heading].typography.fontSize);
+    assert.equal(fontSizes[slug].fluid,false);
+}
+assert.equal(theme.settings.typography.lineHeight,true);
+assert.equal(theme.styles.typography.fontSize,'var(--font-size)');
+assert.equal(theme.styles.typography.fontFamily,'var(--font-family)');
+assert.equal(theme.styles.typography.lineHeight,'var(--line-height)');
 assert.equal(theme.settings.layout.contentSize, '42rem');
 assert.equal(theme.settings.useRootPaddingAwareAlignments, true);
 assert.equal(theme.styles.spacing.padding.left, 'var(--space)');

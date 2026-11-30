@@ -237,3 +237,44 @@ The group must already be an authored surface, not a generic layout.
 The initial global settings snapshot applies after save/reload; live
 unsaved Site Editor Global Styles synchronization is a later batch.
 Child-theme custom CSS and third-party style overrides are not inferred.
+
+
+## Batch 10 — contextual typography and native Font Library
+
+The reference theme's generated `theme.json` exposes the existing native
+H1–H6 sizes, common heading weight/line-height, and caption size from
+the maintained typography and media CSS. H1/H2 keep their bounded fluid
+formulas; H3–H6 remain independent. Native Global Styles own body,
+headings, captions and supported block-level font family, size, weight,
+style, line height and letter spacing. The existing typography profile
+remains an inherited baseline, not a second store of individual font
+settings. Removing a native override restores inheritance. Changing one
+heading does not change all others.
+
+The native font picker offers System Sans, Editorial Serif and System
+Monospace using the same maintained family stacks. Native Font Library
+(Styles > Typography > Manage fonts) owns installed font files, family
+slugs, weights, faces and permitted imports. No external font is loaded
+by default and no custom font-upload service or third-party request is
+added. The site owner must have a license for any uploaded font. Native
+fixed-size presets remain available; the optional UIBMS Text, Heading
+(fluid) and Display (fluid) presets reuse the existing source values
+and are independent of the selected typography profile.
+
+Body typography is not the document root font size: a native body
+font-size change must not unexpectedly rescale content widths, rem-based
+density, radii or target-size tokens. Text descendants and native controls
+inherit actual font metrics. The source-owned em/lh/cap relationships
+and bounded button rail react to those metrics at the owning element,
+including local typography overrides. Do not copy computed typography
+into CSS variables, alter the HTML root, or calculate text geometry in
+JavaScript. Headings retain their independent scale and author styles.
+The browser's own text sizing still scales rem-based geometry normally.
+
+Native settings are saved by WordPress and apply after reload. Fluid
+preview values depend on the actual editor iframe viewport; matching
+viewport widths are required when comparing numeric sizes. The editor
+shell and Animation Studio editing interface remain native. Live unsaved
+Site Editor synchronization beyond native WordPress behavior remains
+in Batch 15. The extension stays experimental and unlisted on the
+public documentation website.
