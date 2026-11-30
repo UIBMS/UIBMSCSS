@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname,'..');
-const {plan,length,nativeContext,actionPlan}=require(path.join(root,'extensions/wordpress/theme/geometry-editor.js'));
+const {plan,length,nativeContext,actionPlan,hierarchy}=require(path.join(root,'extensions/wordpress/theme/geometry-editor.js'));
 const schema=JSON.parse(fs.readFileSync(path.join(root,'extensions/wordpress/generated/uibms-reference/geometry.json'),'utf8'));
 const fixtures=JSON.parse(fs.readFileSync(path.join(root,'tests/wordpress-geometry-fixtures.json'),'utf8'));
 for(const f of fixtures) {
@@ -44,3 +44,29 @@ assert.deepEqual(nativeContext(native,{styles:{blocks:{'core/button':{border:{ra
 assert.deepEqual(nativeContext(native,{styles:{},settings:{}}).globals.image,{});
 assert.equal(native.globals.button.border.radius,'99px','saved config remains immutable');
 console.log('Native edited Global Styles context, inheritance, preset replacement and reset passed (JS).');
+
+const layoutText=[{name:'core/paragraph'}], layoutChild=[{name:'core/group'}];
+const frameAttrs={style:{border:{radius:'64px',width:'2px',style:'solid'}}};
+const frame=hierarchy('core/group',frameAttrs,layoutChild,{},schema);
+assert.equal(frame.plan['padding-inline'],schema.surfaceInset);
+assert.equal(frame.plan['--_uibms-wp-context-radius-0'],schema.imageRadius);
+assert.deepEqual(frame.next,{radius:'var(--_uibms-wp-context-radius-0)',depth:1});
+let context=frame.next;
+for(let i=0;i<32;i++){
+    const wrapper=hierarchy('core/group',{},layoutChild,{},schema,context);
+    assert.deepEqual(wrapper.plan,{},'transparent wrappers do not own an inset');
+    assert.deepEqual(wrapper.next,context,'transparent wrappers preserve the nearest owner');
+    context=wrapper.next;
+}
+const leaf=hierarchy('core/column',{},layoutText,{},schema,context);
+assert.equal(leaf.plan['border-radius'],context.radius);
+assert.equal(leaf.plan['padding-inline-start'],schema.groupRail);
+assert.equal(leaf.next.depth,2);
+assert.equal(hierarchy('core/column',{style:{border:{radius:0}}},layoutText,{},schema,context).plan['--_uibms-wp-frame-radius'],'0px');
+const zero=hierarchy('core/column',{style:{spacing:{padding:0}}},layoutText,{},schema,context);
+assert.equal(zero.plan['--_uibms-wp-frame-inset'],'0px');
+assert.equal(zero.plan['padding-inline-start'],undefined,'manual zero remains native');
+const transparent=hierarchy('core/group',{...frameAttrs,style:{...frameAttrs.style,color:{background:'transparent'}}},layoutChild,{},schema);
+assert.deepEqual(transparent,frame,'decoration cannot change the layout context');
+assert.deepEqual(hierarchy('core/group',{},layoutChild,{},schema).next,{radius:schema.surfaceRadius,depth:0});
+console.log('Recursive geometry: native owners, transparent wrappers, zero overrides and default context passed (JS).');
