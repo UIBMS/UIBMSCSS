@@ -170,6 +170,7 @@ jobs:
           python tests/wordpress-appearance.py
           python tests/wordpress-geometry.py
           python tests/wordpress-typography.py
+          python tests/wordpress-colors.py
       - name: Preserve WordPress integration diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
