@@ -123,7 +123,7 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
         }
         return $out;
     }
-    if ( 'core/group' !== $name || ! in_array( $attrs['layout']['type'] ?? 'default', array( 'default', 'flow', 'constrained' ), true ) ) {
+    if ( 'core/group' !== $name || ! in_array( $attrs['layout']['type'] ?? 'default', array( 'default', 'constrained' ), true ) ) {
         return array();
     }
     $style = uibms_reference_geometry_merge( $globals['group'] ?? array(), $local );
@@ -160,7 +160,7 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
         ! empty( $image['caption'] ) || ! empty( $image['href'] ) ||
         ! empty( $image['lightbox']['enabled'] ) || ! empty( $image['style']['border'] ) ||
         ! empty( $globals['image']['border'] ) ||
-        ! in_array( $attrs['layout']['type'] ?? 'default', array( 'default', 'flow' ), true ) ) {
+        ! in_array( $attrs['layout']['type'] ?? 'default', array( 'default' ), true ) ) {
         return array();
     }
     $frame['--_uibms-wp-media-radius'] = $schema['imageRadius'];

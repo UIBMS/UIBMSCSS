@@ -129,6 +129,7 @@ jobs:
           test "$(wp option get siteurl)" = "$WP_BASE"
           test "$(wp option get home)" = "$WP_BASE"
           cp -R extensions/wordpress/generated/uibms-reference "$WP_ROOT/wp-content/themes/"
+          cp tests/wordpress-geometry-image.svg "$WP_ROOT/uibms-geometry-test.svg"
           wp theme activate uibms-reference
           wp theme is-active uibms-reference
           php tests/wordpress-inventory.php "$WP_ROOT"

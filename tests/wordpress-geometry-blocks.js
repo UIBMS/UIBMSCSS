@@ -5,9 +5,9 @@ async (postId) => {
     const paragraph=content=>b('paragraph',{content});
     const border=(radius,width='2px')=>({radius,width,style:'solid',color:'#444444'});
     const pad=n=>Object.fromEntries(['top','right','bottom','left'].map(k=>[k,n]));
-    const group=(id,style,children,layout='flow')=>b('group',{anchor:id,style,layout:{type:layout}},children);
+    const group=(id,style,children,layout='default')=>b('group',{anchor:id,style,layout:{type:layout}},children);
     const fill={background:'#eeeeee'};
-    const image=(extra={})=>b('image',{url:location.origin+'/wp-includes/images/blank.gif',alt:'Geometry test image',width:'100%',...extra});
+    const image=(extra={})=>b('image',{url:location.origin+'/uibms-geometry-test.svg',alt:'Geometry test image',width:'100%',...extra});
     const blocks=[
         b('buttons',{},[
             b('button',{text:'Inherited action',url:'#end'}),

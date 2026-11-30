@@ -235,7 +235,7 @@
     "block": "core/group",
     "attrs": {
       "layout": {
-        "type": "flow"
+        "type": "default"
       },
       "style": {
         "color": {
@@ -276,7 +276,7 @@
     "block": "core/group",
     "attrs": {
       "layout": {
-        "type": "flow"
+        "type": "default"
       },
       "style": {
         "color": {
@@ -309,7 +309,7 @@
     "block": "core/group",
     "attrs": {
       "layout": {
-        "type": "flow"
+        "type": "default"
       },
       "style": {
         "color": {
@@ -338,7 +338,7 @@
     "block": "core/group",
     "attrs": {
       "layout": {
-        "type": "flow"
+        "type": "default"
       },
       "style": {
         "color": {
@@ -402,5 +402,30 @@
       "padding-left": "$groupRail",
       "padding-right": "$groupRail"
     }
+  },
+  {
+    "name": "unknown flow alias is not an authored layout",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "flow"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/paragraph"
+      }
+    ],
+    "expected": {}
   }
 ]

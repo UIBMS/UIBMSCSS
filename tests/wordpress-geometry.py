@@ -63,6 +63,8 @@ with sync_playwright() as p:
     editor=context.new_page()
     front=browser.new_page(viewport={"width":1280,"height":900},reduced_motion="reduce")
     editor.set_default_timeout(45000)
+    editor.on('pageerror', lambda error: print('Editor page error:', error, flush=True))
+    editor.on('console', lambda message: print('Editor console error:', message.text, flush=True) if message.type=='error' else None)
     try:
         editor.goto(base+"/wp-login.php")
         editor.locator("#user_login").fill(os.environ["WP_TEST_USER"])
@@ -81,6 +83,8 @@ with sync_playwright() as p:
             editor.goto(edit,wait_until="domcontentloaded")
             canvas=editor.frame_locator('iframe[name="editor-canvas"]')
             canvas.locator(".wp-block-button__link",has_text="Inherited action").wait_for(timeout=90000)
+            assert canvas.get_by_text("This block has encountered an error and cannot be previewed.",exact=False).count()==0
+            assert canvas.get_by_text("Block contains unexpected or invalid content.",exact=False).count()==0
             check(canvas,r,b,pad,global_frame,True)
             assert not editor.locator("body").evaluate("e=>!!getComputedStyle(e).getPropertyValue('--color-accent').trim()")
             editor.wait_for_function("()=>wp.data.select('core/block-editor').getBlocks().length>=7")

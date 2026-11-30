@@ -228,7 +228,7 @@ ordinary native blocks are adapted; no new public class, attribute or token.
 
 The initial supported cases are uniform px/rem circular radii and borders,
 ordinary native buttons without manual padding, a background group with
-direct text children and automatic padding, and a flow background group
+direct text children and automatic padding, and a native Flow (layout.type `default`) background group
 with one ordinary 100%-width image and a known uniform inset. Individual
 corners, percentages, arbitrary CSS, registered variants, mixed content,
 custom classes, unknown border styles, manual text-group padding, captioned

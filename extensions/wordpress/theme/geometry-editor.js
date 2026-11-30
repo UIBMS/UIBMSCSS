@@ -48,7 +48,7 @@
             return out;
         }
         const layout=attrs.layout?.type??'default';
-        if (name!=='core/group'||!['default','flow','constrained'].includes(layout)) return {};
+        if (name!=='core/group'||!['default','constrained'].includes(layout)) return {};
         const style=merge(globals.group,local), b=border(style,false);
         if (!b||(!attrs.backgroundColor&&!style.color?.background)||!children.length) return {};
         const p=style.spacing?.padding??null;
@@ -62,7 +62,7 @@
         if (!ordinary(image)||image.width!=='100%'||image.height||image.aspectRatio||
             String(image.caption||'').trim()||image.href||image.lightbox?.enabled||
             Object.keys(image.style?.border||{}).length||Object.keys(globals.image?.border||{}).length||
-            !['default','flow'].includes(layout)) return {};
+            layout!=='default') return {};
         frame['--_uibms-wp-media-radius']=schema.imageRadius;
         if (p===null) for (const side of ['top','right','bottom','left']) frame['padding-'+side]=inset;
         return frame;
@@ -77,10 +77,11 @@
     const {useSelect}=root.wp.data;
     root.wp.hooks.addFilter('editor.BlockListBlock','uibms/reference-geometry',BlockListBlock=>{
         function GeometryBlock(props) {
-            const children=useSelect(select=>{
-                if (props.name!=='core/group') return [];
-                return (select('core/block-editor').getBlocks(props.clientId)||[]).map(b=>({name:b.name,attrs:b.attributes}));
+            const blocks=useSelect(select=>{
+                if (props.name!=='core/group') return null;
+                return select('core/block-editor').getBlocks(props.clientId);
             },[props.name,props.clientId]);
+            const children=(blocks||[]).map(b=>({name:b.name,attrs:b.attributes}));
             const derived=plan(props.name,props.attributes||{},children,config.globals,config.schema);
             const style={...props.wrapperProps?.style};
             for (const [key,value] of Object.entries(derived)) {
