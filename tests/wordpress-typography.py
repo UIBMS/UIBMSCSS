@@ -149,7 +149,7 @@ with sync_playwright() as p:
             near(narrow["size"],1.5*narrow["root"],"fluid lower bound")
             front.set_viewport_size({"width":1280,"height":900})
             styles={
-                "typography":{"fontFamily":"var:preset|font-family|uibms-serif","fontSize":"1.25rem","lineHeight":"1.8"},
+                "typography":{"fontFamily":"var(--wp--preset--font-family--uibms-serif)","fontSize":"1.25rem","lineHeight":"1.8"},
                 "elements":{"h2":{"typography":{"fontSize":"30px","fontWeight":"700","lineHeight":"1.25","letterSpacing":"0.02em"}},
                             "caption":{"typography":{"fontSize":"0.75em"}}}
             }
@@ -252,7 +252,7 @@ with sync_playwright() as p:
                 near(s["size"],18,"editorial profile body")
                 family_is(s,"Georgia")
                 near(s["line"],31.5,"editorial profile line height")
-            save_styles(editor,record,{"typography":{"fontFamily":"var:preset|font-family|uibms-mono","fontSize":"1rem"}})
+            save_styles(editor,record,{"typography":{"fontFamily":"var(--wp--preset--font-family--uibms-mono)","fontSize":"1rem"}})
             canvas=reload_views()
             for scope in (front,canvas):
                 s=measure(scope,"Inherited body typography sample.","p")
