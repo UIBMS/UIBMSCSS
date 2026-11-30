@@ -749,5 +749,44 @@
       }
     },
     "expected": {}
+  },
+  {
+    "name": "outline inherits native variation border width",
+    "block": "core/button",
+    "attrs": {
+      "className": "is-style-outline"
+    },
+    "global": {
+      "outline": {
+        "border": {
+          "radius": "var(--radius)",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-border": "2px"
+    }
+  },
+  {
+    "name": "outline inherited global radius and variation width",
+    "block": "core/button",
+    "attrs": {
+      "className": "is-style-outline"
+    },
+    "global": {
+      "outline": {
+        "border": {
+          "radius": "24px",
+          "width": "3px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-radius": "24px",
+      "--_uibms-wp-button-border": "3px"
+    }
   }
 ]

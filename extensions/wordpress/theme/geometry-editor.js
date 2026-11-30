@@ -73,7 +73,6 @@
             if (!b||local.spacing?.padding!=null) return {};
             const p=style.spacing?.padding||{};
             if (Object.entries(schema.buttonPadding).some(([side,v])=>p[side]!=null&&p[side]!==v)) return {};
-            if (outline) return localAction(local);
             const out={};
             if (b[0]!=='var(--radius)') out['--_uibms-wp-button-radius']=b[0];
             if (b[1]!=='var(--border-width)') out['--_uibms-wp-button-border']=b[1];

@@ -177,9 +177,6 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
                 return array();
             }
         }
-        if ( $outline ) {
-            return uibms_reference_geometry_local_action( $local );
-        }
         // Do not write defaults to every block or shadow contextual profiles.
         $out = array();
         if ( 'var(--radius)' !== $border[0] ) {

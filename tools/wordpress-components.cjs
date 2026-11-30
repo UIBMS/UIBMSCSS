@@ -26,12 +26,10 @@ module.exports = ({ src, read, theme, geometry }) => {
     // Qualified local geometry is attached to the native owning wrapper by
     // the existing PHP/editor input adapter, not saved in block content.
     const marker = '[style*="--_uibms-wp-button-radius:"]';
-    const outline = '.wp-block-button.is-style-outline' + marker + ' > :where(.wp-block-button__link)';
     // Gutenberg may add an editor wrapper; the native search descendants
     // remain the actual field/action owners in both canvases.
     const search = ':is(.wp-block-search__button-outside,.wp-block-search__no-button)' + marker;
     theme.styles.css +=
-        outline + '{padding-inline:' + geometry.buttonRail + ';}' +
         search + ' .wp-block-search__input{padding-inline:' + fieldRail + ';}' +
         search + ' .wp-block-search__button:not(.has-icon){padding-inline:' + geometry.buttonRail + ';}' +
         // Table cell spacing and figure padding are distinct native owners.

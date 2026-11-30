@@ -103,7 +103,6 @@ for (const name of ['core/query-pagination', 'core/comments-pagination']) {
 const preview = postcss.parse(theme.styles.css);
 preview.walkRules(rule => {
     const componentSelectors = [
-        '.wp-block-button.is-style-outline[style*="--_uibms-wp-button-radius:"] > :where(.wp-block-button__link)',
         '.wp-block-table :is(td,th)',
         '.wp-block-accordion-heading__toggle:not([hidden])',
         '.wp-block-accordion-heading__toggle:hover .wp-block-accordion-heading__toggle-title'
@@ -132,7 +131,7 @@ assert.equal(geometry.listRail,'calc('+geometry.groupRail+' + '+typeValue(source
 assert.ok(theme.styles.css.includes('.wp-block-table :is(td,th){padding:'+typeValue(source('elements/tables.css'),':where(th, td)','padding')+';}'));
 assert.ok(theme.styles.css.includes('.wp-block-accordion-heading__toggle:not([hidden]){min-block-size:'+typeValue(source('elements/disclosure.css'),':where(summary)','min-block-size')));
 assert.ok(theme.styles.css.includes('.wp-block-accordion-heading__toggle:hover .wp-block-accordion-heading__toggle-title{text-decoration:inherit;}'));
-assert.ok(theme.styles.css.includes('.wp-block-button.is-style-outline[style*="--_uibms-wp-button-radius:"] > :where(.wp-block-button__link){padding-inline:'+expectedRail+';}'));
+assert.deepEqual(theme.styles.blocks['core/button'].variations.outline.spacing.padding,button.spacing.padding);
 assert.equal(button.typography.fontWeight,base['font-weight']);
 assert.ok(button[':hover'].color.background.includes('--_uibms-hover-strength'));
 assert.ok(button[':active'].color.background.includes('--_uibms-press-strength'));

@@ -11,6 +11,13 @@ module.exports = ({ src, read, theme, base }) => {
         .replaceAll('var(--border-width)', 'var(--_uibms-wp-button-border, var(--border-width))');
     theme.styles.elements.button.spacing.padding.left = rail;
     theme.styles.elements.button.spacing.padding.right = rail;
+    // Native core/button outline is a registered block style variation.
+    // Replace its native default padding through the same theme.json owner,
+    // not with a higher-specificity selector. Its own resting color and
+    // border declarations (including the native outline width) stay native.
+    const block = theme.styles.blocks['core/button'] ??= {};
+    const outline = (block.variations ??= {}).outline ??= {};
+    outline.spacing = { ...outline.spacing, padding: { ...theme.styles.elements.button.spacing.padding } };
 
     const surfaces = read(path.join(src, 'styles/surfaces.css'));
     let owner, media;

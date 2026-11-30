@@ -385,10 +385,12 @@ publication is part of this batch.
 ## Batch 13 — contextual component configuration (draft)
 
 The initial component work extends the existing input adapter, not the
-universal framework or native block attributes. Explicit uniform local
-outline button and outside/no-button text search radius and border inputs
-feed the maintained action/field tangent formulas. Native outline color
-and state ownership remains unchanged. Manual outline padding opts out.
+universal framework or native block attributes. The native outline variation's default padding is generated from the same
+source-owned button formula as the fill variant. Native resolved element,
+block, variation and local radius/border inputs feed the formula. Its
+native border and color/state ownership remain independent; manual
+outline padding opts out. Qualified explicit outside/no-button text
+search radius and border inputs feed the maintained field/action rails.
 An authored ordinary accordion surface with a supported uniform border
 and no manual padding uses the maintained surface rail; its native
 heading and panel semantics stay intact. The accordion toggle uses the
@@ -400,7 +402,7 @@ Table cell padding follows the native table declaration independently of
 the figure padding; WordPress retains cell borders and variants.
 
 This draft deliberately does not infer a global border for nested lists,
-resolve inherited outline variant geometry, or rewrite WordPress's
+or rewrite WordPress's
 inside-search composite inline geometry. Existing native details,
 navigation, pagination and social-link mappings retain native controls,
 layout, icon/brand choices and source geometry; their full contextual
