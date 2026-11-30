@@ -31,6 +31,11 @@ module.exports = ({ src, read, theme, base }) => {
         .replaceAll('var(--border-width)', 'var(--_uibms-wp-frame-border)');
     const groupRail = replace(decl(owner,'--_uibms-surface-inline-padding'));
     const imageRadius = replace(decl(media,'border-radius'));
+    const lists = read(path.join(src, 'elements/lists.css'));
+    let list;
+    lists.walkRules(rule => { if (rule.selector === ':where(ul, ol)') list = rule; });
+    assert.ok(list, 'Review native list indentation');
+    const listRail = 'calc(' + groupRail + ' + ' + decl(list,'padding-inline-start') + ')';
     // Select only the runtime-qualified sole image frame, not all images.
     // The style property is a private generated input, not a saved attribute.
     theme.styles.css += '.wp-block-group[style*="--_uibms-wp-media-radius"] > .wp-block-image img{border-radius:var(--_uibms-wp-media-radius);}';
@@ -40,6 +45,7 @@ module.exports = ({ src, read, theme, base }) => {
         buttonPadding: theme.styles.elements.button.spacing.padding,
         surfaceInset: decl(owner,'--_uibms-surface-padding'),
         groupRail,
+        listRail,
         imageRadius
     };
 };

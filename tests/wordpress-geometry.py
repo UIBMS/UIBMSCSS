@@ -33,6 +33,7 @@ def check(scope,radius,border,padding,global_frame=False,editor=False):
         ("Local action",22,2,20),
         ("Zero radius action",0,0,12),
         ("Manual action",22,2,5),
+        ("Outline local geometry",22,2,20),
     ]:
         e=scope.locator(".wp-block-button__link",has_text=text).first
         e.wait_for(timeout=90000)
@@ -40,6 +41,25 @@ def check(scope,radius,border,padding,global_frame=False,editor=False):
         for k,v in [("radius",r),("border",b),("left",p),("right",p)]:
             near(s[k],v,("editor" if editor else "front",text,k,s))
         assert s["height"]>=43.9,(text,s)
+    field=scope.locator('.wp-block-search__input[placeholder="Geometry search input"]').first
+    action=scope.locator('.wp-block-search__button',has_text="Geometry search action").first
+    for control in (field,action):
+        control.wait_for(timeout=90000)
+        s=control.evaluate(STYLE)
+        for k,v in [("radius",22),("border",2),("left",20),("right",20)]:
+            near(s[k],v,("search",editor,k,s))
+    accordion=scope.locator('.wp-block-accordion').filter(has_text="Geometry accordion heading").first
+    s=accordion.evaluate(STYLE)
+    for k,v in [("radius",32),("border",2),("left",30),("right",30),("top",12)]:
+        near(s[k],v,("accordion",editor,k,s))
+    native_list=scope.locator('.wp-block-list').filter(has_text="Geometry list item").first
+    s=native_list.evaluate(STYLE)
+    near(s["radius"],32,"list radius")
+    near(s["border"],2,"list border")
+    near(s["left"],48,"list rail plus markers")
+    near(s["right"],30,"list trailing rail")
+    table=scope.locator(".wp-block-table td",has_text="Geometry table cell").first
+    near(table.evaluate("e=>parseFloat(getComputedStyle(e).paddingLeft)"),9,"source cell padding")
     s=group(scope,"text-frame",editor).evaluate(STYLE)
     for k,v in [("radius",32),("border",2),("left",30),("right",30),("top",12)]: near(s[k],v,("text frame",k,s))
     near(group(scope,"manual-frame",editor).evaluate(STYLE)["left"],8,"manual group padding")

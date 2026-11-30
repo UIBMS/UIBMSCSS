@@ -102,7 +102,13 @@ for (const name of ['core/query-pagination', 'core/comments-pagination']) {
 }
 const preview = postcss.parse(theme.styles.css);
 preview.walkRules(rule => {
-    assert.ok(rule.selector.includes('[data-type="core/query-pagination-numbers"]') || rule.selector.includes('.wp-block-search__') || rule.selector.includes('--_uibms-wp-media-radius'));
+    const componentSelectors = [
+        '.wp-block-button.is-style-outline[style*="--_uibms-wp-button-radius:"] > :where(.wp-block-button__link)',
+        '.wp-block-table :is(td,th)',
+        '.wp-block-accordion-heading__toggle:not([hidden])',
+        '.wp-block-accordion-heading__toggle:hover .wp-block-accordion-heading__toggle-title'
+    ];
+    assert.ok(rule.selector.includes('[data-type="core/query-pagination-numbers"]') || rule.selector.includes('.wp-block-search__') || rule.selector.includes('--_uibms-wp-media-radius') || componentSelectors.includes(rule.selector));
 });
 assert.equal(preview.nodes[0].nodes[0].value, pageItem.margin);
 assert.equal(preview.nodes[1].nodes[0].value, pageLink['text-decoration']);
@@ -122,6 +128,11 @@ assert.equal(geometry.buttonRail,expectedRail);
 assert.equal(geometry.version,1);
 assert.ok(geometry.groupRail.includes('--_uibms-wp-frame-radius'));
 assert.ok(geometry.imageRadius.includes('--_uibms-wp-frame-inset'));
+assert.equal(geometry.listRail,'calc('+geometry.groupRail+' + '+typeValue(source('elements/lists.css'),':where(ul, ol)','padding-inline-start')+')');
+assert.ok(theme.styles.css.includes('.wp-block-table :is(td,th){padding:'+typeValue(source('elements/tables.css'),':where(th, td)','padding')+';}'));
+assert.ok(theme.styles.css.includes('.wp-block-accordion-heading__toggle:not([hidden]){min-block-size:'+typeValue(source('elements/disclosure.css'),':where(summary)','min-block-size')));
+assert.ok(theme.styles.css.includes('.wp-block-accordion-heading__toggle:hover .wp-block-accordion-heading__toggle-title{text-decoration:inherit;}'));
+assert.ok(theme.styles.css.includes('.wp-block-button.is-style-outline[style*="--_uibms-wp-button-radius:"] > :where(.wp-block-button__link){padding-inline:'+expectedRail+';}'));
 assert.equal(button.typography.fontWeight,base['font-weight']);
 assert.ok(button[':hover'].color.background.includes('--_uibms-hover-strength'));
 assert.ok(button[':active'].color.background.includes('--_uibms-press-strength'));

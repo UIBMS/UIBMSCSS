@@ -427,5 +427,327 @@
       }
     ],
     "expected": {}
+  },
+  {
+    "name": "outline explicit uniform border",
+    "block": "core/button",
+    "attrs": {
+      "className": "is-style-outline",
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-radius": "22px",
+      "--_uibms-wp-button-border": "2px"
+    }
+  },
+  {
+    "name": "outline inherited border remains native",
+    "block": "core/button",
+    "attrs": {
+      "className": "is-style-outline"
+    },
+    "expected": {}
+  },
+  {
+    "name": "outline variant manual global padding",
+    "block": "core/button",
+    "attrs": {
+      "className": "is-style-outline",
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "global": {
+      "outline": {
+        "spacing": {
+          "padding": {
+            "left": "5px"
+          }
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "outline explicit manual padding",
+    "block": "core/button",
+    "attrs": {
+      "className": "is-style-outline",
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        },
+        "spacing": {
+          "padding": {
+            "left": "5px"
+          }
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "unrecognized compound button class",
+    "block": "core/button",
+    "attrs": {
+      "className": "is-style-outline custom",
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "outside search explicit local geometry",
+    "block": "core/search",
+    "attrs": {
+      "buttonPosition": "button-outside",
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-radius": "22px",
+      "--_uibms-wp-button-border": "2px"
+    }
+  },
+  {
+    "name": "no button search explicit local geometry",
+    "block": "core/search",
+    "attrs": {
+      "buttonPosition": "no-button",
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-radius": "22px",
+      "--_uibms-wp-button-border": "2px"
+    }
+  },
+  {
+    "name": "search zero radius and border",
+    "block": "core/search",
+    "attrs": {
+      "buttonPosition": "button-outside",
+      "style": {
+        "border": {
+          "radius": "0px",
+          "width": "0px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-radius": "0px",
+      "--_uibms-wp-button-border": "0px"
+    }
+  },
+  {
+    "name": "search numeric zero not serialized by native renderer",
+    "block": "core/search",
+    "attrs": {
+      "buttonPosition": "button-outside",
+      "style": {
+        "border": {
+          "radius": 0,
+          "width": 0
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "inside search remains native until shared owner proof",
+    "block": "core/search",
+    "attrs": {
+      "buttonPosition": "button-inside",
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "icon search remains native",
+    "block": "core/search",
+    "attrs": {
+      "buttonPosition": "button-outside",
+      "buttonUseIcon": true,
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "accordion local text surface",
+    "block": "core/accordion",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "32px",
+          "width": "2px",
+          "style": "solid"
+        },
+        "color": {
+          "background": "#eee"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "32px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "accordion global text surface",
+    "block": "core/accordion",
+    "global": {
+      "accordion": {
+        "border": {
+          "radius": "32px",
+          "width": "2px",
+          "style": "solid"
+        },
+        "color": {
+          "background": "#eee"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "32px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "accordion manual padding remains native",
+    "block": "core/accordion",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "32px",
+          "width": "2px",
+          "style": "solid"
+        },
+        "color": {
+          "background": "#eee"
+        },
+        "spacing": {
+          "padding": {
+            "left": "5px"
+          }
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "accordion neutral layout remains native",
+    "block": "core/accordion",
+    "expected": {}
+  },
+  {
+    "name": "list explicit surface keeps independent marker rail",
+    "block": "core/list",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "32px",
+          "width": "2px",
+          "style": "solid"
+        },
+        "color": {
+          "background": "#eee"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "32px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$listRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "list inherited border is not inferred for nested lists",
+    "block": "core/list",
+    "global": {
+      "list": {
+        "border": {
+          "radius": "32px",
+          "width": "2px",
+          "style": "solid"
+        },
+        "color": {
+          "background": "#eee"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "list manual padding remains native",
+    "block": "core/list",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "32px",
+          "width": "2px",
+          "style": "solid"
+        },
+        "color": {
+          "background": "#eee"
+        },
+        "spacing": {
+          "padding": {
+            "left": "5px"
+          }
+        }
+      }
+    },
+    "expected": {}
   }
 ]

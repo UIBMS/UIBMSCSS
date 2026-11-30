@@ -54,6 +54,9 @@ function uibms_reference_geometry_globals() {
         'button' => uibms_reference_geometry_merge( $styles['elements']['button'] ?? array(), $styles['blocks']['core/button'] ?? array() ),
         'group'  => uibms_reference_geometry_merge( $styles['blocks']['core/group'] ?? array() ),
         'image'  => uibms_reference_geometry_merge( $styles['blocks']['core/image'] ?? array() ),
+        'outline' => uibms_reference_geometry_merge( $styles['elements']['button'] ?? array(), $styles['blocks']['core/button'] ?? array(), $styles['blocks']['core/button']['variations']['outline'] ?? array() ),
+        'accordion' => uibms_reference_geometry_merge( $styles['blocks']['core/accordion'] ?? array() ),
+        'list' => uibms_reference_geometry_merge( $styles['blocks']['core/list'] ?? array() ),
     );
 }
 
@@ -93,14 +96,75 @@ function uibms_reference_geometry_ordinary( $attrs ) {
     return empty( $attrs['className'] ) && empty( $attrs['metadata']['bindings'] ) && empty( $attrs['align'] );
 }
 
+/** Explicit local action geometry only; the WP renderer owns the actual border.
+ * The bridge does not guess about a variant's or search block's inherited border. */
+function uibms_reference_geometry_local_action( $local ) {
+    $b = $local['border'] ?? array();
+    if ( ! isset( $b['radius'], $b['width'] ) ) {
+        return array();
+    }
+    $border = uibms_reference_geometry_border( $local, true );
+    if ( null === $border || in_array( 'var(--radius)', $border, true ) || in_array( 'var(--border-width)', $border, true ) ) {
+        return array();
+    }
+    return array(
+        '--_uibms-wp-button-radius' => $border[0],
+        '--_uibms-wp-button-border' => $border[1],
+    );
+}
+
+/** An authored text surface owns its own logical rail; list markers have
+ * an independent inset, derived from the native list declaration. */
+function uibms_reference_geometry_text_surface( $style, $attrs, $schema, $list ) {
+    $border = uibms_reference_geometry_border( $style, false );
+    if ( null === $border || isset( $style['spacing']['padding'] ) ||
+        ( empty( $attrs['backgroundColor'] ) && empty( $style['color']['background'] ) && '0px' === $border[1] ) ) {
+        return array();
+    }
+    return array(
+        '--_uibms-wp-frame-radius' => $border[0],
+        '--_uibms-wp-frame-border' => $border[1],
+        '--_uibms-wp-frame-inset' => $schema['surfaceInset'],
+        'padding-block' => $schema['surfaceInset'],
+        'padding-inline-start' => $list ? $schema['listRail'] : $schema['groupRail'],
+        'padding-inline-end' => $schema['groupRail'],
+    );
+}
+
 /** Pure plan: values are trusted formulas or validated input lengths. */
 function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $schema ) {
-    if ( empty( $schema['version'] ) || ! uibms_reference_geometry_ordinary( $attrs ) ) {
+    $outline = 'core/button' === $name && 'is-style-outline' === ( $attrs['className'] ?? '' );
+    $qualification = $attrs;
+    if ( $outline ) {
+        unset( $qualification['className'] );
+    }
+    if ( empty( $schema['version'] ) || ! uibms_reference_geometry_ordinary( $qualification ) ) {
         return array();
     }
     $local = $attrs['style'] ?? array();
+    if ( 'core/search' === $name ) {
+        if ( ! in_array( $attrs['buttonPosition'] ?? 'button-outside', array( 'button-outside', 'no-button' ), true ) || ! empty( $attrs['buttonUseIcon'] ) ) {
+            return array();
+        }
+        // Native search skips numeric zero when serializing border width/radius.
+        // Require explicit unit-bearing strings, including 0px, for this proof.
+        if ( ! is_string( $local['border']['radius'] ?? null ) || ! is_string( $local['border']['width'] ?? null ) ||
+            ! preg_match( '/(?:px|rem)$/D', $local['border']['radius'] ) || ! preg_match( '/(?:px|rem)$/D', $local['border']['width'] ) ) {
+            return array();
+        }
+        return uibms_reference_geometry_local_action( $local );
+    }
+    if ( 'core/accordion' === $name || 'core/list' === $name ) {
+        $is_list = 'core/list' === $name;
+        // A global list border excludes nested lists in WordPress. Adapt only
+        // explicitly bordered lists here; do not infer a nested global owner.
+        if ( $is_list && ! isset( $local['border']['radius'], $local['border']['width'], $local['border']['style'] ) ) {
+            return array();
+        }
+        return uibms_reference_geometry_text_surface( uibms_reference_geometry_merge( $globals[ $is_list ? 'list' : 'accordion' ] ?? array(), $local ), $attrs, $schema, $is_list );
+    }
     if ( 'core/button' === $name ) {
-        $style = uibms_reference_geometry_merge( $globals['button'] ?? array(), $local );
+        $style = uibms_reference_geometry_merge( $outline ? ( $globals['outline'] ?? $globals['button'] ?? array() ) : ( $globals['button'] ?? array() ), $local );
         $border = uibms_reference_geometry_border( $style, true );
         // Manual padding remains native. A partial custom padding may
         // intentionally opt out of automatic geometry for that control.
@@ -112,6 +176,9 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
             if ( isset( $padding[ $side ] ) && $padding[ $side ] !== $value ) {
                 return array();
             }
+        }
+        if ( $outline ) {
+            return uibms_reference_geometry_local_action( $local );
         }
         // Do not write defaults to every block or shadow contextual profiles.
         $out = array();
@@ -174,7 +241,8 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
 
 function uibms_reference_geometry_render( $content, $block ) {
     $name = $block['blockName'] ?? '';
-    if ( ! in_array( $name, array( 'core/button', 'core/group' ), true ) || '' === $content ) {
+    $classes = array( 'core/button' => 'wp-block-button', 'core/group' => 'wp-block-group', 'core/search' => 'wp-block-search', 'core/accordion' => 'wp-block-accordion', 'core/list' => 'wp-block-list' );
+    if ( ! isset( $classes[ $name ] ) || '' === $content ) {
         return $content;
     }
     $children = array();
@@ -200,7 +268,7 @@ function uibms_reference_geometry_render( $content, $block ) {
         return $content;
     }
     $p = new WP_HTML_Tag_Processor( $content );
-    $class = 'core/button' === $name ? 'wp-block-button' : 'wp-block-group';
+    $class = $classes[ $name ];
     if ( ! $p->next_tag( array( 'class_name' => $class ) ) ) {
         return $content;
     }

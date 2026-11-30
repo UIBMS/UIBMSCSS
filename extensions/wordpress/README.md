@@ -381,3 +381,31 @@ author choices; not every unreasonable dimension can be made responsive
 without changing that intent. Broader component shape-rail and media
 geometry coverage remains Batches 13–14. No public documentation website
 publication is part of this batch.
+
+## Batch 13 — contextual component configuration (draft)
+
+The initial component work extends the existing input adapter, not the
+universal framework or native block attributes. Explicit uniform local
+outline button and outside/no-button text search radius and border inputs
+feed the maintained action/field tangent formulas. Native outline color
+and state ownership remains unchanged. Manual outline padding opts out.
+An authored ordinary accordion surface with a supported uniform border
+and no manual padding uses the maintained surface rail; its native
+heading and panel semantics stay intact. The accordion toggle uses the
+source target and gap, and removes only WordPress's decorative hover
+underline (authored text decoration and keyboard focus remain). A list
+with an explicitly authored uniform border and no manual padding uses
+that same surface rail plus the independently maintained marker inset.
+Table cell padding follows the native table declaration independently of
+the figure padding; WordPress retains cell borders and variants.
+
+This draft deliberately does not infer a global border for nested lists,
+resolve inherited outline variant geometry, or rewrite WordPress's
+inside-search composite inline geometry. Existing native details,
+navigation, pagination and social-link mappings retain native controls,
+layout, icon/brand choices and source geometry; their full contextual
+coverage and remaining inside search/variant cases are not claimed here.
+Global/live editing scope and media geometry remain the later batches.
+No new public classes, settings, runtime calculations or saved block
+metadata. Shared normalization cases and native editor/frontend checks
+are added; validation evidence and completion status are pending.
