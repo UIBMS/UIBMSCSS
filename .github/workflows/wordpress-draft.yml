@@ -243,6 +243,10 @@ jobs:
         env:
           WP_TEST_BROWSER: ${{ matrix.browser }}
         run: python tests/wordpress-sections.py
+      - name: Native recursive layout geometry and author overrides
+        env:
+          WP_TEST_BROWSER: ${{ matrix.browser }}
+        run: python tests/wordpress-geometry-hierarchy.py
       - name: Fetch validated Batch 16 baseline for upgrade and rollback
         if: matrix.full
         uses: actions/checkout@v4
