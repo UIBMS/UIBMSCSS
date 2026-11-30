@@ -518,3 +518,7 @@ installed section suite checks the real native alignment toolbar,
 inserter, template assignment, full-bleed outer and inner geometry,
 native save/reparse, theme-independent Group markup and narrow RTL.
 Final verification belongs to the exact candidate CI revision.
+
+## Batch 18 — Recursive geometry candidate
+
+Geometry is a structural input, not a decoration switch. Native Group, Columns and Column owners resolve the nearest ancestor context top-down in the render pass and editor block tree. Transparent structural wrappers transmit it without introducing a new inset. Each qualified owner publishes a private depth-local CSS value for descendants using the maintained concentric inset formula; explicit supported radius and padding (including zero) retain native ownership. Unsupported asymmetric geometry is not guessed. All arithmetic remains in CSS, and no new block attributes or saved classes are introduced. PHP 8.3 is the candidate minimum; installed browser checks run on Chromium, Firefox and WebKit. Cover and Media & Text need their own owner-specific acceptance proof before claiming complete native coverage.
