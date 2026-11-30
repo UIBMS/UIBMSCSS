@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from wordpress_native import global_styles_id, read_styles, save_styles
 
 base=os.environ["WP_BASE"]
 post=os.environ["WP_TEST_PAGE"]
@@ -73,30 +74,11 @@ with sync_playwright() as p:
         editor.goto(edit,wait_until="domcontentloaded")
         editor.wait_for_function("()=>!!window.wp?.blocks?.getBlockType('core/group') && !!wp.apiFetch && !!window.UIBMSReferenceGeometryConfig",timeout=90000)
         assert editor.evaluate(fixture,int(post))>=15
-        # Obtain the real active theme's Global Styles endpoint, exactly as
-        # WordPress does for its own UI. An anonymous WP-CLI evaluation of
-        # get_user_global_styles_post_id() can create an orphan post because
-        # wp_insert_post checks assign_terms before setting the wp_theme term.
-        global_id=editor.evaluate("""async ()=>{
-            const themes=await wp.apiFetch({path:'/wp/v2/themes?status=active'});
-            if(themes.length!==1) throw Error('Expected exactly one active theme');
-            const links=themes[0]._links?.['wp:user-global-styles'] ?? themes[0]._links?.['https://api.w.org/user-global-styles'];
-            if(!links?.length) throw Error('Active theme has no Global Styles link: '+JSON.stringify(Object.keys(themes[0]._links||{})));
-            const data=await wp.apiFetch({url:links[0].href});
-            if(!Number.isInteger(data.id)) throw Error('Missing active Global Styles ID');
-            return data.id;
-        }""")
+        global_id=global_styles_id(editor)
         print("Resolved authenticated active-theme Global Styles ID:",global_id,flush=True)
-        original=editor.evaluate("id=>wp.apiFetch({path:'/wp/v2/global-styles/'+id+'?context=edit'})",global_id)
+        original=read_styles(editor,global_id)
         def set_styles(styles):
-            saved=editor.evaluate("([id,styles])=>wp.apiFetch({path:'/wp/v2/global-styles/'+id,method:'POST',data:{styles}})",[global_id,styles])
-            assert saved["id"]==global_id
-            # Verify actual persisted native settings, not just HTTP success.
-            def includes(actual,expected):
-                if isinstance(expected,dict):
-                    return isinstance(actual,dict) and all(k in actual and includes(actual[k],v) for k,v in expected.items())
-                return actual==expected
-            assert includes(saved.get("styles",{}),styles),("native REST save mismatch",saved.get("styles"),styles)
+            saved=save_styles(editor,global_id,styles)
             print("Native Global Styles saved:",saved.get("styles"),flush=True)
         def verify(stage,r,b,pad,global_frame=False):
             front.goto(base+"/",wait_until="networkidle")
