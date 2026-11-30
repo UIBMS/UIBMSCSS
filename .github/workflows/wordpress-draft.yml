@@ -13,6 +13,7 @@ on:
       - 'tests/wordpress-appearance.py'
       - 'tests/wordpress-blocks.js'
       - 'tests/wordpress-inventory.php'
+      - 'tests/wordpress-geometry*'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
 
@@ -101,6 +102,9 @@ jobs:
           npm --prefix tools run test:wordpress
           php -l extensions/wordpress/generated/uibms-reference/functions.php
           php -l extensions/wordpress/generated/uibms-reference/appearance.php
+          php -l extensions/wordpress/generated/uibms-reference/geometry.php
+          php tests/wordpress-geometry.php
+          node --check extensions/wordpress/generated/uibms-reference/geometry-editor.js
           cd extensions/wordpress/generated
           zip -qr uibms-reference.zip uibms-reference
       - uses: actions/upload-artifact@v4

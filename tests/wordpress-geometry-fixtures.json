@@ -1,0 +1,406 @@
+[
+  {
+    "name": "default",
+    "block": "core/button",
+    "expected": {}
+  },
+  {
+    "name": "explicit zero",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": 0,
+          "width": 0
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-radius": "0px",
+      "--_uibms-wp-button-border": "0px"
+    }
+  },
+  {
+    "name": "local",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "22px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-radius": "22px",
+      "--_uibms-wp-button-border": "2px"
+    }
+  },
+  {
+    "name": "global",
+    "block": "core/button",
+    "global": {
+      "button": {
+        "border": {
+          "radius": "18px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-radius": "18px",
+      "--_uibms-wp-button-border": "2px"
+    }
+  },
+  {
+    "name": "local wins global",
+    "block": "core/button",
+    "global": {
+      "button": {
+        "border": {
+          "radius": "18px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "1.25rem"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-button-radius": "1.25rem",
+      "--_uibms-wp-button-border": "2px"
+    }
+  },
+  {
+    "name": "individual corners",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": {
+            "topLeft": "8px",
+            "topRight": "12px"
+          }
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "unsupported percent",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "50%"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "manual padding",
+    "block": "core/button",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "22px"
+        },
+        "spacing": {
+          "padding": {
+            "left": "5px",
+            "right": "5px"
+          }
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "native variation",
+    "block": "core/button",
+    "attrs": {
+      "className": "is-style-outline",
+      "style": {
+        "border": {
+          "radius": "22px"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "global manual padding",
+    "block": "core/button",
+    "global": {
+      "button": {
+        "border": {
+          "radius": "22px"
+        },
+        "spacing": {
+          "padding": {
+            "left": "4px",
+            "right": "4px"
+          }
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "text group",
+    "block": "core/group",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/paragraph"
+      }
+    ],
+    "expected": {
+      "--_uibms-wp-frame-radius": "32px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-top": "$surfaceInset",
+      "padding-bottom": "$surfaceInset",
+      "padding-left": "$groupRail",
+      "padding-right": "$groupRail"
+    }
+  },
+  {
+    "name": "neutral layout",
+    "block": "core/group",
+    "attrs": {
+      "style": {
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/paragraph"
+      }
+    ],
+    "expected": {}
+  },
+  {
+    "name": "manual text group",
+    "block": "core/group",
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "left": "4px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/paragraph"
+      }
+    ],
+    "expected": {}
+  },
+  {
+    "name": "media frame",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "flow"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "8px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/image",
+        "attrs": {
+          "width": "100%"
+        }
+      }
+    ],
+    "expected": {
+      "--_uibms-wp-frame-radius": "32px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "8px",
+      "--_uibms-wp-media-radius": "$imageRadius"
+    }
+  },
+  {
+    "name": "manual image radius",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "flow"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/image",
+        "attrs": {
+          "width": "100%",
+          "style": {
+            "border": {
+              "radius": "4px"
+            }
+          }
+        }
+      }
+    ],
+    "expected": {}
+  },
+  {
+    "name": "captioned image",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "flow"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/image",
+        "attrs": {
+          "width": "100%",
+          "caption": "Caption"
+        }
+      }
+    ],
+    "expected": {}
+  },
+  {
+    "name": "asymmetric media inset",
+    "block": "core/group",
+    "attrs": {
+      "layout": {
+        "type": "flow"
+      },
+      "style": {
+        "color": {
+          "background": "#eee"
+        },
+        "border": {
+          "radius": "32px",
+          "style": "solid",
+          "width": "2px"
+        },
+        "spacing": {
+          "padding": {
+            "top": "8px",
+            "bottom": "8px",
+            "left": "12px",
+            "right": "8px"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/image",
+        "attrs": {
+          "width": "100%"
+        }
+      }
+    ],
+    "expected": {}
+  },
+  {
+    "name": "global text group",
+    "block": "core/group",
+    "global": {
+      "group": {
+        "border": {
+          "radius": "28px",
+          "style": "solid",
+          "width": "2px"
+        }
+      }
+    },
+    "attrs": {
+      "style": {
+        "color": {
+          "background": "#eee"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/heading"
+      }
+    ],
+    "expected": {
+      "--_uibms-wp-frame-radius": "28px",
+      "--_uibms-wp-frame-border": "2px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-top": "$surfaceInset",
+      "padding-bottom": "$surfaceInset",
+      "padding-left": "$groupRail",
+      "padding-right": "$groupRail"
+    }
+  }
+]
