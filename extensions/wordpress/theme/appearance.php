@@ -17,10 +17,11 @@ function uibms_reference_appearance_schema() {
 function uibms_reference_sanitize_appearance( $input ) {
     $input = is_array( $input ) ? $input : array();
     $reset = isset( $input['reset'] );
+    $reset_profile = is_string( $input['reset_profile'] ?? null ) ? $input['reset_profile'] : '';
     $result = array();
     foreach ( uibms_reference_appearance_schema() as $key => $profile ) {
         $value = $input[ $key ] ?? null;
-        $result[ $key ] = ! $reset && is_string( $value ) && isset( $profile['options'][ $value ] )
+        $result[ $key ] = ! $reset && $key !== $reset_profile && is_string( $value ) && isset( $profile['options'][ $value ] )
             ? $value : $profile['default'];
     }
     return $result;
@@ -49,6 +50,17 @@ function uibms_reference_register_appearance() {
 }
 add_action( 'admin_init', 'uibms_reference_register_appearance' );
 
+// Theme-origin palette swatches depend on these profile choices. Use the
+// native cache invalidation API; no second Global Styles record is written.
+function uibms_reference_appearance_changed() {
+    if ( function_exists( 'wp_clean_theme_json_cache' ) ) {
+        wp_clean_theme_json_cache();
+    }
+}
+add_action( 'add_option_uibms_reference_appearance', 'uibms_reference_appearance_changed', 10, 0 );
+add_action( 'update_option_uibms_reference_appearance', 'uibms_reference_appearance_changed', 10, 0 );
+add_action( 'delete_option_uibms_reference_appearance', 'uibms_reference_appearance_changed', 10, 0 );
+
 function uibms_reference_add_appearance_page() {
     add_theme_page( __( 'UIBMS Appearance', 'uibms-reference' ), __( 'UIBMS Appearance', 'uibms-reference' ),
         'manage_options', 'uibms-reference-appearance', 'uibms_reference_render_appearance' );
@@ -63,7 +75,8 @@ function uibms_reference_render_appearance() {
     ?>
     <div class="wrap">
         <h1><?php esc_html_e( 'UIBMS Appearance', 'uibms-reference' ); ?></h1>
-        <p><?php esc_html_e( 'Choose the default appearance for your website and Gutenberg content. Save changes, then reload the editor or view your website. Explicit block styles and local UIBMS attributes remain available.', 'uibms-reference' ); ?></p>
+        <p><?php esc_html_e( 'These UIBMS profiles supply inherited defaults only. Use Appearance > Editor > Styles for native colors, fonts, typography, spacing, layout and individual block styles. Save profile changes here, then reload open editors. Explicit WordPress styles and local UIBMS attributes remain authoritative.', 'uibms-reference' ); ?></p>
+        <p><a class="button button-primary" href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php esc_html_e( 'Open Site Editor', 'uibms-reference' ); ?></a></p>
         <form method="post" action="options.php">
             <?php settings_fields( 'uibms_reference_appearance' ); ?>
             <table class="form-table" role="presentation">
@@ -76,6 +89,8 @@ function uibms_reference_render_appearance() {
                                     <option value="<?php echo esc_attr( $value ); ?>" <?php selected( $values[ $key ], $value ); ?>><?php echo esc_html( ucfirst( $value ) ); ?></option>
                                 <?php endforeach; ?>
                             </select>
+                            <button type="submit" class="button" name="uibms_reference_appearance[reset_profile]" value="<?php echo esc_attr( $key ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Reset %s profile', 'uibms-reference' ), $profile['label'] ) ); ?>"><?php esc_html_e( 'Reset profile', 'uibms-reference' ); ?></button>
+                            <p class="description"><?php echo esc_html( sprintf( __( 'Default: %s. This is a baseline preference, not a native block style override.', 'uibms-reference' ), ucfirst( $profile['default'] ) ) ); ?></p>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -83,9 +98,8 @@ function uibms_reference_render_appearance() {
             <?php submit_button(); ?>
             <button type="submit" class="button" name="uibms_reference_appearance[reset]" value="1"><?php esc_html_e( 'Restore defaults', 'uibms-reference' ); ?></button>
             <a class="button" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'View website', 'uibms-reference' ); ?></a>
-            <a class="button" href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php esc_html_e( 'Open Site Editor', 'uibms-reference' ); ?></a>
         </form>
-        <p><?php esc_html_e( 'The typography profile supplies inherited defaults. Use Appearance > Editor > Styles > Typography for body, headings, captions and block-level font settings; use the native Font Library to manage fonts. Explicit Global Styles and block settings take priority. Reset an individual WordPress setting to return to the profile baseline. Use Styles > Colors > Edit palette to customize the native Light and Dark semantic color slots. The native palette editor saves the edited theme palette as a whole; reset its theme colors to restore the current UIBMS palette. Additional custom swatches and individual styles remain WordPress-owned. Choose readable foreground/background pairs and review the native contrast warnings. The optional Liquid Silicone engine and experimental documentation palettes are not included in this reference theme.', 'uibms-reference' ); ?></p>
+        <p><?php esc_html_e( 'The typography and palette profiles supply inherited defaults; they do not replace WordPress font and color editing. Use Appearance > Editor > Styles > Typography for body, headings, captions and block-level font settings; use the native Font Library to manage fonts. Explicit Global Styles and block settings take priority. Reset an individual WordPress setting to return to the profile baseline. Use Styles > Colors > Edit palette to customize the native Light and Dark semantic color slots. The native palette editor saves the edited theme palette as a whole; reset its theme colors to restore the current UIBMS palette. Additional custom swatches and individual styles remain WordPress-owned. Choose readable foreground/background pairs and review the native contrast warnings. The optional Liquid Silicone engine and experimental documentation palettes are not included in this reference theme.', 'uibms-reference' ); ?></p>
     </div>
     <?php
 }

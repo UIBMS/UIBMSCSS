@@ -48,8 +48,8 @@ function uibms_reference_geometry_merge( ...$styles ) {
 }
 
 /** Read native resolved styles, not a second saved theme configuration. */
-function uibms_reference_geometry_globals() {
-    $styles = wp_get_global_styles();
+function uibms_reference_geometry_globals( $styles = null ) {
+    $styles = $styles ?? wp_get_global_styles();
     return array(
         'button' => uibms_reference_geometry_merge( $styles['elements']['button'] ?? array(), $styles['blocks']['core/button'] ?? array() ),
         'group'  => uibms_reference_geometry_merge( $styles['blocks']['core/group'] ?? array() ),
@@ -331,13 +331,34 @@ function uibms_reference_geometry_render( $content, $block ) {
 }
 add_filter( 'render_block', 'uibms_reference_geometry_render', 20, 2 );
 
+/** Native Site Editor has already resolved its own Global Styles entity.
+ * Never create a style record just to preview geometry. Read the base origin
+ * separately so an unsaved native reset cannot inherit a stale saved value. */
+function uibms_reference_geometry_native_preview() {
+    $screen = get_current_screen();
+    if ( ! $screen || 'site-editor' !== $screen->base || ! current_user_can( 'edit_theme_options' ) ) {
+        return null;
+    }
+    $record = WP_Theme_JSON_Resolver::get_user_data_from_wp_global_styles( wp_get_theme(), false );
+    $id = (int) ( $record['ID'] ?? 0 );
+    if ( ! $id || ! current_user_can( 'edit_post', $id ) ) {
+        return null;
+    }
+    return array(
+        'id' => $id,
+        'baseStyles' => wp_get_global_styles( array(), array( 'origin' => 'base' ) ),
+        'basePalette' => wp_get_global_settings( array( 'color', 'palette' ), array( 'origin' => 'base' ) ),
+    );
+}
+
 function uibms_reference_geometry_editor() {
     $file = get_template_directory() . '/geometry-editor.js';
     wp_enqueue_script( 'uibms-reference-geometry', get_template_directory_uri() . '/geometry-editor.js',
         array( 'wp-hooks', 'wp-element', 'wp-data', 'wp-block-editor' ), (string) filemtime( $file ), true );
     wp_add_inline_script( 'uibms-reference-geometry', 'window.UIBMSReferenceGeometryConfig=' . wp_json_encode(
         array( 'schema' => uibms_reference_geometry_schema(), 'globals' => uibms_reference_geometry_globals(),
-            'colors' => uibms_reference_color_action_context( uibms_reference_color_context() ) ),
+            'colors' => uibms_reference_color_action_context( uibms_reference_color_context() ),
+            'nativePreview' => uibms_reference_geometry_native_preview() ),
         JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
     ) . ';', 'before' );
 }
