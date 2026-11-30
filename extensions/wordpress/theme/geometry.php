@@ -209,10 +209,10 @@ function uibms_reference_geometry_local_action( $local ) {
 
 /** An authored text surface owns its own logical rail; list markers have
  * an independent inset, derived from the native list declaration. */
-function uibms_reference_geometry_text_surface( $style, $attrs, $schema, $list ) {
+function uibms_reference_geometry_text_surface( $style, $attrs, $schema, $list, $layout = false ) {
     $border = uibms_reference_geometry_border( $style, false );
     if ( null === $border || isset( $style['spacing']['padding'] ) ||
-        ( empty( $attrs['backgroundColor'] ) && empty( $style['color']['background'] ) && '0px' === $border[1] ) ) {
+        ( ! $layout && empty( $attrs['backgroundColor'] ) && empty( $style['color']['background'] ) && '0px' === $border[1] ) ) {
         return array();
     }
     return array(
@@ -313,14 +313,14 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
     if ( in_array( $name, array( 'core/columns', 'core/column' ), true ) ||
         ( 'core/group' === $name && in_array( $attrs['layout']['type'] ?? 'default', array( 'flex', 'grid' ), true ) ) ) {
         $style = uibms_reference_geometry_merge( $globals[ substr( $name, 5 ) ] ?? array(), $local );
-        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false );
+        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false, true );
     }
     if ( 'core/group' !== $name || ! in_array( $attrs['layout']['type'] ?? 'default', array( 'default', 'constrained' ), true ) ) {
         return array();
     }
     $style = uibms_reference_geometry_merge( $globals['group'] ?? array(), $local );
     $border = uibms_reference_geometry_border( $style, false );
-    if ( null === $border || ( empty( $attrs['backgroundColor'] ) && empty( $style['color']['background'] ) ) || empty( $children ) ) {
+    if ( null === $border || empty( $children ) ) {
         return array();
     }
     $padding = $style['spacing']['padding'] ?? null;
@@ -347,7 +347,7 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
         return array_merge( $frame, array( 'padding-block' => $inset, 'padding-inline' => $inset ) );
     }
     if ( null === $padding && array_intersect( array_column( $children, 'name' ), array( 'core/paragraph', 'core/heading', 'core/list', 'core/quote' ) ) ) {
-        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false );
+        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false, true );
     }
     if ( count( $children ) !== 1 || null === $inset ||
         'default' !== ( $attrs['layout']['type'] ?? 'default' ) ||
