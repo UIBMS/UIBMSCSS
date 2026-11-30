@@ -15,6 +15,7 @@ on:
       - 'tests/wordpress-inventory.php'
       - 'tests/wordpress-geometry*'
       - 'tests/wordpress-typography*'
+      - 'tests/wordpress-colors*'
       - 'tests/wordpress_native.py'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
@@ -105,6 +106,8 @@ jobs:
           php -l extensions/wordpress/generated/uibms-reference/functions.php
           php -l extensions/wordpress/generated/uibms-reference/appearance.php
           php -l extensions/wordpress/generated/uibms-reference/geometry.php
+          php -l extensions/wordpress/generated/uibms-reference/colors.php
+          php tests/wordpress-colors.php
           php tests/wordpress-geometry.php
           node --check extensions/wordpress/generated/uibms-reference/geometry-editor.js
           cd extensions/wordpress/generated
