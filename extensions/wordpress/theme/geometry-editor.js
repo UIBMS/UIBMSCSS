@@ -153,7 +153,7 @@
     // The PHP render-data pass implements the identical top-down contract.
     function hierarchy(name,attrs,children,globals,schema,context=null) {
         const plan0=plan(name,attrs,children,globals,schema);
-        const layouts=['core/group','core/columns','core/column'],local=attrs.style||{};
+        const layouts=['core/group','core/columns','core/column','core/cover','core/media-text'],local=attrs.style||{},mediaText=name==='core/media-text';
         if (!layouts.includes(name)) {
             const safe=!attrs.className&&!Object.keys(attrs.metadata?.bindings||{}).length&&
                 !Object.keys(local.border||{}).length&&local.spacing?.padding==null;
@@ -185,7 +185,10 @@
         const out={...plan0,'--_uibms-wp-frame-radius':b[0],'--_uibms-wp-frame-border':b[1],'--_uibms-wp-frame-inset':inset};
         if (!authored) out['border-radius']=b[0];
         if (padding===null) {
-            if (structural||media) {
+            if (mediaText) {
+                out['--_uibms-wp-media-text-rail']=structural?inset:schema.groupRail;
+                out['--_uibms-wp-media-text-block-inset']=inset;
+            } else if (structural||media) {
                 for (const key of ['padding-top','padding-bottom','padding-left','padding-right','padding-block','padding-inline-start','padding-inline-end','padding-inline']) delete out[key];
                 out['padding-block']=inset;
                 out['padding-inline']=inset;
@@ -199,6 +202,7 @@
         const depth=context?.depth??0, property='--_uibms-wp-context-radius-'+depth;
         let formula=schema.imageRadius;
         if (text&&!structural&&!media&&padding===null) formula=formula.replaceAll('var(--_uibms-wp-frame-inset)','max(var(--_uibms-wp-frame-inset), '+schema.groupRail+')');
+        if (mediaText&&padding!==null) formula=formula.replaceAll('var(--_uibms-wp-frame-inset)','calc(var(--_uibms-wp-frame-inset) + '+schema.surfaceInset+')');
         out[property]=formula;
         return {plan:out,next:{radius:'var('+property+')',depth:depth+1}};
     }
@@ -270,6 +274,7 @@
         const globals={
             button:merge(element,button),group:merge(blocks['core/group']),
             columns:merge(blocks['core/columns']),column:merge(blocks['core/column']),
+            cover:merge(blocks['core/cover']),'media-text':merge(blocks['core/media-text']),
             image:merge(blocks['core/image']),video:merge(blocks['core/video']),
             outline:merge(element,button,button?.variations?.outline),
             accordion:merge(blocks['core/accordion']),list:merge(blocks['core/list']),
@@ -313,7 +318,7 @@
                 const id=config.nativePreview?.id;
                 const core=id?select('core'):null;
                 const store=select('core/block-editor');
-                const layout=['core/group','core/columns','core/column'].includes(props.name);
+                const layout=['core/group','core/columns','core/column','core/cover','core/media-text'].includes(props.name);
                 return {
                     blocks:layout?store.getBlocks(props.clientId):null,
                     ancestors:layout?(store.getBlockParents(props.clientId)||[]).map(id=>store.getBlock(id)).filter(Boolean):[],
@@ -334,7 +339,7 @@
             return createElement(BlockListBlock,{...props,wrapperProps:{...props.wrapperProps,style}});
         }
         return function UIBMSGeometry(props) {
-            if (!['core/button','core/group','core/columns','core/column','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
+            if (!['core/button','core/group','core/columns','core/column','core/cover','core/media-text','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
             return createElement(GeometryBlock,props);
         };
     });
