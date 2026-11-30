@@ -211,3 +211,29 @@ typography, color and supported spacing controls. The web Theme Customizer
 still exports custom CSS for developer-managed integrations. Liquid Silicone
 and the experimental documentation-only palettes are intentionally not
 included in this reference theme. No second design system or new attributes.
+
+
+## Batch 9 — configuration ownership proof
+
+See [geometry-ownership.json](geometry-ownership.json) for the initial
+supported-input matrix and the existing [roadmap](ROADMAP.md).
+The reference theme reads WordPress's resolved native Global Styles
+and the native block attributes. It uses a narrow server-side render filter
+and the public editor.BlockListBlock filter for preview-only input
+projection; saved markup, block schemas and the eight appearance options
+remain unchanged. The editor script does not read DOM dimensions or perform
+geometry arithmetic. The packager extracts the button rail, group rail and
+concentric media expression from the existing native sources. Only qualified
+ordinary native blocks are adapted; no new public class, attribute or token.
+
+The initial supported cases are uniform px/rem circular radii and borders,
+ordinary native buttons without manual padding, a background group with
+direct text children and automatic padding, and a flow background group
+with one ordinary 100%-width image and a known uniform inset. Individual
+corners, percentages, arbitrary CSS, registered variants, mixed content,
+custom classes, unknown border styles, manual text-group padding, captioned
+or linked media and explicit image borders retain native behavior.
+The group must already be an authored surface, not a generic layout.
+The initial global settings snapshot applies after save/reload; live
+unsaved Site Editor Global Styles synchronization is a later batch.
+Child-theme custom CSS and third-party style overrides are not inferred.

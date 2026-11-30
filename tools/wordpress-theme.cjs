@@ -82,6 +82,7 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
         preview + ' > .page-numbers { margin: ' + pageItem.margin + '; } ' +
         preview + ' > a.page-numbers:not([href]) { text-decoration: ' + pageLink['text-decoration'] + '; }';
 
+    const geometry = require('./wordpress-geometry.cjs')({ src, read, theme, base });
     require('./wordpress-search.cjs')({ src, read, theme });
 
     // Match the native core scoping implementation exactly, with WordPress's
@@ -100,6 +101,7 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     fs.rmSync(destination, { recursive: true, force: true });
     fs.cpSync(source, destination, { recursive: true, filter: file => path.basename(file) !== 'theme.base.json' });
     fs.writeFileSync(path.join(destination, 'theme.json'), JSON.stringify(theme, null, 2) + '\n');
+    fs.writeFileSync(path.join(destination, 'geometry.json'), JSON.stringify(geometry, null, 2) + '\n');
     const assets = path.join(destination, 'assets/css');
     fs.mkdirSync(assets, { recursive: true });
     fs.writeFileSync(path.join(assets, 'uibms.min.css'), core);

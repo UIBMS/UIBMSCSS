@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "baseline": "WordPress 6.9",
+  "status": "batch-9 proof, not full compatibility",
+  "precedence": "Native resolved theme and user styles, then supported native local attributes; existing explicit CSS and native manual spacing remain escape hatches. Local profiles supply fallbacks.",
+  "inputs": [
+    {
+      "property": "radius",
+      "source": "src/tokens/geometry.css; src/elements/buttons.css",
+      "wp": "styles.elements.button.border.radius; styles.blocks.core/button.border.radius; attrs.style.border.radius",
+      "owner": "core/button inner action",
+      "units": "nonnegative px/rem or numeric px, explicit zero",
+      "derived": "existing bounded button tangent rail",
+      "reset": "remove native radius value",
+      "fallback": "native style; unsupported individual corners/percent/calc/variants not normalized",
+      "test": "button defaults/global/block/local/reset"
+    },
+    {
+      "property": "border width/style",
+      "source": "src/elements/buttons.css; src/styles/surfaces.css",
+      "wp": "border.width and border.style at the same owner",
+      "owner": "action or qualified group",
+      "units": "px/rem; known uniform border style, none/hidden -> 0px",
+      "derived": "source rail and frame inset",
+      "reset": "native inherited border",
+      "fallback": "per-side and unsupported styles not normalized",
+      "test": "zero, thick solid, unsupported sides"
+    },
+    {
+      "property": "padding",
+      "source": "src/styles/surfaces.css; src/tokens/spacing.css",
+      "wp": "spacing.padding",
+      "owner": "button action or group wrapper",
+      "units": "automatic existing --space; explicit uniform px/rem for media only",
+      "derived": "source text rail or uniform structural inset",
+      "reset": "remove explicit padding",
+      "fallback": "manual values preserved; asymmetric media inset not normalized",
+      "test": "manual opt-out, uniform frame"
+    },
+    {
+      "property": "group surface",
+      "source": "src/styles/surfaces.css",
+      "wp": "core/group background, radius, border, layout; native children",
+      "owner": "ordinary background group with direct text children or sole eligible image",
+      "units": "uniform circular geometry",
+      "derived": "existing surface rail / inner media radius",
+      "reset": "remove radius/background qualification",
+      "fallback": "layout-only, variants, custom classes, mixed children untouched",
+      "test": "text group, media frame, neutral layout group"
+    },
+    {
+      "property": "image width and radius",
+      "source": "src/elements/media.css; src/styles/surfaces.css",
+      "wp": "core/image width/height/aspectRatio/align/style.border",
+      "owner": "sole ordinary 100%-width uncropped unlinked uncaptioned image in flow group",
+      "units": "known shared inset px/rem",
+      "derived": "existing concentric radius expression; native intrinsic image sizing",
+      "reset": "remove image override or frame qualification",
+      "fallback": "caption/link/lightbox/custom border/variant/global border retain native behavior",
+      "test": "concentric frame and explicit image radius"
+    }
+  ],
+  "otherOwnership": [
+    {
+      "area": "typography",
+      "source": "src/tokens/typography.css; src/profiles/typography.css; src/elements/typography.css",
+      "wp": "native styles.typography, elements.h1–h6, font library",
+      "status": "existing profile baseline; batch 10"
+    },
+    {
+      "area": "colors",
+      "source": "src/tokens/colors.css; src/palettes/",
+      "wp": "native color presets and global/block styles",
+      "status": "batch 11"
+    },
+    {
+      "area": "layout",
+      "source": "src/layouts/; src/tokens/spacing.css",
+      "wp": "native layout and spacing",
+      "status": "batch 12"
+    },
+    {
+      "area": "appearance",
+      "source": "src/profiles/; website/src/lib/config.mjs",
+      "wp": "existing uibms_reference_appearance option",
+      "status": "unchanged eight profiles; optional material not loaded"
+    },
+    {
+      "area": "motion",
+      "source": "src/effects/; src/preferences/",
+      "wp": "native user preference; Studio separately owns authored animation",
+      "status": "no new runtime geometry or animation"
+    },
+    {
+      "area": "other blocks",
+      "source": "catalogue.json",
+      "wp": "native block supports",
+      "status": "batch 13–14 coverage expansion"
+    }
+  ]
+}

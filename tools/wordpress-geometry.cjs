@@ -1,0 +1,45 @@
+/* Compile geometry expressions from their maintained native owners.
+   WordPress authored inputs are normalized, never calculated in PHP/JS. */
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+module.exports = ({ src, read, theme, base }) => {
+    const button = base['padding-inline'];
+    assert.ok(button.includes('var(--radius)') && button.includes('var(--border-width)'));
+    const rail = button
+        .replaceAll('var(--radius)', 'var(--_uibms-wp-button-radius, var(--radius))')
+        .replaceAll('var(--border-width)', 'var(--_uibms-wp-button-border, var(--border-width))');
+    theme.styles.elements.button.spacing.padding.left = rail;
+    theme.styles.elements.button.spacing.padding.right = rail;
+
+    const surfaces = read(path.join(src, 'styles/surfaces.css'));
+    let owner, media;
+    surfaces.walkRules(rule => {
+        if (rule.selector === ':where(.card:not(.panel), .panel:not(.card))') owner = rule;
+        if (rule.selector === '& > :where(:is(img, video):only-child)') media = rule;
+    });
+    assert.ok(owner && media);
+    const decl = (rule, prop) => {
+        const node = rule.nodes.find(n=>n.type==='decl' && n.prop===prop);
+        assert.ok(node, 'Review source geometry: '+prop);
+        return node.value;
+    };
+    const replace = value => value
+        .replaceAll('var(--_uibms-surface-radius)', 'var(--_uibms-wp-frame-radius)')
+        .replaceAll('var(--_uibms-surface-inline-padding)', 'var(--_uibms-wp-frame-inset)')
+        .replaceAll('var(--_uibms-surface-padding)', 'var(--_uibms-wp-frame-inset)')
+        .replaceAll('var(--border-width)', 'var(--_uibms-wp-frame-border)');
+    const groupRail = replace(decl(owner,'--_uibms-surface-inline-padding'));
+    const imageRadius = replace(decl(media,'border-radius'));
+    // Select only the runtime-qualified sole image frame, not all images.
+    // The style property is a private generated input, not a saved attribute.
+    theme.styles.css += '.wp-block-group[style*="--_uibms-wp-media-radius"] > .wp-block-image img{border-radius:var(--_uibms-wp-media-radius);}';
+    return {
+        version: 1,
+        buttonRail: rail,
+        buttonPadding: theme.styles.elements.button.spacing.padding,
+        surfaceInset: decl(owner,'--_uibms-surface-padding'),
+        groupRail,
+        imageRadius
+    };
+};
