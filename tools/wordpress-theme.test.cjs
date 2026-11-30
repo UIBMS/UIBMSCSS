@@ -35,7 +35,7 @@ for (const name of ['core/query-pagination', 'core/comments-pagination']) {
 }
 const preview = postcss.parse(theme.styles.css);
 preview.walkRules(rule => {
-    assert.ok(rule.selector.includes('[data-type="core/query-pagination-numbers"]') || rule.selector.includes('.wp-block-search__'));
+    assert.ok(rule.selector.includes('[data-type="core/query-pagination-numbers"]') || rule.selector.includes('.wp-block-search__') || rule.selector.includes('--_uibms-wp-media-radius'));
 });
 assert.equal(preview.nodes[0].nodes[0].value, pageItem.margin);
 assert.equal(preview.nodes[1].nodes[0].value, pageLink['text-decoration']);
@@ -45,8 +45,16 @@ assert.ok(!theme.styles.css.includes('!important'));
 assert.equal(theme.styles.color.background,'var(--color-background)');
 assert.equal(theme.styles.spacing.blockGap,'var(--space)');
 assert.equal(button.border.radius,base['border-radius']);
-assert.equal(button.spacing.padding.left,base['padding-inline']);
-assert.equal(button.spacing.padding.right,base['padding-inline']);
+const geometry = JSON.parse(read('geometry.json'));
+const expectedRail=base['padding-inline']
+    .replaceAll('var(--radius)', 'var(--_uibms-wp-button-radius, var(--radius))')
+    .replaceAll('var(--border-width)', 'var(--_uibms-wp-button-border, var(--border-width))');
+assert.equal(button.spacing.padding.left,expectedRail);
+assert.equal(button.spacing.padding.right,expectedRail);
+assert.equal(geometry.buttonRail,expectedRail);
+assert.equal(geometry.version,1);
+assert.ok(geometry.groupRail.includes('--_uibms-wp-frame-radius'));
+assert.ok(geometry.imageRadius.includes('--_uibms-wp-frame-inset'));
 assert.equal(button.typography.fontWeight,base['font-weight']);
 assert.ok(button[':hover'].color.background.includes('--_uibms-hover-strength'));
 assert.ok(button[':active'].color.background.includes('--_uibms-press-strength'));

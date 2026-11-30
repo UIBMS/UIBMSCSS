@@ -1,0 +1,98 @@
+/* Editor-only counterpart to geometry.php. Normalize authored inputs, not
+   measurements. Shared fixture tests compare both implementations. */
+(function (root) {
+    'use strict';
+    function length(value, tokens = []) {
+        if (tokens.includes(value)) return value;
+        if (typeof value === 'number' && Number.isFinite(value)) value=String(value);
+        if (typeof value !== 'string') return null;
+        value=value.trim();
+        if (/^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(value)) return Number(value)===0?'0px':value+'px';
+        return /^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:px|rem)$/.test(value)?value:null;
+    }
+    function merge(...styles) {
+        const out={};
+        for (const style of styles) for (const key of ['border','spacing','color']) {
+            if (style?.[key] && typeof style[key]==='object') out[key]={...out[key],...style[key]};
+        }
+        return out;
+    }
+    function border(style, button) {
+        const b=style.border||{};
+        if (['left','right','top','bottom'].some(k=>b[k]!=null)) return null;
+        const radius=length(b.radius??(button?'var(--radius)':null),button?['var(--radius)']:[]);
+        const kind=b.style??(button?'solid':'none');
+        if (!['none','hidden','solid','dotted','dashed','double'].includes(kind)) return null;
+        const width=['none','hidden'].includes(kind)?'0px':length(b.width??(button?'var(--border-width)':null),button?['var(--border-width)']:[]);
+        return radius!==null&&width!==null?[radius,width]:null;
+    }
+    function uniformPadding(padding) {
+        if (!padding||typeof padding!=='object') return length(padding);
+        const values=['top','right','bottom','left'].map(k=>length(padding[k]));
+        return !values.includes(null)&&new Set(values).size===1?values[0]:null;
+    }
+    function ordinary(a) {
+        return !a.className&&!a.align&&!(a.metadata?.bindings&&Object.keys(a.metadata.bindings).length);
+    }
+    function plan(name, attrs, children, globals, schema) {
+        if (!schema.version||!ordinary(attrs)) return {};
+        const local=attrs.style||{};
+        if (name==='core/button') {
+            const style=merge(globals.button,local), b=border(style,true);
+            if (!b||local.spacing?.padding!=null) return {};
+            const p=style.spacing?.padding||{};
+            if (Object.entries(schema.buttonPadding).some(([side,v])=>p[side]!=null&&p[side]!==v)) return {};
+            const out={};
+            if (b[0]!=='var(--radius)') out['--_uibms-wp-button-radius']=b[0];
+            if (b[1]!=='var(--border-width)') out['--_uibms-wp-button-border']=b[1];
+            return out;
+        }
+        const layout=attrs.layout?.type??'default';
+        if (name!=='core/group'||!['default','constrained'].includes(layout)) return {};
+        const style=merge(globals.group,local), b=border(style,false);
+        if (!b||(!attrs.backgroundColor&&!style.color?.background)||!children.length) return {};
+        const p=style.spacing?.padding??null;
+        const inset=p===null?schema.surfaceInset:uniformPadding(p);
+        const frame={'--_uibms-wp-frame-radius':b[0],'--_uibms-wp-frame-border':b[1],'--_uibms-wp-frame-inset':inset};
+        if (children.every(c=>['core/paragraph','core/heading','core/list','core/quote'].includes(c.name))&&p===null) {
+            return {...frame,'padding-top':inset,'padding-bottom':inset,'padding-left':schema.groupRail,'padding-right':schema.groupRail};
+        }
+        if (children.length!==1||children[0].name!=='core/image'||inset===null) return {};
+        const image=children[0].attrs||{};
+        if (!ordinary(image)||image.width!=='100%'||image.height||image.aspectRatio||
+            String(image.caption||'').trim()||image.href||image.lightbox?.enabled||
+            Object.keys(image.style?.border||{}).length||Object.keys(globals.image?.border||{}).length||
+            layout!=='default') return {};
+        frame['--_uibms-wp-media-radius']=schema.imageRadius;
+        if (p===null) for (const side of ['top','right','bottom','left']) frame['padding-'+side]=inset;
+        return frame;
+    }
+    if (typeof module!=='undefined'&&module.exports) {
+        module.exports={length,plan};
+        return;
+    }
+    const config=root.UIBMSReferenceGeometryConfig;
+    if (!config||!root.wp?.hooks||!root.wp?.data||!root.wp?.element) return;
+    const {createElement}=root.wp.element;
+    const {useSelect}=root.wp.data;
+    root.wp.hooks.addFilter('editor.BlockListBlock','uibms/reference-geometry',BlockListBlock=>{
+        function GeometryBlock(props) {
+            const blocks=useSelect(select=>{
+                if (props.name!=='core/group') return null;
+                return select('core/block-editor').getBlocks(props.clientId);
+            },[props.name,props.clientId]);
+            const children=(blocks||[]).map(b=>({name:b.name,attrs:b.attributes}));
+            const derived=plan(props.name,props.attributes||{},children,config.globals,config.schema);
+            const style={...props.wrapperProps?.style};
+            for (const [key,value] of Object.entries(derived)) {
+                const prop=key.startsWith('--')?key:key.replace(/-([a-z])/g,(_,c)=>c.toUpperCase());
+                style[prop]=value;
+            }
+            return createElement(BlockListBlock,{...props,wrapperProps:{...props.wrapperProps,style}});
+        }
+        return function UIBMSGeometry(props) {
+            if (props.name!=='core/button'&&props.name!=='core/group') return createElement(BlockListBlock,props);
+            return createElement(GeometryBlock,props);
+        };
+    });
+})(typeof window!=='undefined'?window:globalThis);

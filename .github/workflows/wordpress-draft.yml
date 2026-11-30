@@ -13,6 +13,7 @@ on:
       - 'tests/wordpress-appearance.py'
       - 'tests/wordpress-blocks.js'
       - 'tests/wordpress-inventory.php'
+      - 'tests/wordpress-geometry*'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
 
@@ -101,6 +102,9 @@ jobs:
           npm --prefix tools run test:wordpress
           php -l extensions/wordpress/generated/uibms-reference/functions.php
           php -l extensions/wordpress/generated/uibms-reference/appearance.php
+          php -l extensions/wordpress/generated/uibms-reference/geometry.php
+          php tests/wordpress-geometry.php
+          node --check extensions/wordpress/generated/uibms-reference/geometry-editor.js
           cd extensions/wordpress/generated
           zip -qr uibms-reference.zip uibms-reference
       - uses: actions/upload-artifact@v4
@@ -125,6 +129,7 @@ jobs:
           test "$(wp option get siteurl)" = "$WP_BASE"
           test "$(wp option get home)" = "$WP_BASE"
           cp -R extensions/wordpress/generated/uibms-reference "$WP_ROOT/wp-content/themes/"
+          cp tests/wordpress-geometry-image.svg "$WP_ROOT/uibms-geometry-test.svg"
           wp theme activate uibms-reference
           wp theme is-active uibms-reference
           php tests/wordpress-inventory.php "$WP_ROOT"
@@ -158,6 +163,7 @@ jobs:
         run: |
           python tests/wordpress-theme.py
           python tests/wordpress-appearance.py
+          python tests/wordpress-geometry.py
       - name: Preserve WordPress integration diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

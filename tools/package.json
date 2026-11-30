@@ -4,7 +4,7 @@
   "scripts": {
     "build": "node build.cjs",
     "build:wordpress": "node build.cjs --wordpress-draft",
-    "test:wordpress": "npm run build:wordpress && node wordpress.test.cjs && node wordpress-theme.test.cjs"
+    "test:wordpress": "npm run build:wordpress && node wordpress.test.cjs && node wordpress-theme.test.cjs && node wordpress-geometry.test.cjs"
   },
   "devDependencies": {
     "postcss": "8.5.6",
