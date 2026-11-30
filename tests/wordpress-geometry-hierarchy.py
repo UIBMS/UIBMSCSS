@@ -47,7 +47,7 @@ with sync_playwright() as p:
         style_id=global_styles_id(edit)
         styles=read_styles(edit,style_id)
         save_styles(edit,style_id,{})
-        new_post=edit.evaluate("""async ()=>{
+        new_post=edit.evaluate("""async mediaId=>{
             const {createBlock,serialize}=wp.blocks;
             const b=(name,a={},c=[])=>createBlock('core/'+name,a,c);
             const text=t=>b('paragraph',{content:t});
@@ -57,18 +57,25 @@ with sync_playwright() as p:
                 b('column',{},[text('Automatic hierarchy leaf')]),
                 b('column',{style:{border:{radius:'0px'},spacing:{padding:pad}}},[text('Manual hierarchy leaf')])
             ]);
+            const attachment=await wp.apiFetch({path:'/wp/v2/media/'+mediaId});
+            const url=attachment.source_url;
+            const mediaBorder={radius:'24px',width:'0px',style:'none'};
             const blocks=[
                 group({anchor:'geometry-root',style:{border:{radius:'64px',width:'0px',style:'none'}}},
                     [group({anchor:'geometry-neutral-wrapper'},[columns])]),
                 group({anchor:'geometry-default-root'},[
                     b('columns',{},[b('column',{},[text('Default hierarchy leaf')])])
-                ])
+                ]),
+                b('cover',{anchor:'hierarchy-cover',id:mediaId,url,dimRatio:30,focalPoint:{x:.25,y:.75},
+                    minHeight:200,minHeightUnit:'px',layout:{type:'constrained'},style:{border:mediaBorder}},[text('Contextual Cover content')]),
+                b('media-text',{anchor:'hierarchy-media-text',mediaId,mediaType:'image',mediaUrl:url,mediaAlt:'Contextual media image',
+                    mediaPosition:'right',mediaWidth:40,isStackedOnMobile:true,style:{border:mediaBorder}},[text('Contextual Media and Text content')])
             ];
             const raw=serialize(blocks);
             if(wp.blocks.parse(raw).some(x=>x.isValid===false))throw Error('Invalid native fixture');
             return (await wp.apiFetch({path:'/wp/v2/pages',method:'POST',
                 data:{title:'Native recursive geometry proof',status:'publish',content:raw}})).id;
-        }""")
+        }""",int(os.environ["WP_TEST_MEDIA"]))
         url=BASE+"/?page_id="+str(new_post)
         canvas=open_edit(new_post)
         edit.wait_for_function("""()=>wp.data.select('core/block-editor').getBlocks().some(b=>b.attributes.anchor==='geometry-root')""",timeout=90000)
@@ -105,6 +112,17 @@ with sync_playwright() as p:
             expect(default_leaf).to_have_attribute("style",re.compile(r"--_uibms-wp-frame-radius"),timeout=90000)
             leaf=box(default_leaf)
             assert leaf["radius"]>0 and leaf["left"]>0,("root token fallback",leaf)
+            cover=scope.locator(".wp-block-cover").filter(has_text="Contextual Cover content").first
+            media=scope.locator(".wp-block-media-text").filter(has_text="Contextual Media and Text content").first
+            expect(cover).to_have_attribute("style",re.compile(r"--_uibms-wp-frame-radius"),timeout=90000)
+            expect(media).to_have_attribute("style",re.compile(r"--_uibms-wp-media-text-rail"),timeout=90000)
+            cv=box(cover); mt=box(media); content=box(media.locator(":scope > .wp-block-media-text__content"))
+            near(cv["radius"],24,"Cover authored radius")
+            near(cv["left"],max(cv["top"],24-cv["border"]),"Cover contextual content rail")
+            near(mt["radius"],24,"Media/Text authored radius")
+            near(content["left"],max(content["top"],24-mt["border"]),"Media/Text independent content rail")
+            assert media.locator(":scope > .wp-block-media-text__media").count()==1
+            assert cover.locator(".wp-block-cover__inner-container").count()==1
             return r,a
         def both(manual_radius=0):
             front.goto(url,wait_until="networkidle")
