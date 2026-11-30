@@ -47,7 +47,9 @@ module.exports = ({ src, read, theme, base }) => {
     // property is a private generated input, not a saved block attribute.
     // Native image/video dimensions, fit, responsive sources and controls
     // remain untouched. No selector targets Cover backgrounds or Studio.
-    theme.styles.css += '.wp-block-group[style*="--_uibms-wp-media-radius"] > .wp-block-image img,.wp-block-group[style*="--_uibms-wp-media-radius"] > .wp-block-video video{border-radius:var(--_uibms-wp-media-radius);}';
+    const frame = '.wp-block-group[style*="--_uibms-wp-media-radius"]';
+    theme.styles.css += frame + ' > :where(.wp-block-image,.wp-block-video){margin-block:0;margin-inline:0;}' +
+        frame + ' > .wp-block-image img,' + frame + ' > .wp-block-video video{border-radius:var(--_uibms-wp-media-radius);}';
     return {
         version: 1,
         buttonRail: rail,

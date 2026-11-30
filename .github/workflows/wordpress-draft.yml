@@ -17,6 +17,7 @@ on:
       - 'tests/wordpress-typography*'
       - 'tests/wordpress-colors*'
       - 'tests/wordpress-layout*'
+      - 'tests/wordpress-media*'
       - 'tests/wordpress_native.py'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
@@ -98,7 +99,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mysqli, mbstring
+          extensions: mysqli, mbstring, gd
           coverage: none
       - name: Build and lint the reference theme
         run: |
@@ -148,6 +149,14 @@ jobs:
           wp option update show_on_front page
           wp option update page_on_front "$page_id"
           echo "WP_TEST_PAGE=$page_id" >> "$GITHUB_ENV"
+          # Generate an original disposable image and import through WordPress,
+          # so attachment metadata and responsive intermediate sizes are real.
+          php -r '$im=imagecreatetruecolor(1200,800); imagefilledrectangle($im,0,0,1199,799,imagecolorallocate($im,65,112,148)); imagefilledellipse($im,600,400,320,320,imagecolorallocate($im,230,179,74)); imagejpeg($im,$argv[1],90);' "$RUNNER_TEMP/uibms-media-test.jpg"
+          media_id=$(wp media import "$RUNNER_TEMP/uibms-media-test.jpg" --title="Native media fixture" --porcelain)
+          wp post meta update "$page_id" _thumbnail_id "$media_id"
+          echo "WP_TEST_MEDIA=$media_id" >> "$GITHUB_ENV"
+          # Produce a short, local video with an actual intrinsic aspect ratio.
+          ffmpeg -hide_banner -loglevel error -f lavfi -i color=c=steelblue:s=320x180:r=15 -t 2 -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$WP_ROOT/uibms-media-test.mp4"
           php -S 127.0.0.1:8080 -t "$WP_ROOT" > "$RUNNER_TEMP/wordpress-http.log" 2>&1 &
           for attempt in $(seq 1 30); do
             if curl -fsS "$WP_BASE/" >/dev/null; then
@@ -175,6 +184,7 @@ jobs:
           python tests/wordpress-typography.py
           python tests/wordpress-colors.py
           python tests/wordpress-layout.py
+          python tests/wordpress-media.py
       - name: Preserve WordPress integration diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
