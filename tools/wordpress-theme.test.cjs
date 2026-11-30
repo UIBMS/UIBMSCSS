@@ -209,3 +209,23 @@ assert.ok(schema.effects.options.none.editor.includes('--signature-time:0ms'));
 assert.ok(schema.typography.options.editorial.frontend.includes('Georgia'));
 assert.ok(read('appearance.php').includes('register_setting'));
 console.log('Reference theme generation, token parity, editor scope, appearance schema and packaging checks passed.');
+
+/* Native page-building templates keep the ordinary templates untouched.
+   One native post-content owner; section alignment and inner width remain
+   native, and the zero gap is an editable local page-template choice. */
+assert.deepEqual(theme.customTemplates.map(t=>[t.name,t.postTypes]),[
+    ['uibms-sections',['page']],['uibms-canvas',['page']]
+]);
+for(const slug of ['uibms-sections','uibms-canvas']){
+    const markup=read('templates/'+slug+'.html');
+    const matches=[...markup.matchAll(/<!-- wp:post-content (\{[^\n]+\}) \/-->/g)];
+    assert.equal(matches.length,1,slug);
+    const attrs=JSON.parse(matches[0][1]);
+    assert.deepEqual(attrs,{tagName:'main',align:'full',style:{spacing:{blockGap:'0px'}},layout:{type:'constrained'}});
+    assert.ok(!markup.includes('wp:post-title'),slug);
+    assert.equal((markup.match(/wp:template-part /g)||[]).length,slug==='uibms-sections'?2:0);
+}
+assert.ok(read('templates/page.html').includes('wp:post-title'),'ordinary page title is unchanged');
+assert.ok(read('sections.php').includes("add_filter( 'get_block_type_variations'"));
+assert.ok(!read('sections.php').includes('register_block_type('),'native variations must not require a separate saved block');
+console.log('Native full-width page templates and Group variation boundaries passed.');

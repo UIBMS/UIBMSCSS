@@ -1739,5 +1739,318 @@
     },
     "global": {},
     "expected": {}
+  },
+  {
+    "name": "core/column authored rounded surface",
+    "block": "core/column",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "1px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "core/column explicit zero padding",
+    "block": "core/column",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        },
+        "spacing": {
+          "padding": 0
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "core/column custom class opt out",
+    "block": "core/column",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      },
+      "className": "custom-layout"
+    },
+    "expected": {}
+  },
+  {
+    "name": "core/columns authored rounded surface",
+    "block": "core/columns",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "1px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "core/columns explicit zero padding",
+    "block": "core/columns",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        },
+        "spacing": {
+          "padding": 0
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "core/columns custom class opt out",
+    "block": "core/columns",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      },
+      "className": "custom-layout"
+    },
+    "expected": {}
+  },
+  {
+    "name": "core/group authored rounded surface",
+    "block": "core/group",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      },
+      "layout": {
+        "type": "flex"
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "1px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "core/group explicit zero padding",
+    "block": "core/group",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        },
+        "spacing": {
+          "padding": 0
+        }
+      },
+      "layout": {
+        "type": "flex"
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "core/group custom class opt out",
+    "block": "core/group",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      },
+      "layout": {
+        "type": "flex"
+      },
+      "className": "custom-layout"
+    },
+    "expected": {}
+  },
+  {
+    "name": "native grid surface",
+    "block": "core/group",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      },
+      "layout": {
+        "type": "grid"
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "1px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "column global border and background",
+    "block": "core/column",
+    "global": {
+      "column": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        },
+        "color": {
+          "background": "#eee"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "1px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "neutral column",
+    "block": "core/column",
+    "expected": {}
+  },
+  {
+    "name": "mixed flow group with text and columns",
+    "block": "core/group",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/heading"
+      },
+      {
+        "name": "core/columns"
+      }
+    ],
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "1px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline-start": "$groupRail",
+      "padding-inline-end": "$groupRail"
+    }
+  },
+  {
+    "name": "mixed flow group manual zero",
+    "block": "core/group",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        },
+        "spacing": {
+          "padding": 0
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/heading"
+      },
+      {
+        "name": "core/columns"
+      }
+    ],
+    "expected": {}
+  },
+  {
+    "name": "rounded group containing native columns uses structural inset",
+    "block": "core/group",
+    "attrs": {
+      "backgroundColor": "yellow",
+      "style": {
+        "border": {
+          "radius": "48px",
+          "width": "1px",
+          "style": "solid"
+        }
+      }
+    },
+    "children": [
+      {
+        "name": "core/columns"
+      }
+    ],
+    "expected": {
+      "--_uibms-wp-frame-radius": "48px",
+      "--_uibms-wp-frame-border": "1px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "padding-block": "$surfaceInset",
+      "padding-inline": "$surfaceInset"
+    }
   }
 ]

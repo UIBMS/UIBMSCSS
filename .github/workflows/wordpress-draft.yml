@@ -20,6 +20,7 @@ on:
       - 'tests/wordpress-media*'
       - 'tests/wordpress-site-editor*'
       - 'tests/wordpress-candidate*'
+      - 'tests/wordpress-sections*'
       - 'tests/wordpress_native.py'
       - '.github/workflows/wordpress-draft.yml'
   workflow_dispatch:
@@ -129,6 +130,7 @@ jobs:
           php -l extensions/wordpress/generated/uibms-reference/appearance.php
           php -l extensions/wordpress/generated/uibms-reference/geometry.php
           php -l extensions/wordpress/generated/uibms-reference/colors.php
+          php -l extensions/wordpress/generated/uibms-reference/sections.php
           php tests/wordpress-colors.php
           php tests/wordpress-geometry.php
           node --check extensions/wordpress/generated/uibms-reference/geometry-editor.js
@@ -150,7 +152,7 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all -- dist/)"
       - uses: actions/upload-artifact@v4
         with:
-          name: uibms-reference-0.0.2-${{ matrix.browser }}-php${{ matrix.php }}
+          name: uibms-reference-0.0.3-${{ matrix.browser }}-php${{ matrix.php }}
           path: |
             extensions/wordpress/generated/uibms-reference.zip
             wordpress-candidate-file-hashes.txt
@@ -172,7 +174,7 @@ jobs:
           test "$(wp option get siteurl)" = "$WP_BASE"
           test "$(wp option get home)" = "$WP_BASE"
           wp theme install "$GITHUB_WORKSPACE/extensions/wordpress/generated/uibms-reference.zip" --activate
-          test "$(wp theme get uibms-reference --field=version)" = 0.0.2
+          test "$(wp theme get uibms-reference --field=version)" = 0.0.3
           cp tests/wordpress-geometry-image.svg "$WP_ROOT/uibms-geometry-test.svg"
           wp theme activate uibms-reference
           wp theme is-active uibms-reference
@@ -240,17 +242,21 @@ jobs:
         env:
           WP_TEST_BROWSER: ${{ matrix.browser }}
         run: python tests/wordpress-candidate.py
-      - name: Fetch validated Batch 14 baseline for upgrade and rollback
+      - name: Native full-width section and template workflows
+        env:
+          WP_TEST_BROWSER: ${{ matrix.browser }}
+        run: python tests/wordpress-sections.py
+      - name: Fetch validated Batch 16 baseline for upgrade and rollback
         if: matrix.full
         uses: actions/checkout@v4
         with:
-          ref: 5dc693c9aeeb92530af03bf56e8da319ac48516f
+          ref: fe157b75f92d04992bbdef0f1df16cb203ba5ed2
           path: baseline
           persist-credentials: false
       - name: Build baseline ZIP
         if: matrix.full
         run: |
-          test "$(git -C baseline rev-parse HEAD)" = 5dc693c9aeeb92530af03bf56e8da319ac48516f
+          test "$(git -C baseline rev-parse HEAD)" = fe157b75f92d04992bbdef0f1df16cb203ba5ed2
           npm --prefix baseline/tools install --no-audit --no-fund
           npm --prefix baseline/tools run build:wordpress
           (cd baseline/extensions/wordpress/generated && zip -X -qr uibms-reference.zip uibms-reference)

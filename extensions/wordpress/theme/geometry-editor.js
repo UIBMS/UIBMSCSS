@@ -128,6 +128,9 @@
             return out;
         }
         const layout=attrs.layout?.type??'default';
+        if (['core/columns','core/column'].includes(name)||(name==='core/group'&&['flex','grid'].includes(layout))) {
+            return textSurface(merge(globals[name.slice(5)],local),attrs,schema,false);
+        }
         if (name!=='core/group'||!['default','constrained'].includes(layout)) return {};
         const style=merge(globals.group,local), b=border(style,false);
         if (!b||(!attrs.backgroundColor&&!style.color?.background)||!children.length) return {};
@@ -137,6 +140,9 @@
         if (children.every(c=>['core/paragraph','core/heading','core/list','core/quote'].includes(c.name))&&p===null) {
             return {...frame,'padding-top':inset,'padding-bottom':inset,'padding-left':schema.groupRail,'padding-right':schema.groupRail};
         }
+        // Layout-only native groups use the structural inset, not the text rail.
+        if (p===null&&children.length&&children.every(c=>['core/group','core/columns','core/column'].includes(c.name))) return {...frame,'padding-block':inset,'padding-inline':inset};
+        if (p===null&&children.some(c=>['core/paragraph','core/heading','core/list','core/quote'].includes(c.name))) return textSurface(style,attrs,schema,false);
         if (children.length!==1||inset===null||layout!=='default'||!mediaEligible(children[0],globals)) return {};
         frame['--_uibms-wp-media-radius']=schema.imageRadius;
         if (p===null) for (const side of ['top','right','bottom','left']) frame['padding-'+side]=inset;
@@ -209,6 +215,7 @@
         const element=styles.elements?.button, blocks=styles.blocks||{}, button=blocks['core/button'];
         const globals={
             button:merge(element,button),group:merge(blocks['core/group']),
+            columns:merge(blocks['core/columns']),column:merge(blocks['core/column']),
             image:merge(blocks['core/image']),video:merge(blocks['core/video']),
             outline:merge(element,button,button?.variations?.outline),
             accordion:merge(blocks['core/accordion']),list:merge(blocks['core/list']),
@@ -268,7 +275,7 @@
             return createElement(BlockListBlock,{...props,wrapperProps:{...props.wrapperProps,style}});
         }
         return function UIBMSGeometry(props) {
-            if (!['core/button','core/group','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
+            if (!['core/button','core/group','core/columns','core/column','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
             return createElement(GeometryBlock,props);
         };
     });

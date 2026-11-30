@@ -114,6 +114,8 @@ function uibms_reference_geometry_globals( $styles = null ) {
     return array(
         'button' => uibms_reference_geometry_merge( $styles['elements']['button'] ?? array(), $styles['blocks']['core/button'] ?? array() ),
         'group'  => uibms_reference_geometry_merge( $styles['blocks']['core/group'] ?? array() ),
+        'columns' => uibms_reference_geometry_merge( $styles['blocks']['core/columns'] ?? array() ),
+        'column' => uibms_reference_geometry_merge( $styles['blocks']['core/column'] ?? array() ),
         'image'  => uibms_reference_geometry_merge( $styles['blocks']['core/image'] ?? array() ),
         'video'  => uibms_reference_geometry_merge( $styles['blocks']['core/video'] ?? array() ),
         'outline' => uibms_reference_geometry_merge( $styles['elements']['button'] ?? array(), $styles['blocks']['core/button'] ?? array(), $styles['blocks']['core/button']['variations']['outline'] ?? array() ),
@@ -308,6 +310,11 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
         }
         return $out;
     }
+    if ( in_array( $name, array( 'core/columns', 'core/column' ), true ) ||
+        ( 'core/group' === $name && in_array( $attrs['layout']['type'] ?? 'default', array( 'flex', 'grid' ), true ) ) ) {
+        $style = uibms_reference_geometry_merge( $globals[ substr( $name, 5 ) ] ?? array(), $local );
+        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false );
+    }
     if ( 'core/group' !== $name || ! in_array( $attrs['layout']['type'] ?? 'default', array( 'default', 'constrained' ), true ) ) {
         return array();
     }
@@ -335,6 +342,13 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
             'padding-left' => $schema['groupRail'], 'padding-right' => $schema['groupRail'],
         ) );
     }
+    // A group of native layout blocks owns a structural inset, not a text rail.
+    if ( null === $padding && ! empty( $children ) && ! array_diff( array_column( $children, 'name' ), array( 'core/group', 'core/columns', 'core/column' ) ) ) {
+        return array_merge( $frame, array( 'padding-block' => $inset, 'padding-inline' => $inset ) );
+    }
+    if ( null === $padding && array_intersect( array_column( $children, 'name' ), array( 'core/paragraph', 'core/heading', 'core/list', 'core/quote' ) ) ) {
+        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false );
+    }
     if ( count( $children ) !== 1 || null === $inset ||
         'default' !== ( $attrs['layout']['type'] ?? 'default' ) ||
         ! uibms_reference_geometry_media_eligible( $children[0], $globals ) ) {
@@ -351,7 +365,7 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
 
 function uibms_reference_geometry_render( $content, $block ) {
     $name = $block['blockName'] ?? '';
-    $classes = array( 'core/button' => 'wp-block-button', 'core/group' => 'wp-block-group', 'core/search' => 'wp-block-search', 'core/accordion' => 'wp-block-accordion', 'core/list' => 'wp-block-list' );
+    $classes = array( 'core/button' => 'wp-block-button', 'core/group' => 'wp-block-group', 'core/columns' => 'wp-block-columns', 'core/column' => 'wp-block-column', 'core/search' => 'wp-block-search', 'core/accordion' => 'wp-block-accordion', 'core/list' => 'wp-block-list' );
     if ( ! isset( $classes[ $name ] ) || '' === $content ) {
         return $content;
     }
