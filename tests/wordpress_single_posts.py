@@ -75,6 +75,7 @@ def verify_single_posts(editor,front,base,post,engine):
         expect(front.locator(ARTICLE+" .wp-block-post-date time")).to_be_visible()
         assert front.locator(ARTICLE+" .wp-block-post-excerpt,"+ARTICLE+" .wp-block-avatar,"+ARTICLE+" .wp-block-post-author-biography").count()==0
         assert front.locator(RELATED).count()==0
+        expect(front.get_by_role("navigation",name="Adjacent articles")).to_have_count(1)
         expect(front.locator("main .post-navigation-link-previous a")).to_have_count(1)
         expect(front.locator("main .post-navigation-link-next a")).to_have_count(1)
         expect(front.locator("main .wp-block-post-comments-form form")).to_be_visible()

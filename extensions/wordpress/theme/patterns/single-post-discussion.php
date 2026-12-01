@@ -7,8 +7,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 ?>
-<!-- wp:group {"tagName":"nav","layout":{"type":"flex","justifyContent":"space-between","flexWrap":"wrap"}} -->
-<nav class="wp-block-group">
+<!-- wp:group <?php echo serialize_block_attributes( array( 'tagName' => 'nav', 'ariaLabel' => __( 'Adjacent articles', 'uibms-reference' ), 'layout' => array( 'type' => 'flex', 'justifyContent' => 'space-between', 'flexWrap' => 'wrap' ) ) ); ?> -->
+<nav class="wp-block-group" aria-label="<?php esc_attr_e( 'Adjacent articles', 'uibms-reference' ); ?>">
 <!-- wp:post-navigation-link {"type":"previous","showTitle":true,"linkLabel":true} /-->
 <!-- wp:post-navigation-link {"type":"next","showTitle":true,"linkLabel":true} /-->
 </nav>
