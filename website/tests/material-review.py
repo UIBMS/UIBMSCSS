@@ -285,6 +285,25 @@ def review_theme_customizer(browser):
     context.close()
 
 
+def check_menu_pose(page,button,closed,label):
+    # Both line transforms are actual SVG geometry. A reduced-motion
+    # context must reach the native end pose immediately; other contexts
+    # may finish the existing CSS transition.
+    svg=button.locator("svg.menu-icon")
+    check(svg.count()==1 and svg.locator(":scope > line").count()==2,"shared two-stroke SVG "+label)
+    check(svg.get_attribute("aria-hidden")=="true","decorative SVG retains button name "+label)
+    svg.evaluate("""e=>{if(!e.getBoundingClientRect().width)throw Error('Empty menu icon')}""")
+    svg.locator("line").first.wait_for(state="visible")
+    page.wait_for_function("""([selector,close])=>{
+      const host=document.querySelector(selector);
+      const lines=host?.querySelectorAll('svg.menu-icon > line');
+      if(!lines||lines.length!==2)return false;
+      const matrices=Array.from(lines,line=>new DOMMatrixReadOnly(getComputedStyle(line).transform));
+      return close?Math.abs(matrices[0].b+.70710678)<.02&&Math.abs(matrices[1].b-.70710678)<.02:
+        Math.abs(matrices[0].b)<.02&&Math.abs(matrices[1].b)<.02&&Math.abs(matrices[0].f+4)<.02&&Math.abs(matrices[1].f-4)<.02;
+    }""",arg=[button.evaluate("""e=>e.id?'#'+CSS.escape(e.id):e.closest('dialog')?'#'+CSS.escape(e.closest('dialog').id)+' form[method="dialog"] > button':'#navigation-demo-primary > button[commandfor]'"""),closed])
+    check(svg.evaluate("""e=>{const r=e.getBoundingClientRect(),b=e.parentElement.getBoundingClientRect();return r.width>0&&Math.abs(r.width-r.height)<1&&r.width<=b.width+1&&r.height<=b.height+1&&b.width>=43.9&&b.height>=43.9}"""),"square icon and accessible target "+label)
+
 def review_navigation_demos(browser,cp):
     # All layouts use the real, shared component and one authored menu list.
     for variant,group,nested,destination in [
@@ -330,9 +349,18 @@ def review_navigation_demos(browser,cp):
         launcher.wait_for(state="visible")
         cp.wait_for_function("()=>document.querySelector('#navigation-demo-drawer nav > ul')===window.originalNavigationList")
         check_width(cp,"standalone navigation RTL narrow "+variant)
+        check_menu_pose(cp,launcher,False,variant+" closed")
         launcher.click()
         mobile.wait_for(state="visible")
         check(mobile.evaluate("e=>e.matches(':modal')"),"native modal "+variant)
+        closer=mobile.get_by_role("button",name="Close",exact=True)
+        check_menu_pose(cp,closer,True,variant+" open")
+        closer.click()
+        mobile.wait_for(state="hidden")
+        check(launcher.evaluate("e=>document.activeElement===e"),"morph close restores focus "+variant)
+        check_menu_pose(cp,launcher,False,variant+" restored")
+        launcher.click()
+        mobile.wait_for(state="visible")
         check(navlist.locator('a[href="#'+destination+'"][aria-current="location"]').count()==1,"current location survives move "+variant)
         mobile.locator("summary").filter(has_text=group).first.click()
         mobile.locator("summary").filter(has_text=nested).first.click()
@@ -467,8 +495,10 @@ def review_standalone_demos(browser,cp):
     set_profile(cp,density="spacious",typography="editorial")
     check_width(cp,"blog masthead in RTL at 320px")
     check(not nav.is_visible(),"only the mobile menu is visible on narrow screens")
+    check_menu_pose(cp,launcher,False,"blog closed")
     launcher.click()
     drawer.wait_for(state="visible")
+    check_menu_pose(cp,drawer.get_by_role("button",name="Close",exact=True),True,"blog open")
     drawer.locator("summary").filter(has_text="Topics").click()
     drawer.get_by_role("link",name="Accessibility",exact=True).click()
     drawer.wait_for(state="hidden")
@@ -1662,6 +1692,7 @@ try:
         nav=cp.locator("#admin-navigation")
         nav.wait_for(state="visible")
         check(nav.evaluate("e=>e.matches(':modal')"),"standalone mobile drawer native modality")
+        check_menu_pose(cp,nav.get_by_role("button",name="Close navigation",exact=True),True,"administration open")
         nav.get_by_role("link",name="Overview",exact=True).click()
         nav.wait_for(state="hidden")
         check(cp.locator("#admin-overview").is_visible() and cp.locator("#admin-total").inner_text()=="13","mobile navigation retains application data")
