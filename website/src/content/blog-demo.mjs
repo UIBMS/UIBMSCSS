@@ -1,4 +1,5 @@
 import {asset, esc, href} from '../lib/config.mjs';
+import {menuIcon} from '../lib/menu-icon.mjs';
 
 const journal = 'demos/blog';
 const archive = `${journal}/archive`;
@@ -59,7 +60,7 @@ const posts = [
 const journalPage = {
   kind: 'application', standalone: true, sections: [],
   documentation: 'docs/drawer', entry: 'blog-demo', appearance: true,
-  stylesheets: ['components/navigation.css', 'components/drawer.css', 'icons/icons.css']
+  stylesheets: ['components/navigation.css', 'components/drawer.css', 'icons/icons.css', 'icons/menu.css']
 };
 
 export const blogDemo = {
@@ -169,14 +170,14 @@ export function renderBlogDemo(base, appearance, page) {
     <a href="${href(base, journal)}"><img src="${asset(base, 'assets/brand.svg')}" width="32" height="32" alt=""> UIBMS Journal</a>
     ${navigation(base, 'journal-desktop', page)}
     ${appearance}
-    <button data-variant="flat" id="journal-menu" type="button" commandfor="journal-drawer" command="show-modal" aria-controls="journal-drawer" aria-haspopup="dialog" hidden>
-      <span data-icon="menu" aria-hidden="true"></span> Menu
+    <button data-variant="flat" id="journal-menu" type="button" commandfor="journal-drawer" command="show-modal" aria-controls="journal-drawer" aria-haspopup="dialog" aria-label="Menu" hidden>
+      ${menuIcon()}
     </button>
   </header>
   <dialog id="journal-drawer" class="drawer" aria-labelledby="journal-drawer-title" closedby="any">
     <header class="cluster">
       <h2 id="journal-drawer-title">Journal menu</h2>
-      <form method="dialog"><button type="submit" data-variant="secondary" autofocus>Close</button></form>
+      <form method="dialog"><button type="submit" data-variant="flat" aria-label="Close" autofocus>${menuIcon(true)}</button></form>
     </header>
     ${navigation(base, 'journal-mobile', page, 'nav-vertical')}
   </dialog>

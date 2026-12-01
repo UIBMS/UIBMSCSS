@@ -1,4 +1,5 @@
 import {asset,esc,href} from '../lib/config.mjs';
+import {menuIcon} from '../lib/menu-icon.mjs';
 
 // One catalogue supplies the three complete applications, their destinations,
 // and the demo gallery. The navigation module owns the responsive lifecycle.
@@ -56,7 +57,7 @@ export const navigationDemos=variants.map(({variant,title,description,features})
   slug:'demos/navigation-'+variant,title,description,features,
   variant,kind:'application',standalone:true,sections:[],
   documentation:'docs/navigation',entry:'navigation-demo',appearance:true,
-  stylesheets:['components/navigation.css','components/drawer.css']
+  stylesheets:['components/navigation.css','components/drawer.css','icons/menu.css']
 }));
 
 const destination=(model,id)=>model.sections.find(section=>section[0]===id);
@@ -80,14 +81,14 @@ function megaItems(base,model){
 
 function navigation(base,model){
   return '<nav class="nav-'+model.variant+'" id="navigation-demo-primary" aria-label="'+esc(model.title)+'">'+
-    '<button type="button" commandfor="navigation-demo-drawer" command="show-modal" aria-haspopup="dialog" aria-controls="navigation-demo-drawer" data-variant="secondary" hidden>Menu</button>'+
+    '<button type="button" commandfor="navigation-demo-drawer" command="show-modal" aria-haspopup="dialog" aria-controls="navigation-demo-drawer" data-variant="flat" aria-label="Menu" hidden>'+menuIcon()+'</button>'+
     '<ul id="navigation-demo-list"><li>'+link(model,'overview',true)+'</li>'+
     (model.variant==='mega'?megaItems(base,model):listItems(model,model.groups,true))+
     '</ul></nav>';
 }
 
 const drawer=()=>'<dialog class="drawer" id="navigation-demo-drawer" aria-labelledby="navigation-demo-drawer-title" closedby="any">'+
-  '<header class="cluster"><h2 id="navigation-demo-drawer-title">Navigation</h2><form method="dialog"><button type="submit" data-variant="flat" autofocus>Close</button></form></header>'+
+  '<header class="cluster"><h2 id="navigation-demo-drawer-title">Navigation</h2><form method="dialog"><button type="submit" data-variant="flat" aria-label="Close" autofocus>'+menuIcon(true)+'</button></form></header>'+
   '<nav class="nav-vertical" aria-label="Mobile navigation"></nav></dialog>';
 
 const resources={

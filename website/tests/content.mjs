@@ -163,6 +163,9 @@ for(const variant of ['horizontal','vertical','mega']){
  assert.equal((html.match(/id="navigation-demo-list"/g)||[]).length,1,'One authored list '+variant);
  assert(html.includes('commandfor="navigation-demo-drawer"')&&html.includes('class="drawer" id="navigation-demo-drawer"'));
  assert(html.includes('id="site-appearance"'));
+ assert(demo.stylesheets.includes('icons/menu.css'));
+ assert.equal((html.match(/<svg class="menu-icon"/g)||[]).length,2,'Shared two-stroke SVG launcher and close '+variant);
+ assert(html.includes('aria-label="Menu" hidden><svg class="menu-icon"')&&html.includes('aria-label="Close" autofocus><svg class="menu-icon"'),'Named native icon controls '+variant);
  if(variant==='mega')assert(html.includes('Explore products</summary><div class="grid">')&&html.includes('Featured collection'));
 }
 for(const demo of demos){
