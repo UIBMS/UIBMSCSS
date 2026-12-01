@@ -3,6 +3,8 @@ import json
 import os
 import pathlib
 import subprocess
+import hashlib
+import zipfile
 from playwright.sync_api import sync_playwright
 from wordpress_native import global_styles_id, read_styles, save_styles
 
@@ -20,6 +22,18 @@ def install(zip_path,version):
     assert wp("theme","get","uibms-reference","--field=version")==version
     wp("theme","activate","uibms-reference")
     wp("cache","flush")
+    # Prove which source and generated files actually replaced the old
+    # installation; a style.css version alone is not package identity.
+    installed=pathlib.Path(wp("eval","echo get_template_directory();"))
+    with zipfile.ZipFile(zip_path) as archive:
+        files={pathlib.PurePosixPath(name).relative_to("uibms-reference").as_posix():name
+               for name in archive.namelist() if not name.endswith("/")}
+        assert files and all((installed/name).is_file() and (installed/name).read_bytes()==archive.read(member)
+                             for name,member in files.items()),("installed ZIP bytes",version)
+        actual={file.relative_to(installed).as_posix() for file in installed.rglob("*") if file.is_file()}
+        assert actual==set(files),("installed ZIP inventory",version,actual-set(files),set(files)-actual)
+        print("PASS installed ZIP identity",version,len(files),
+              "appearance.php",hashlib.sha256((installed/"appearance.php").read_bytes()).hexdigest(),flush=True)
 def native_state():
     # Verify exact persisted bytes/records, not only visually similar output.
     return {"page":wp("post","get",post,"--field=post_content"),
@@ -57,18 +71,43 @@ with sync_playwright() as p:
         saved=native_state()
         assert "Candidate inherited action" in saved["page"]
         assert "Lifecycle native template marker." in saved["template"]
-        def verify(stage):
+        def verify(stage,expected_density="spacious",expected_space="1.5rem",expected_rail=24):
+            global front
             assert native_state()==saved,stage+" changed authored content, styles or profile"
-            front.goto(base+"/",wait_until="networkidle")
+            # Inspect the actual installed PHP reader. The pinned v0.0.2
+            # reader ignores unknown fields but still recognizes Spacious.
+            # Do not mistake a built-in selection for an unknown custom ID.
+            resolved=json.loads(wp("eval","echo wp_json_encode(uibms_reference_appearance_values());"))
+            assert resolved["density"]==expected_density,(stage,"PHP resolved density",resolved,expected_density,saved["profile"])
+            # New document in a new browser context after package/theme
+            # transitions: no reused stylesheet cache or prior page state.
+            front.context.close()
+            front=browser.new_page(viewport={"width":1280,"height":900},reduced_motion="reduce")
+            response=front.goto(base+"/",wait_until="networkidle")
+            assert response and response.ok,(stage,"frontend response")
             a=front.locator(".wp-block-button__link",has_text="Candidate inherited action").first
             a.wait_for(timeout=90000)
             s=a.evaluate("""e=>{const c=getComputedStyle(e);return {r:parseFloat(c.borderTopLeftRadius),
                 b:parseFloat(c.borderLeftWidth),rail:parseFloat(c.paddingLeft),space:c.getPropertyValue('--space').trim()}}""")
-            assert abs(s["r"]-18)<=1 and abs(s["b"]-2)<=1 and abs(s["rail"]-24)<=1 and s["space"]=="1.5rem",(stage,s)
+            if not (abs(s["r"]-18)<=1 and abs(s["b"]-2)<=1 and abs(s["rail"]-expected_rail)<=1 and s["space"]==expected_space):
+                # Capture the HTTP-side rules and computed root/body tokens
+                # as well as the independently resolved CLI value.
+                print("Lifecycle render diagnostics",stage,json.dumps({
+                    "record":json.loads(saved["profile"]),"resolved":resolved,"headers":response.headers,
+                    "document":front.evaluate("""()=>{
+                        const relevant=[...document.querySelectorAll('style')].filter(s=>s.id.includes('uibms')||s.textContent.includes('--space:'));
+                        return {rootSpace:getComputedStyle(document.documentElement).getPropertyValue('--space').trim(),
+                            bodySpace:getComputedStyle(document.body).getPropertyValue('--space').trim(),
+                            styles:relevant.map(s=>({id:s.id,spaceRules:s.textContent.match(/[^{}]*\{[^{}]*--space\s*:[^{}]*\}/g)||[]})),
+                            sheets:[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>({href:e.href,loaded:!!e.sheet}))};
+                    }""")
+                }),flush=True)
+            assert abs(s["r"]-18)<=1 and abs(s["b"]-2)<=1 and abs(s["rail"]-expected_rail)<=1 and s["space"]==expected_space,(stage,s)
             assert front.get_by_text("Lifecycle native template marker.",exact=True).count()==1
             assert front.locator("script[src*='geometry-editor.js']").count()==0
+            assert native_state()==saved,stage+" changed records during read"
             front.screenshot(path="wordpress-reference-lifecycle-"+stage+".png",full_page=True)
-            print("PASS",stage,s,flush=True)
+            print("PASS",stage,s,"resolved density",resolved["density"],flush=True)
         verify("baseline")
         install(new,"0.0.4")
         verify("upgrade")
@@ -136,7 +175,14 @@ with sync_playwright() as p:
         assert json.loads(assigned["profile"])["density"]==ident
         assert all(assigned[key]==saved[key] for key in ("styles","page","template"))
         saved=assigned
-        verify("named-library-selected")
+        verify("named-library-selected",expected_density=ident)
+        # Unlike the built-in Spacious case, an actual custom ID is not in
+        # the historical enum catalogue. Its old-reader fallback is Compact,
+        # without loss of the definition, selection or native author data.
+        install(old,"0.0.2")
+        verify("named-selection-old-zip-read",expected_density="compact",expected_space="0.75rem",expected_rail=16)
+        install(new,"0.0.4")
+        verify("named-selection-reupgrade",expected_density=ident)
         # Return to the existing built-in profile before removing the
         # definition, so every original v1/reset assertion still runs.
         editor.locator("#uibms-appearance-density").select_option("spacious")
