@@ -1,4 +1,10 @@
-# Batch 16 candidate acceptance — experimental only
+# WordPress candidate acceptance — experimental only
+
+## Current baseline and new implementation roadmap (2026-12-01)
+
+Maintained source metadata declares UIBMS Reference **0.0.4**, WordPress **6.9** minimum and PHP **8.3** minimum. The v0.0.2/PHP 7.4 statements below describe legacy Batch 16, not the current candidate. Legacy Batch 18 [PR #47](https://github.com/UIBMS/UIBMSCSS/pull/47) head `2c2ea8969ed63464f307cffd66bb9fd8ff1493cc` had six successful [core jobs](https://github.com/UIBMS/UIBMSCSS/actions/runs/46492405418) and six successful [WordPress jobs](https://github.com/UIBMS/UIBMSCSS/actions/runs/46492405370); full installed regression/lifecycle steps are Chromium-only, skipped on Firefox/WebKit. [WP-00 baseline register](WP-00-BASELINE.md) records current source, exact historical evidence, 245 requirements and unresolved proof. Active approved specification and WP-00–WP-19 in [HANDOVER.md](HANDOVER.md). Preserve historical table below; Pending entries are a historic test plan, not current CI status. For each new candidate, re-query exact-head run/job/step results, inspect actual artifact and record limitations; do not infer acceptance from version metadata or prior CI. Human accessibility/real-device gates remain open. No public release or manifest promotion authorized.
+
+## Historical Batch 16 candidate acceptance
 
 This document is a test plan and evidence register, not a release approval.
 The candidate ZIP is version 0.0.2, retaining the native 6.9+ block theme
