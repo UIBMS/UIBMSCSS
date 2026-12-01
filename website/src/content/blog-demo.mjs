@@ -59,7 +59,7 @@ const posts = [
 const journalPage = {
   kind: 'application', standalone: true, sections: [],
   documentation: 'docs/drawer', entry: 'blog-demo', appearance: true,
-  stylesheets: ['components/drawer.css', 'icons/icons.css']
+  stylesheets: ['components/navigation.css', 'components/drawer.css', 'icons/icons.css']
 };
 
 export const blogDemo = {
@@ -88,14 +88,14 @@ const dateFormat = new Intl.DateTimeFormat('en', {dateStyle: 'long', timeZone: '
 const journalLink = (base, slug, label, current, fragment = '') =>
   `<a href="${href(base, slug)}${fragment}"${!fragment && current === slug ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
 
-function navigation(base, name, page) {
+function navigation(base, name, page, layout='nav-horizontal') {
   const item = ([slug, title, fragment]) => `<li>${journalLink(base, slug, title, page.slug, fragment)}</li>`;
   const group = (label, items) => `<li><details name="${name}">
-    <summary>${label} <span data-icon="chevron-down" aria-hidden="true"></span></summary>
+    <summary>${label}</summary>
     <ul>${items.map(item).join('')}</ul>
   </details></li>`;
 
-  return `<nav aria-label="Journal navigation"><ul>
+  return `<nav class="${layout}" aria-label="Journal navigation"><ul>
     ${item([journal, 'Latest'])}
     ${group('Topics', [...topics].map(([id, title]) => [topicPage(id), title]))}
     ${group('Explore', [[archive, 'All posts'], [journal, 'About the Journal', '#about']])}
@@ -178,7 +178,7 @@ export function renderBlogDemo(base, appearance, page) {
       <h2 id="journal-drawer-title">Journal menu</h2>
       <form method="dialog"><button type="submit" data-variant="secondary" autofocus>Close</button></form>
     </header>
-    ${navigation(base, 'journal-mobile', page)}
+    ${navigation(base, 'journal-mobile', page, 'nav-vertical')}
   </dialog>
   <main id="journal-main">${content}</main>
   <footer id="journal-footer"><a href="${href(base, 'demos')}">All demos</a> · <a href="${href(base, 'docs/drawer')}">Drawer reference</a></footer>`;
