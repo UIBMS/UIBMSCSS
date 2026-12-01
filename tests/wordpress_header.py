@@ -175,6 +175,11 @@ def verify_header(editor,front,base,post,engine):
             assert abs((rect["right"] if direction=="ltr" else rect["x"])-(viewport["width"] if direction=="ltr" else 0))<=2,rect
             assert rect["padding"]+rect["border"]+1>=max(rect["radius"],rect["endRadius"]),rect
             assert owner.locator("nav a",has_text="Updated shared contact").count()==1
+            # Core expands the same submenu links in mobile mode and hides
+            # the redundant desktop submenu icons. Do not change visibility.
+            expect(drawer.locator("a",has_text="Header proof first")).to_be_visible()
+            for icon in drawer.locator(".wp-block-navigation__submenu-icon").all():
+                expect(icon).to_be_hidden()
             close=drawer.locator(".wp-block-navigation__responsive-container-close")
             expect(close).to_be_visible()
             size=close.evaluate(MEASURE)

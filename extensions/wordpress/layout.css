@@ -178,9 +178,9 @@
     box-sizing: border-box;
     min-inline-size: var(--target-size);
     min-block-size: var(--target-size);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    /* Native core hides these icons in its open responsive menu. Never
+       override display; the native submenu button remains its owner. */
+    text-align: center;
 }
 .uibms-site-header .wp-block-navigation .wp-block-navigation-item > .wp-block-navigation__submenu-icon svg {
     inline-size: 1em;
@@ -191,10 +191,12 @@
     display: flex;
     align-items: center;
 }
-.uibms-site-header .wp-block-navigation .wp-block-navigation-item > a[aria-current="page"]:not(.has-background,.wp-element-button) {
-    background-color: var(--color-surface-subtle);
+.uibms-site-header .wp-block-navigation .wp-block-navigation-item > a[aria-current="page"]:not(.wp-element-button) {
     font-weight: 650;
     text-decoration: underline;
+}
+.uibms-site-header .wp-block-navigation:not(.has-background,.has-text-color) .wp-block-navigation-item > a[aria-current="page"]:not(.has-background,.has-text-color,.wp-element-button) {
+    background-color: var(--color-surface-subtle);
 }
 
 /* Native menu overlay becomes a docked side drawer, retaining the single
