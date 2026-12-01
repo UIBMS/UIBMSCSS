@@ -22,6 +22,7 @@ const typography = source('elements/typography.css');
 const tokens = source('tokens/typography.css');
 const profilesSource = source('profiles/typography.css');
 const media = source('elements/media.css');
+const technical = source('elements/technical.css');
 function typeValue(ast, selector, property) {
     const matches=[];
     ast.walkRules(rule => {
@@ -46,6 +47,18 @@ for(const [slug,heading] of [['uibms-fluid-heading','h2'],['uibms-fluid-display'
     assert.equal('calc('+fontSizes[slug].size+' * var(--heading-scale, 1))',theme.styles.elements[heading].typography.fontSize);
     assert.equal(fontSizes[slug].fluid,false);
 }
+for(const level of [3,4,5,6]) {
+    const preset=fontSizes['uibms-heading-'+level];
+    assert.equal('calc('+preset.size+' * var(--heading-scale, 1))',theme.styles.elements['h'+level].typography.fontSize);
+    assert.equal(preset.fluid,false);
+}
+assert.equal(theme.styles.typography.fontWeight,'400');
+assert.equal(theme.styles.typography.letterSpacing,'normal');
+assert.ok(!theme.styles.elements.heading.typography.fontFamily,'headings inherit the native family unless explicitly authored');
+for(const name of ['core/code','core/preformatted']) {
+    assert.equal(theme.styles.blocks[name].typography.fontFamily,typeValue(technical,':where(code, pre, kbd, samp)','font-family'));
+    assert.equal(theme.styles.blocks[name].typography.fontSize,typeValue(technical,':where(code, pre, kbd, samp)','font-size'));
+}
 assert.equal(theme.settings.typography.lineHeight,true);
 assert.equal(theme.styles.typography.fontSize,'var(--font-size)');
 assert.equal(theme.styles.typography.fontFamily,'var(--font-family)');
@@ -66,8 +79,22 @@ assert.equal(theme.settings.spacing.margin,true);
 const layoutCSS=postcss.parse(read('assets/css/uibms.wordpress.layout.min.css'));
 const layoutEditorCSS=postcss.parse(read('assets/css/uibms.wordpress.layout.editor.min.css'));
 const normalize=ast=>ast.toString().replace(/\s+/g,'');
-const layoutNodes=layoutCSS.nodes.filter(n=>n.type!=='comment');
-const editorNodes=layoutEditorCSS.nodes.filter(n=>n.type!=='comment');
+// The layout prefix is unchanged; the appended optional profile layers
+// must equal the existing distribution's maintained generated extensions.
+const layoutNodes=layoutCSS.nodes.filter(n=>n.type!=='comment'&&!(n.type==='atrule'&&n.name==='layer'));
+const editorNodes=layoutEditorCSS.nodes.filter(n=>n.type!=='comment'&&!(n.type==='atrule'&&n.name==='layer'));
+const contextFiles=[...['ocean','gold','forest','bordeaux','slate','royal','terracotta'].map(n=>'palettes/'+n), 'profiles/effects-fluid','profiles/effects-dynamic'];
+const contextLayers=(ast)=>ast.nodes.filter(n=>n.type==='atrule'&&n.name==='layer').map(normalize);
+const contexts=(editor)=>contextFiles.flatMap(file=>{
+    const ast=postcss.parse(fs.readFileSync(path.join(root,'dist/extensions',file+(editor?'.scoped':'')+'.min.css'),'utf8'));
+    if(editor)ast.walkAtRules('scope',rule=>{
+        assert.ok(rule.params.includes('[data-uibms]'));
+        rule.params='(:where(.editor-styles-wrapper:not(.editor-styles-wrapper .editor-styles-wrapper)))';
+    });
+    return contextLayers(ast);
+});
+assert.deepEqual(contextLayers(layoutCSS),contexts(false));
+assert.deepEqual(contextLayers(layoutEditorCSS),contexts(true));
 const properties=layoutNodes.filter(n=>n.type==='atrule'&&n.name==='property');
 assert.equal(properties.length,2);
 assert.deepEqual(properties.map(n=>n.params),['--_uibms-wp-content-rail','--_uibms-wp-wide-rail']);
@@ -208,7 +235,8 @@ for (const profile of profiles.filter(p=>p.key!=='material')) {
             assert.ok(ast.nodes.every(n=>n.type==='atrule'&&n.name==='layer'&&n.params==='configuration'));
             ast.walkRules(rule => {
                 assert.ok(rule.selector.startsWith(mode==='frontend'?':where(:root:':':where(.editor-styles-wrapper'));
-                assert.ok(rule.selector.includes(':not([data-'+profile.key+'])'));
+                const guard=':not('+Object.keys(entry.options).map(value=>'[data-'+profile.key+'="'+value+'"]').join(',')+')';
+                assert.ok(rule.selector.replace(/\s+/g,'').includes(guard),rule.selector);
             });
             ast.walkDecls(d=>assert.ok(!d.important));
         }
@@ -237,6 +265,9 @@ assert.ok(read('colors.php').includes('wp_theme_json_data_theme'));
 assert.ok(schema.density.options.auto.frontend.includes('pointer: coarse'));
 assert.ok(schema.effects.options.none.editor.includes('--signature-time:0ms'));
 assert.ok(schema.typography.options.editorial.frontend.includes('Georgia'));
+assert.equal(schema.material,undefined,'optional physical renderer is not falsely advertised as a supported native profile');
+assert.ok(read('appearance.php').includes('Material: Default (native surfaces)'));
+assert.ok(!read('functions.php').includes('material.mjs'));
 assert.ok(read('appearance.php').includes('register_setting'));
 console.log('Reference theme generation, token parity, editor scope, appearance schema and packaging checks passed.');
 

@@ -201,6 +201,7 @@ function uibms_reference_render_appearance() {
         <h1><?php esc_html_e( 'UIBMS Appearance', 'uibms-reference' ); ?></h1>
         <p><?php esc_html_e( 'These UIBMS profiles supply inherited defaults only. Use Appearance > Editor > Styles for native colors, fonts, typography, spacing, layout and individual block styles. Save profile changes here, then reload open editors. Explicit WordPress styles and local UIBMS attributes remain authoritative.', 'uibms-reference' ); ?></p>
         <?php settings_errors( 'uibms_reference_appearance' ); ?>
+        <p><?php esc_html_e( 'Material: Default (native surfaces). The optional physical Material Engine is not loaded by this reference theme. Native typography, colors and geometry do not depend on it.', 'uibms-reference' ); ?></p>
         <p><a class="button button-primary" href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php esc_html_e( 'Open Site Editor', 'uibms-reference' ); ?></a></p>
         <?php if ( null === $record ) : ?>
             <p><?php esc_html_e( 'This configuration was saved by an unsupported theme version. It is preserved; install a compatible version to edit it.', 'uibms-reference' ); ?></p>

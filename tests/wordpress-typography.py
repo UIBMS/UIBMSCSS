@@ -53,6 +53,24 @@ def check(scope,body_size,body_family,body_lh,h2=None,caption_ratio=.875,stage="
     near(body["size"],body_size,stage+" body size")
     near(body["line"],body_size*body_lh,stage+" body line-height")
     family_is(body,body_family)
+    assert body["weight"]=="400" and body["letter"]=="normal",(stage,body)
+    inline=measure(scope,"inline monospace sample","code")
+    family_is(inline,"monospace")
+    default_code=measure(scope,"default code sample",".wp-block-code")
+    family_is(default_code,"monospace")
+    near(default_code["size"],body_size*.9375,stage+" source-relative code")
+    code_child=measure(scope,"default code sample",".wp-block-code code")
+    near(code_child["size"],default_code["size"],stage+" no double relative code size")
+    family_is(code_child,"monospace")
+    formatted=measure(scope,"preformatted sample",".wp-block-preformatted")
+    family_is(formatted,"monospace")
+    near(formatted["size"],body_size*.9375,stage+" source-relative preformatted")
+    authored=measure(scope,"authored code sample",".wp-block-code code")
+    family_is(authored,"Georgia")
+    near(authored["size"],21,stage+" authored code size")
+    near(authored["line"],21*1.4,stage+" authored code line box")
+    fixed_h3=measure(scope,"Independent H3 size preset.","p")
+    near(fixed_h3["size"],1.375*fixed_h3["root"],stage+" independent H3 preset")
     headings=[measure(scope,f"Typography heading {i}",f"h{i}") for i in range(1,7)]
     if h2 is not None:
         near(headings[1]["size"],h2,stage+" H2 independent size")
@@ -140,6 +158,13 @@ with sync_playwright() as p:
         original=read_styles(editor,record)
         try:
             a0,b0,_=verify(16,"system-ui",1.6,stage="Profile defaults")
+            for scope in (front, editor.frame_locator('iframe[name="editor-canvas"]')):
+                for level in range(1,7):
+                    heading=measure(scope,f"Typography heading {level}",f"h{level}")
+                    family_is(heading,"system-ui")
+                    assert heading["weight"]=="650" and heading["letter"]=="normal",heading
+                    near(heading["line"],heading["size"]*1.2,"factory heading line-height")
+            assert not font_requests,("factory system fonts made network requests",font_requests)
             default_fluid=a0["fluid"]["size"]
             # Native preset is independent of root profile; test fluid response.
             front.set_viewport_size({"width":320,"height":850})
@@ -258,7 +283,37 @@ with sync_playwright() as p:
                 s=measure(scope,"Inherited body typography sample.","p")
                 near(s["size"],16,"native settings override profile")
                 family_is(s,"monospace")
-            print("Typography reset, profile inheritance, font loading, 200% text and 320px LTR/RTL passed.",flush=True)
+            # All four inherited profiles, with the native body overrides
+            # removed. Explicit local code and root-relative size presets
+            # remain independent of profile selection.
+            save_styles(editor,record,{})
+            for profile,size,family,line,weight,heading_line in (
+                ("technical",16,"monospace",1.55,"650",1.2),
+                ("expressive",16,"system-ui",1.6,"750",1.15),
+                ("default",16,"system-ui",1.6,"650",1.2)
+            ):
+                editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+                editor.locator("#uibms-appearance-typography").select_option(profile)
+                editor.locator("#submit").click()
+                editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+                canvas=reload_views()
+                for scope in (front,canvas):
+                    body=measure(scope,"Inherited body typography sample.","p")
+                    near(body["size"],size,profile+" body")
+                    family_is(body,family)
+                    near(body["line"],size*line,profile+" body line")
+                    assert body["root"]==a0["body"]["root"] and body["space"]==a0["body"]["space"],body
+                    heading=measure(scope,"Typography heading 3","h3")
+                    family_is(heading,family)
+                    assert heading["weight"]==weight,heading
+                    near(heading["size"],1.375*heading["root"]*(1.125 if profile=="expressive" else 1),profile+" H3 source scale")
+                    near(heading["line"],heading["size"]*heading_line,profile+" heading line")
+                    fixed=measure(scope,"Independent H3 size preset.","p")
+                    near(fixed["size"],fixed["root"]*1.375,profile+" independent preset")
+                    authored=measure(scope,"authored code sample",".wp-block-code code")
+                    family_is(authored,"Georgia")
+                    near(authored["size"],21,profile+" independent authored code")
+            print("Typography reset, all four profiles, independent code and size presets, font loading, 200% text and 320px LTR/RTL passed.",flush=True)
         finally:
             # The entire site is disposable; restore its native Global Styles
             # and appearance choices for other integration fixtures.

@@ -4,6 +4,8 @@ import json
 import pathlib
 import subprocess
 from playwright.sync_api import sync_playwright, expect
+
+colors=json.loads((pathlib.Path(__file__).parent.parent/'extensions/wordpress/generated/uibms-reference/colors.json').read_text())
 base=os.environ["WP_BASE"]
 post=os.environ["WP_TEST_PAGE"]
 settings=base+"/wp-admin/themes.php?page=uibms-reference-appearance"
@@ -66,6 +68,58 @@ with sync_playwright() as p:
         assert a==b,(a,b)
         assert button.evaluate("e=>getComputedStyle(e).backgroundColor")==front_fill
         assert not page.locator("body").evaluate("e=>!!getComputedStyle(e).getPropertyValue('--color-accent').trim()")
+        # Existing authored contextual attributes, not new saved block
+        # controls. Test on both actual documents; remove every probe.
+        # The source profile expression is resolved by CSS in its own
+        # color scheme rather than comparing serialized OKLCH strings.
+        probe="""(owner,profiles)=>{
+            const d=owner.ownerDocument;
+            const baseline=getComputedStyle(owner);
+            const parent=d.createElement('section');
+            parent.setAttribute('data-density','compact');
+            parent.setAttribute('data-shape','sharp');
+            parent.setAttribute('data-typography','technical');
+            owner.append(parent);
+            const child=d.createElement('div'), expected=d.createElement('span');
+            parent.append(child,expected);
+            const c=()=>getComputedStyle(child);
+            const token=(name)=>c().getPropertyValue(name).trim();
+            const cases=[];
+            try {
+                for(const [palette,p] of Object.entries(profiles)) {
+                    child.setAttribute('data-palette',palette);
+                    child.style.backgroundColor='var(--color-accent)';
+                    expected.style.backgroundColor=p.expressions.accent;
+                    const equal=c().backgroundColor===getComputedStyle(expected).backgroundColor;
+                    cases.push({palette,equal,space:token('--space'),radius:token('--radius'),family:token('--font-family')});
+                }
+                child.removeAttribute('data-palette');
+                child.setAttribute('data-effects','fluid');
+                const fluid=token('--signature-time');
+                child.setAttribute('data-effects','dynamic');
+                const dynamic=token('--signature-time');
+                child.setAttribute('data-effects','none');
+                const none=token('--signature-time');
+                child.setAttribute('data-effects','not-a-supported-effect');
+                const unknown=token('--signature-time');
+                const accent=token('--color-accent');
+                child.setAttribute('data-palette','not-a-supported-palette');
+                const unknownPalette=token('--color-accent')===accent;
+                return {cases,fluid,dynamic,none,unknown,unknownPalette};
+            } finally {parent.remove();}
+        }"""
+        for owner in (front.locator("body"),canvas.locator(".editor-styles-wrapper")):
+            result=owner.evaluate(probe,colors["profiles"])
+            assert all(c["equal"] and c["space"]=="0.75rem" and c["radius"]=="0px" and "monospace" in c["family"] for c in result["cases"]),result
+            assert result["fluid"]=="280ms" and result["dynamic"]=="220ms" and result["none"]=="0ms" and result["unknown"]=="0ms" and result["unknownPalette"],result
+        # Unknown values on the actual root must inherit the saved profiles
+        # just like unknown values on a nested context.
+        for owner in (root,canvas.locator(".editor-styles-wrapper")):
+            before=owner.evaluate(STYLE)
+            owner.evaluate("e=>{e.dataset.palette='unknown';e.dataset.shape='unknown';e.dataset.typography='unknown';e.dataset.effects='unknown';}")
+            assert owner.evaluate(STYLE)==before,(before,owner.evaluate(STYLE))
+            owner.evaluate("e=>{delete e.dataset.palette;delete e.dataset.shape;delete e.dataset.typography;delete e.dataset.effects;}")
+        print("Maintained optional local palettes/effects, independent density/shape/typography and unknown-root inheritance passed.",flush=True)
         # A local data attribute still takes priority over the site preset.
         root.evaluate("e=>e.dataset.shape='sharp'")
         assert root.evaluate("e=>getComputedStyle(e).getPropertyValue('--radius').trim()")=="0px"
