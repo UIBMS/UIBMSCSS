@@ -10,6 +10,7 @@ from wordpress_footer import verify_footer
 from wordpress_templates import verify_templates
 from wordpress_post_cards import verify_post_cards
 from wordpress_archives import verify_archives
+from wordpress_single_posts import verify_single_posts
 
 base=os.environ["WP_BASE"]
 post=int(os.environ["WP_TEST_PAGE"])
@@ -251,6 +252,8 @@ with sync_playwright() as p:
         evidence["checks"].append("WP-09 reusable native post cards, actual post context, missing images, 16:9 cover, native user pattern and shared geometry")
         verify_archives(editor,front,base,post,engine)
         evidence["checks"].append("WP-10 native archive grid, hierarchy, numbered pagination, native filters, featured layout, editor and frontend")
+        verify_single_posts(editor,front,base,post,engine)
+        evidence["checks"].append("WP-11 native editorial templates, original image, discussion, adjacent navigation, related posts, print, independent assignment and editor canvas")
         evidence["limitations"]+=["No real-device, screen reader or human accessibility certification.",
             "Selected resting contrast and controls only; custom author palettes and all states not certified.",
             "Full suite and lifecycle run only in Chromium/PHP 8.3. Browser viewport and root font emulation are not OS/browser zoom."]
