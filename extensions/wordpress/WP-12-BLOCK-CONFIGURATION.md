@@ -21,3 +21,7 @@ Source-generated catalogue equality and package integrity, allowlisted profile n
 ## First validation repair
 
 Initial exact-head core validation passed; WordPress run [46711465917](https://github.com/UIBMS/UIBMSCSS/actions/runs/46711465917) failed during the package build at the existing administration-only selector assertion. Two new catalogue search rules lacked the established `#uibms-theme-builder` scope. Both now include that scope; the existing assertion is unchanged, and the scoped hidden rule still wins over the flex catalogue row rule. Installed browser jobs did not execute on the failed run. Fresh full WordPress validation is required.
+
+## Second validation repair
+
+The scoped admin CSS repair passed package validation and the core gate in run [46713207313](https://github.com/UIBMS/UIBMSCSS/actions/runs/46713207313). WebKit passed the prior WP-06–WP-11 assertions, then the new WP-12 actual Button Styles destination assertion failed: the accessibility snapshot showed the Design home instead of the native Button settings. WordPress 6.9 `wp-admin/site-editor.php` requires the `p` route query key and redirects unrecognized legacy `path` values to `/`. The new WP-12 Styles and pattern-management URLs now use `p`; the block name remains correctly encoded within the section path. The installed test still requires the actual Button settings panel, and additionally checks the effective destination after navigation. Fresh exact-head validation required; do not infer later WP-12 assertions passed.

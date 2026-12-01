@@ -60,12 +60,14 @@ def verify_block_configuration(editor,front,base,post,engine):
         expect(editor.locator('[data-uibms-block="core/paragraph"]')).to_be_hidden()
         href=button.locator("a").get_attribute("href")
         q=parse_qs(urlsplit(href).query)
-        assert q["path"]==["/styles"] and q["section"]==["/blocks/core%2Fbutton"] and q["preview"]==["stylebook"],q
+        assert q["p"]==["/styles"] and q["section"]==["/blocks/core%2Fbutton"] and q["preview"]==["stylebook"],q
         search.fill("")
         assert editor.locator("#uibms-builder-blocks [data-uibms-block][hidden]").count()==0
         # Follow the real per-block URL, not a hand-built replacement UI.
         editor.goto(href,wait_until="domcontentloaded")
         expect(editor.locator(".edit-site-global-styles-header",has_text="Button").first).to_be_visible(timeout=90000)
+        landed=parse_qs(urlsplit(editor.url).query)
+        assert landed.get("p")==["/styles"] and landed.get("section")==["/blocks/core%2Fbutton"],landed
         reopen()
         assert editor.evaluate("()=>wp.blocks.getBlockType('core/group').attributes.uibmsContext?.type")== "object"
         raw=editor.evaluate("""()=>{

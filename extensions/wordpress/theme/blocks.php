@@ -120,11 +120,11 @@ function uibms_reference_block_catalogue() {
 }
 
 function uibms_reference_block_styles_url( $name = '' ) {
-    // WordPress's native Styles route uses an encoded block name in the
-    // section path, then URL-encodes that path as a query value.
+    // WordPress 6.8+ Site Editor uses p for the native route. An encoded
+    // block name in the section path must survive query decoding.
     $section = $name ? '/blocks/' . rawurlencode( $name ) : '/blocks';
     return admin_url( 'site-editor.php' ) . '?' . http_build_query(
-        array( 'path' => '/styles', 'section' => $section, 'preview' => 'stylebook' ), '', '&', PHP_QUERY_RFC3986
+        array( 'p' => '/styles', 'section' => $section, 'preview' => 'stylebook' ), '', '&', PHP_QUERY_RFC3986
     );
 }
 
@@ -148,7 +148,7 @@ function uibms_reference_render_block_builder() {
         <p><?php esc_html_e( 'Select a native Group in the editor and open UIBMS appearance context in its block settings to choose independent built-in profiles. Inherit removes a local choice. Descendants inherit those profiles unless overridden; explicit native styles remain authoritative. Site-layout and named custom site presets stay in the global appearance workspace.', 'uibms-reference' ); ?></p>
         <p><?php esc_html_e( 'For a reusable custom block preset, configure the native block and use Create pattern with Synced turned off. The saved pattern can be inserted as independently editable blocks. Native pattern management remains the only preset store for these compositions.', 'uibms-reference' ); ?></p>
         <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( uibms_reference_block_styles_url() ); ?>"><?php esc_html_e( 'Open native block styles and Style Book', 'uibms-reference' ); ?></a>
-           <a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', '/pattern', admin_url( 'site-editor.php' ) ) ); ?>"><?php esc_html_e( 'Manage native block presets', 'uibms-reference' ); ?></a>
+           <a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', '/pattern', admin_url( 'site-editor.php' ) ) ); ?>"><?php esc_html_e( 'Manage native block presets', 'uibms-reference' ); ?></a>
         </p>
         <h3><?php esc_html_e( 'Native block catalogue', 'uibms-reference' ); ?></h3>
         <p class="description"><?php echo esc_html( sprintf(
