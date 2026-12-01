@@ -32,6 +32,10 @@ const [
 tabsModule?.mountTabs(document);
 dropdownModule?.mountDropdowns(document);
 tooltipModule?.mountTooltips(document);
+if(query('nav:is(.nav-horizontal,.nav-vertical,.nav-mega)')) {
+  const {mountNavigation}=await import('../engines/components/navigation.mjs'+revision);
+  await mountNavigation(document);
+}
 if(toastModule){
   const {mountToasts}=toastModule;
   const notifications = mountToasts(document.querySelector('#demo-notifications'));
