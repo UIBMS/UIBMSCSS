@@ -8,6 +8,7 @@ from wordpress_native import global_styles_id, read_styles, save_styles
 from wordpress_header import verify_header
 from wordpress_footer import verify_footer
 from wordpress_templates import verify_templates
+from wordpress_post_cards import verify_post_cards
 
 base=os.environ["WP_BASE"]
 post=int(os.environ["WP_TEST_PAGE"])
@@ -100,7 +101,10 @@ with sync_playwright() as p:
         editor.locator("#user_login").fill(os.environ["WP_TEST_USER"])
         editor.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"])
         editor.locator("#wp-submit").click()
-        editor.wait_for_url("**/wp-admin/**")
+        # Require the authenticated admin redirect, without waiting on
+        # unrelated dashboard subresources. Editor readiness below still
+        # checks the actual authenticated native block APIs.
+        editor.wait_for_url("**/wp-admin/**",wait_until="domcontentloaded",timeout=90000)
         def reopen():
             editor.goto(edit,wait_until="domcontentloaded")
             editor.wait_for_function("()=>!!window.wp?.blocks?.getBlockType('core/comments-pagination') && !!wp.apiFetch && !!window.UIBMSReferenceGeometryConfig",timeout=90000)
@@ -242,6 +246,8 @@ with sync_playwright() as p:
         evidence["checks"].append("WP-07 native footer presets, assignment, editor canvas, empty rows and intrinsic reflow")
         verify_templates(editor,front,base,post,engine)
         evidence["checks"].append("WP-08 native page template layouts, isolated assignments, scoped full width, hierarchy and Reading settings")
+        verify_post_cards(editor,front,base,post,engine)
+        evidence["checks"].append("WP-09 reusable native post cards, actual post context, missing images, 16:9 cover, native user pattern and shared geometry")
         evidence["limitations"]+=["No real-device, screen reader or human accessibility certification.",
             "Selected resting contrast and controls only; custom author palettes and all states not certified.",
             "Full suite and lifecycle run only in Chromium/PHP 8.3. Browser viewport and root font emulation are not OS/browser zoom."]

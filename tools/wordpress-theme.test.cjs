@@ -389,3 +389,30 @@ const projectedAside=layoutNodes.find(n=>n.type==='rule'&&n.selector.includes('.
 assert.ok(projectedRegion&&projectedAside,'native semantic Sidebar geometry projections');
 assert.equal(projectedRegion.nodes.find(n=>n.prop==='flex').value,sidebarPattern.nodes.find(n=>n.selector==='& > *').nodes.find(n=>n.prop==='flex').value);
 assert.equal(projectedAside.nodes.find(n=>n.prop==='flex').value,sidebarPattern.nodes.find(n=>n.selector==='& > :where(:first-child)').nodes.find(n=>n.prop==='flex').value);
+
+/* WP-09: one native repeating card composition, not a second query model. */
+for(const name of ['index','home','archive','search']){
+    const markup=read('templates/'+name+'.html');
+    assert.ok(markup.includes('"inherit":true'),name);
+    assert.equal((markup.match(/<!-- wp:post-template(?: | -->)/g)||[]).length,1,name);
+    assert.equal((markup.match(/<!-- wp:pattern \{"slug":"uibms-reference\/post-card-classic"\} \/-->/g)||[]).length,1,name);
+}
+for(const slug of ['post-card-classic','post-card-compact']){
+    const file='patterns/'+slug+'.php',markup=read(file);
+    assert.equal(markup,fs.readFileSync(path.join(root,'extensions/wordpress/theme',file),'utf8'));
+    assert.ok(markup.includes('Slug: uibms-reference/'+slug));
+    assert.ok(markup.includes('Categories: uibms-post-cards'));
+    assert.ok(markup.includes('"tagName":"article","className":"card"'));
+    assert.equal((markup.match(/<article /g)||[]).length,1);
+    assert.equal((markup.match(/<!-- wp:post-title /g)||[]).length,1);
+    for(const block of ['post-terms','post-author-name','post-date','read-more'])assert.ok(markup.includes('<!-- wp:'+block),slug+' '+block);
+    assert.ok(!markup.includes('wp:query ')&&!markup.includes('wp:post-template')&&!markup.includes('wp:button')&&!markup.includes('"term":"post_tag"'));
+    if(slug==='post-card-classic'){
+        assert.ok(markup.includes('"aspectRatio":"16/9","scale":"cover"'));
+        assert.ok(markup.includes('wp:post-excerpt'));
+    } else assert.ok(!markup.includes('wp:post-featured-image')&&!markup.includes('wp:post-excerpt'));
+}
+assert.ok(read('functions.php').includes("'/post-cards.php'"));
+assert.ok(read('post-cards.php').includes('WP_Block_Patterns_Registry::get_instance()'));
+assert.ok(!/wp_insert_post|update_option|wp_update_post|WP_Query|register_block_type\(/.test(read('post-cards.php')));
+console.log('Native Post Card patterns and unchanged inherited query ownership passed.');
