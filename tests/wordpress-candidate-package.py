@@ -7,7 +7,7 @@ import zipfile
 archive=pathlib.Path(sys.argv[1])
 root=archive.parent/"uibms-reference"
 required={"style.css","functions.php","appearance.php","appearance.json","colors.php","colors.json",
-    "geometry.php","geometry-editor.js","geometry.json","theme.json","LICENSE","sections.php","presets.php","headers.php","footers.php","templates.php","post-cards.php","archives.php","single-posts.php",
+    "geometry.php","geometry-editor.js","geometry.json","theme.json","LICENSE","sections.php","presets.php","headers.php","footers.php","templates.php","post-cards.php","archives.php","single-posts.php","blocks.php","block-catalogue.json",
     "patterns/single-post-heading.php","patterns/single-post-discussion.php","templates/uibms-post-text.html",
     "patterns/post-card-classic.php","patterns/post-card-compact.php",
     "assets/css/uibms-builder.css","assets/js/uibms-builder.js",

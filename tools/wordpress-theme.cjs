@@ -124,5 +124,17 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     fs.writeFileSync(path.join(assets, 'uibms.wordpress.layout.editor.min.css'), layout.editor + contexts.map(c=>c.editor).join(''));
     fs.writeFileSync(path.join(destination, 'colors.json'), JSON.stringify(colors, null, 2) + '\n');
     fs.writeFileSync(path.join(destination, 'appearance.json'), JSON.stringify(appearance, null, 2) + '\n');
+    // WP-12: project the existing maintained inventory and evidence levels;
+    // never maintain a second handwritten block list or infer acceptance.
+    const catalogue = JSON.parse(fs.readFileSync(path.join(root,'extensions/wordpress/catalogue.json'),'utf8'));
+    const coverage = JSON.parse(fs.readFileSync(path.join(root,'extensions/wordpress/coverage.json'),'utf8'));
+    assert.equal(catalogue.wordpress,coverage.wordpress);
+    assert.deepEqual(Object.keys(catalogue.blocks).sort(),Object.keys(coverage.blocks).sort());
+    const blockCatalogue = {wordpress:catalogue.wordpress,levels:coverage.levels,blocks:Object.fromEntries(
+        Object.entries(catalogue.blocks).map(([name,entry])=>[name,{
+            mode:entry.mode,detail:entry.detail,level:coverage.blocks[name].level,limits:coverage.blocks[name].limits
+        }])
+    )};
+    fs.writeFileSync(path.join(destination,'block-catalogue.json'),JSON.stringify(blockCatalogue,null,2)+'\n');
     fs.copyFileSync(path.join(root, 'LICENSE'), path.join(destination, 'LICENSE'));
 };

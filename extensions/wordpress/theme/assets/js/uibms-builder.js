@@ -2,6 +2,30 @@
 // provide preview/publish/device behavior even without this enhancement.
 (function () {
     'use strict';
+    // Progressive enhancement of the read-only native block catalogue.
+    const catalogue=document.getElementById('uibms-block-catalogue-search');
+    const search=document.getElementById('uibms-block-search');
+    const count=document.getElementById('uibms-block-search-count');
+    if (catalogue&&search&&count) {
+        const groups=[...document.querySelectorAll('#uibms-builder-blocks .uibms-block-catalogue-category')];
+        catalogue.hidden=false;
+        search.addEventListener('input',()=>{
+            const query=search.value.trim().toLocaleLowerCase();
+            let matches=0;
+            for (const group of groups) {
+                let found=0;
+                for (const row of group.querySelectorAll('[data-uibms-block]')) {
+                    const visible=!query||row.textContent.toLocaleLowerCase().includes(query);
+                    row.hidden=!visible;
+                    if (visible) found++;
+                }
+                group.hidden=!found;
+                if (query&&found) group.open=true;
+                matches+=found;
+            }
+            count.textContent=String(matches);
+        });
+    }
     const form = document.getElementById('uibms-builder-form');
     const frame = document.getElementById('uibms-builder-preview-frame');
     const draftStatus = document.getElementById('uibms-builder-draft-status');

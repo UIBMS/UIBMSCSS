@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname,'..');
-const {plan,length,nativeContext,actionPlan,hierarchy,nativePostRail,nativePostLayout,nativePostContent}=require(path.join(root,'extensions/wordpress/theme/geometry-editor.js'));
+const {plan,length,nativeContext,actionPlan,hierarchy,nativePostRail,nativePostLayout,nativePostContent,contextAttributes}=require(path.join(root,'extensions/wordpress/theme/geometry-editor.js'));
 const schema=JSON.parse(fs.readFileSync(path.join(root,'extensions/wordpress/generated/uibms-reference/geometry.json'),'utf8'));
 const fixtures=JSON.parse(fs.readFileSync(path.join(root,'tests/wordpress-geometry-fixtures.json'),'utf8'));
 for(const f of fixtures) {
@@ -104,3 +104,14 @@ assert.equal(nativePostLayout({layout:{type:'default'}},true),null);
 assert.deepEqual(nativePostLayout({layout:{type:'constrained',contentSize:'24rem'}},true),{type:'constrained',contentSize:'24rem'});
 assert.deepEqual(nativePostContent([{name:'core/group',innerBlocks:[{name:'core/post-content',attributes:{layout:{contentSize:'30ch'}}}]}]),{layout:{contentSize:'30ch'}});
 console.log('Native post-only inherited rail, local width/flow and explicit author overrides passed (JS).');
+
+const contextSource=JSON.parse(fs.readFileSync(path.join(root,'extensions/wordpress/generated/uibms-reference/appearance.json'),'utf8'));
+const contextProfiles=Object.fromEntries(Object.entries(contextSource).filter(([axis])=>axis!=='site-layout').map(([axis,profile])=>[axis,{values:Object.keys(profile.options)}]));
+assert.deepEqual(contextAttributes({density:'spacious',shape:'sharp',palette:'ocean',typography:'technical'},contextProfiles),
+    {'data-density':'spacious','data-shape':'sharp','data-palette':'ocean','data-typography':'technical'});
+assert.deepEqual(contextAttributes({density:'invalid',shape:['sharp'],palette:'ocean" onclick="alert(1)',material:'default','site-layout':'default',unknown:'value'},contextProfiles),{});
+assert.deepEqual(contextAttributes(null,contextProfiles),{});
+assert.deepEqual(contextAttributes({},contextProfiles),{});
+for (const [axis,profile] of Object.entries(contextProfiles)) for (const value of profile.values)
+    assert.deepEqual(contextAttributes({[axis]:value},contextProfiles),{['data-'+axis]:value});
+console.log('Independent contextual profile allowlist and invalid-value inheritance passed (JS).');
