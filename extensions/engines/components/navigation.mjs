@@ -40,10 +40,24 @@ export async function mountNavigation(root=document) {
                 if(focused)list.querySelector('a[href],summary')?.focus();
             }
         }
+        // Moving the list changes block height. Never mutate the observed
+        // layout inside ResizeObserver delivery (WebKit reports loop errors).
+        // CSS decides compactness; defer the lifecycle to the next frame.
+        let pending=0;
+        const resize=()=>{
+            if(!pending)pending=win.requestAnimationFrame(()=>{
+                pending=0;records.forEach(sync);
+            });
+        };
         const observer=win.ResizeObserver?new win.ResizeObserver(entries=>{
-            for(const e of entries){const record=records.get(e.target);if(record)sync(record);}
+            if(entries.some(entry=>{
+                const record=records.get(entry.target);
+                if(!record)return false;
+                const inline=entry.contentBoxSize?.[0]?.inlineSize??entry.contentRect.width;
+                if(record.observedInline===inline)return false;
+                record.observedInline=inline;return true;
+            }))resize();
         }):null;
-        const resize=()=>records.forEach(sync);
         win.addEventListener('resize',resize,{passive:true});
         function closeRecord(record) {
             if(record.dialog.open)record.dialog.close();
@@ -110,6 +124,8 @@ export async function mountNavigation(root=document) {
         return {refresh,destroy(){
             records.forEach(closeRecord);records.clear();
             observer?.disconnect();
+            if(pending)win.cancelAnimationFrame(pending);
+            pending=0;
             win.removeEventListener('resize',resize);
             root.removeEventListener('keydown',keydown);
             root.removeEventListener('pointerdown',pointerdown);
