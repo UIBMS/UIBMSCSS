@@ -304,8 +304,43 @@
         };
         return {globals,colors};
     }
+    // The native post-only canvas generates literal max-width rules for its
+    // top-level block list. A literal ch value resolves separately on every
+    // heading and paragraph. Normalize inherited rails to the same CSS
+    // value resolved at the canvas typography owner. Never measure widths,
+    // modify block attributes, write native settings or replace local layout.
+    function nativePostRail(attrs={}, layout={}, wrapperStyle={}) {
+        if (layout.type!=='constrained' && !layout.inherit) return null;
+        if (layout.contentSize!=null || layout.wideSize!=null) return null;
+        if (attrs.align && !['none','center','wide'].includes(attrs.align)) return null;
+        const dimensions=attrs.style?.dimensions||{};
+        const localLayout=attrs.style?.layout||{};
+        if (attrs.width!=null || dimensions.width!=null || dimensions.maxWidth!=null ||
+            dimensions.minWidth!=null || localLayout.selfStretch!=null ||
+            wrapperStyle.maxWidth!=null || wrapperStyle.maxInlineSize!=null ||
+            wrapperStyle.width!=null || wrapperStyle.inlineSize!=null) return null;
+        return attrs.align==='wide'?'var(--_uibms-wp-wide-rail)':'var(--_uibms-wp-content-rail)';
+    }
+    function nativePostContent(blocks) {
+        for (const block of blocks||[]) {
+            if (block.name==='core/post-content') return block.attributes||{};
+            const inner=nativePostContent(block.innerBlocks);
+            if (inner) return inner;
+        }
+        return null;
+    }
+    function nativePostLayout(attributes, rootPostContent=false) {
+        const layout=attributes?.layout||{};
+        // Gutenberg uses the global constrained fallback if the template
+        // does not expose a root-level flow Post Content. Explicit local
+        // widths are always owned by the native template.
+        if (layout.contentSize!=null || layout.wideSize!=null || layout.inherit ||
+            layout.type==='constrained') return {...layout,type:'constrained'};
+        if (rootPostContent && attributes) return null;
+        return {type:'constrained'};
+    }
     if (typeof module!=='undefined'&&module.exports) {
-        module.exports={length,plan,hierarchy,colorLiteral,colorValue,actionPlan,nativeContext};
+        module.exports={length,plan,hierarchy,colorLiteral,colorValue,actionPlan,nativeContext,nativePostRail,nativePostLayout,nativePostContent};
         return;
     }
     const config=root.UIBMSReferenceGeometryConfig;
@@ -341,6 +376,46 @@
         return function UIBMSGeometry(props) {
             if (!['core/button','core/group','core/columns','core/column','core/cover','core/media-text','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
             return createElement(GeometryBlock,props);
+        };
+    });
+    // Keep this projection inside the existing editor-only integration.
+    // Public native selectors supply the active template; local width/flow
+    // choices win. The wrapper style is ephemeral, not serialized content.
+    root.wp.hooks.addFilter('editor.BlockListBlock','uibms/reference-post-rail',BlockListBlock=>{
+        function PostRailBlock(props) {
+            const layout=useSelect(select=>{
+                const blockStore=select('core/block-editor');
+                if (blockStore.getBlockRootClientId(props.clientId)!=='') return null;
+                const post=select('core/editor');
+                if (post?.getRenderingMode?.()!=='post-only' ||
+                    ['wp_template','wp_template_part','wp_block','wp_navigation'].includes(post.getCurrentPostType?.())) return null;
+                const blockSettings=blockStore.getSettings();
+                if (!blockSettings.supportsLayout || blockSettings.disableLayoutStyles) return null;
+                const settings=post.getEditorSettings?.()||{};
+                const templateId=post.getCurrentTemplateId?.();
+                const template=templateId?select('core').getEditedEntityRecord('postType','wp_template',templateId):null;
+                let attributes=settings.postContentAttributes||null;
+                let rootPostContent=false;
+                if (templateId && settings.supportsTemplateMode) {
+                    if (!template) return null; // wait for the native template
+                    const blocks=Array.isArray(template.blocks)?template.blocks:
+                        typeof template.content==='string'&&root.wp.blocks?.parse?root.wp.blocks.parse(template.content):null;
+                    if (!blocks) return null;
+                    attributes=nativePostContent(blocks)||attributes;
+                    rootPostContent=blocks.some(block=>block.name==='core/post-content');
+                }
+                return nativePostLayout(attributes,rootPostContent);
+            },[props.clientId]);
+            const value=layout?nativePostRail(props.attributes,layout,props.wrapperProps?.style):null;
+            if (!value) return createElement(BlockListBlock,props);
+            return createElement(BlockListBlock,{...props,wrapperProps:{...props.wrapperProps,
+                style:{...props.wrapperProps?.style,maxWidth:value}}});
+        }
+        return function UIBMSPostRail(props) {
+            // Native rootClientId is empty at the root. Nested blocks keep
+            // their native layout, including local constrained Group widths.
+            if (props.rootClientId) return createElement(BlockListBlock,props);
+            return createElement(PostRailBlock,props);
         };
     });
 })(typeof window!=='undefined'?window:globalThis);

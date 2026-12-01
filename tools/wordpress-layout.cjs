@@ -3,7 +3,7 @@
 const path = require('node:path');
 const assert = require('node:assert/strict');
 
-module.exports = ({ root, src, read, serialize, theme }) => {
+module.exports = ({ root, src, read, serialize, theme, appearance }) => {
     const patterns = read(path.join(src, 'layouts/patterns.css'));
     const decl = (selector, property) => {
         const matches = [];
@@ -18,7 +18,18 @@ module.exports = ({ root, src, read, serialize, theme }) => {
     assert.ok(min, 'Review maintained intrinsic grid minimum');
     const gutter = decl(':where(.container)', 'padding-inline');
     const gap = decl('&:where(.stack:not(.grid, .flex, .cluster, .sidebar, .split))', 'gap');
-    theme.settings.layout.wideSize = decl(':where(.container)', 'max-inline-size');
+    // Content/wide/contained widths are independent WordPress theme inputs,
+    // not a redefinition of the framework's standalone container token.
+    assert.equal(theme.settings.layout.contentSize, '70ch');
+    assert.equal(theme.settings.layout.wideSize, '80rem');
+    assert.equal(theme.settings.custom.uibms.siteWidth, '90rem');
+    const maximum = 'var(--wp--custom--uibms--site-width, 100%)';
+    const modes = { fluid: ['100%', '0px'], contained: [maximum, '0px'], boxed: [maximum, 'var(--space)'] };
+    const profile = (selector, [max,gap]) => '@layer configuration{:where(' + selector + '){--_uibms-wp-shell-max:' + max + ';--_uibms-wp-shell-gap:' + gap + ';}}';
+    appearance['site-layout'] = { label: 'Website container', default: 'fluid', options: Object.fromEntries(Object.entries(modes).map(([key,value]) => [key, {
+        frontend: profile(':root', value),
+        editor: profile('.editor-styles-wrapper:not(.editor-styles-wrapper .editor-styles-wrapper)', value)
+    }])) };
     theme.styles.spacing.blockGap = gap;
     theme.styles.spacing.padding.left = gutter;
     theme.styles.spacing.padding.right = gutter;
@@ -43,8 +54,17 @@ module.exports = ({ root, src, read, serialize, theme }) => {
     ] });
 
     const editor = layout.clone();
-    const nodes = editor.nodes.slice();
+    // The iframe's native root container is the corresponding layout owner.
+    // Do not impose document-height flex on an ordinary post editing canvas.
+    editor.walkRules(rule => {
+        if (rule.selector === ':where(body)') rule.selector = ':scope';
+        else if (rule.selector === ':where(.wp-site-blocks)') rule.selector = ':where(.wp-site-blocks), .block-editor-block-list__layout.is-root-container:not(.alignwide, .alignleft, .alignright)';
+        else if (rule.selector === ':where(body.admin-bar)') rule.remove();
+    });
+    const registrations = editor.nodes.filter(n => n.type === 'atrule' && n.name === 'property');
+    const nodes = editor.nodes.filter(n => !registrations.includes(n));
     editor.removeAll();
+    editor.append(...registrations);
     editor.append({ name: 'scope', params: '(:where(.editor-styles-wrapper:not(.editor-styles-wrapper .editor-styles-wrapper)))', nodes });
     return { frontend: serialize(layout, true), editor: serialize(editor, true) };
 };

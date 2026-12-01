@@ -12,6 +12,10 @@ a CSS-only adapter, not a WordPress plugin or a new Gutenberg block library.
 
 See [WP-01 configuration contract](WP-01-CONFIGURATION.md) for the versioned single-option representation, native ownership, mode distinction, explicit migration, validation and rollback limits. WP-02 remains a separate batch. Existing factory appearance and theme geometry are unchanged.
 
+## WP-02 — Global layout architecture
+
+[WP-02 layout contract](WP-02-LAYOUT.md) records the approved permanent WordPress-specific interpretation of CLS-004, native layout ownership, independent content/wide/site widths, shell modes and verification requirements. Read it alongside the root architecture and handover before future WordPress work. No new public class is needed for this batch.
+
 ## Historical development phases
 
 See the [GEO-002 customization roadmap (batches 9–16)](ROADMAP.md).

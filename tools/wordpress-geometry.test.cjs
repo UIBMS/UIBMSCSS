@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname,'..');
-const {plan,length,nativeContext,actionPlan,hierarchy}=require(path.join(root,'extensions/wordpress/theme/geometry-editor.js'));
+const {plan,length,nativeContext,actionPlan,hierarchy,nativePostRail,nativePostLayout,nativePostContent}=require(path.join(root,'extensions/wordpress/theme/geometry-editor.js'));
 const schema=JSON.parse(fs.readFileSync(path.join(root,'extensions/wordpress/generated/uibms-reference/geometry.json'),'utf8'));
 const fixtures=JSON.parse(fs.readFileSync(path.join(root,'tests/wordpress-geometry-fixtures.json'),'utf8'));
 for(const f of fixtures) {
@@ -86,3 +86,21 @@ assert.equal(mediaText.plan['padding-inline-start'],undefined,'Media/Text grid d
 const mediaManual=hierarchy('core/media-text',{style:{...frameAttrs.style,spacing:{padding:0}}},layoutText,{},schema,frame.next);
 assert.equal(mediaManual.plan['--_uibms-wp-media-text-rail'],undefined,'native manual root spacing remains authoritative');
 console.log('Recursive owner depth, Cover and Media/Text content rails passed (JS).');
+
+const inheritedRail={type:'constrained'};
+assert.equal(nativePostRail({},inheritedRail),'var(--_uibms-wp-content-rail)');
+assert.equal(nativePostRail({align:'wide'},inheritedRail),'var(--_uibms-wp-wide-rail)');
+assert.equal(nativePostRail({style:{typography:{fontSize:'2rem'}}},inheritedRail),'var(--_uibms-wp-content-rail)');
+for(const attrs of [{align:'full'},{align:'left'},{align:'right'},{width:'40%'},{style:{dimensions:{width:'0px'}}},{style:{dimensions:{maxWidth:'30rem'}}},{style:{layout:{selfStretch:'fixed'}}}]) {
+    assert.equal(nativePostRail(attrs,inheritedRail),null);
+}
+for(const layout of [{type:'default'},{type:'constrained',contentSize:'20rem'},{type:'constrained',wideSize:'0px'}]) {
+    assert.equal(nativePostRail({},layout),null);
+}
+assert.equal(nativePostRail({},inheritedRail,{maxWidth:'22rem'}),null);
+assert.equal(nativePostRail({},inheritedRail,{maxInlineSize:'0px'}),null);
+assert.deepEqual(nativePostLayout(null),inheritedRail);
+assert.equal(nativePostLayout({layout:{type:'default'}},true),null);
+assert.deepEqual(nativePostLayout({layout:{type:'constrained',contentSize:'24rem'}},true),{type:'constrained',contentSize:'24rem'});
+assert.deepEqual(nativePostContent([{name:'core/group',innerBlocks:[{name:'core/post-content',attributes:{layout:{contentSize:'30ch'}}}]}]),{layout:{contentSize:'30ch'}});
+console.log('Native post-only inherited rail, local width/flow and explicit author overrides passed (JS).');

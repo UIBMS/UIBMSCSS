@@ -43,7 +43,8 @@ with sync_playwright() as p:
         page.locator("#wp-submit").click()
         page.wait_for_url("**/wp-admin/**")
         page.goto(settings)
-        assert page.locator("select[id^=uibms-appearance-]").count()==8
+        assert page.locator("select[id^=uibms-appearance-]").count()==9
+        expect(page.locator("#uibms-appearance-site-layout")).to_have_value("fluid")
         values={"theme":"dark","palette":"ocean","density":"spacious","shape":"organic","border":"strong","shadow":"subtle","typography":"editorial","effects":"none"}
         pick(page,values)
         page.screenshot(path="wordpress-reference-appearance.png",full_page=True)

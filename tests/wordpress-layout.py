@@ -39,7 +39,23 @@ def block(scope,id,selector,text,is_editor):
 def group(scope,id,text,is_editor):
     return block(scope,id,".wp-block-group",text,is_editor)
 
+# Measure relative units with the actual typography owner, not a fixed px
+# approximation of a character. This DOM probe is test-only and removed.
+def css_width(scope,value,editor=False):
+    owner=scope.locator(".editor-styles-wrapper" if editor else "body").first
+    return owner.evaluate("""(e,value)=>{
+        const probe=e.ownerDocument.createElement('span');
+        probe.style.cssText='position:absolute;visibility:hidden;display:block;max-inline-size:none;min-inline-size:0;padding:0;border:0;box-sizing:content-box;font:inherit;';
+        probe.style.inlineSize=value;
+        e.append(probe);
+        const width=probe.getBoundingClientRect().width;
+        probe.remove();
+        return width;
+    }""",value)
+
 def layout_rails(scope,content,wide,gutter,editor=False):
+    content=css_width(scope,content,editor) if isinstance(content,str) else content
+    wide=css_width(scope,wide,editor) if isinstance(wide,str) else wide
     a=group(scope,"normal-rail","Ordinary editorial rail.",editor)
     b=group(scope,"wide-rail","Wide editorial rail.",editor)
     f=group(scope,"full-rail","Full-width editorial section.",editor)
@@ -54,8 +70,9 @@ def layout_rails(scope,content,wide,gutter,editor=False):
     near(parent["left"],gutter,"root left gutter")
     near(parent["padRight"],gutter,"root right gutter")
     if not editor:
-        near(fr["x"],0,"full-width left edge")
-        near(fr["right"],ar["viewport"],"full-width right edge")
+        shell=metrics(scope.locator(".wp-site-blocks"))
+        near(fr["x"],shell["x"],"full-width owning shell left edge")
+        near(fr["right"],shell["right"],"full-width owning shell right edge")
         title=metrics(scope.locator("main > .wp-block-post-title").first)
         near(title["x"],ar["x"],"native main title shares editorial rail")
         near(title["width"],ar["width"],"native title rail width")
@@ -206,6 +223,12 @@ with sync_playwright() as p:
         editor.locator("#submit").click()
         editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
         expect(editor.locator("#uibms-appearance-density")).to_have_value(density)
+    def choose_site_layout(value):
+        editor.goto(appearance_url)
+        editor.locator("#uibms-appearance-site-layout").select_option(value)
+        editor.locator("#submit").click()
+        editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        expect(editor.locator("#uibms-appearance-site-layout")).to_have_value(value)
     def reload_views():
         front.goto(base+"/",wait_until="networkidle")
         editor.goto(edit,wait_until="domcontentloaded")
@@ -233,7 +256,68 @@ with sync_playwright() as p:
         record=global_styles_id(editor)
         original=read_styles(editor,record)
         try:
-            verify(672,1152,12,12,"Inherited compact layout")
+            verify("70ch","80rem",12,12,"Inherited compact layout")
+            # Keep all native content untouched while switching the shell.
+            # Prove an owning region, not a viewport-based breakout, at large
+            # and mobile widths. The post canvas must use the same max width.
+            editor.set_viewport_size({"width":1920,"height":900})
+            for value in ("fluid","contained","boxed"):
+                choose_site_layout(value)
+                for width in (1800,375):
+                    front.set_viewport_size({"width":width,"height":900})
+                    canvas=reload_views()
+                    shell=metrics(front.locator(".wp-site-blocks"))
+                    viewport=shell["viewport"]
+                    gap=12 if value=="boxed" else 0
+                    maximum=viewport if value=="fluid" else 90*shell["root"]
+                    expected=min(maximum,viewport-2*gap)
+                    near(shell["width"],expected,value+" native website shell width")
+                    near(shell["x"],(viewport-expected)/2,value+" centered website shell")
+                    layout_rails(front,"70ch","80rem",12)
+                    assert front.evaluate("()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2"),value
+                    root=canvas.locator(".is-root-container").first
+                    rm=metrics(root)
+                    parent_width=root.evaluate("e=>{const p=e.parentElement,c=getComputedStyle(p);return p.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)}")
+                    editor_expected=min(parent_width if value=="fluid" else 90*rm["root"],parent_width-2*gap)
+                    near(rm["width"],editor_expected,value+" native editor shell")
+                    layout_rails(canvas,"70ch","80rem",12,True)
+                print("PASS",value,"shell, full alignment in owning region, native editor and mobile",flush=True)
+            # A native custom setting can change the outer width without
+            # copying native Global Styles into the supplementary option.
+            editor.goto(edit,wait_until="domcontentloaded")
+            editor.wait_for_function("()=>!!wp?.apiFetch",timeout=90000)
+            custom_settings={**original.get("settings",{}),"custom":{"uibms":{"siteWidth":"76rem"}}}
+            save_styles(editor,record,original.get("styles",{}),custom_settings)
+            front.set_viewport_size({"width":1800,"height":900})
+            front.goto(base+"/",wait_until="networkidle")
+            near(metrics(front.locator(".wp-site-blocks"))["width"],76*16,"native custom site width")
+            layout_rails(front,"70ch","80rem",12)
+            save_styles(editor,record,original.get("styles",{}),original.get("settings",{}))
+            # A short native page has a footer at the shell's bottom, without
+            # a fixed/sticky footer or an imposed height on long sections.
+            short=editor.evaluate("""async ()=>wp.apiFetch({path:'/wp/v2/pages',method:'POST',
+                data:{title:'Short layout proof',status:'publish',content:wp.blocks.serialize([wp.blocks.createBlock('core/paragraph',{content:'Short native page.'})])}})""")
+            try:
+                for value in ("fluid","contained","boxed"):
+                    choose_site_layout(value)
+                    front.set_viewport_size({"width":1800,"height":900})
+                    front.goto(base+"/?page_id="+str(short["id"]),wait_until="networkidle")
+                    shell=metrics(front.locator(".wp-site-blocks"))
+                    footer=metrics(front.locator(".wp-site-blocks > footer"))
+                    near(shell["bottom"],900-(12 if value=="boxed" else 0),value+" short page shell bottom")
+                    near(footer["bottom"],shell["bottom"],value+" short-page footer bottom")
+                    assert front.locator("footer").first.evaluate("e=>!['fixed','sticky'].includes(getComputedStyle(e).position)")
+            finally:
+                editor.goto(edit,wait_until="domcontentloaded")
+                editor.wait_for_function("()=>!!wp?.apiFetch",timeout=90000)
+                editor.evaluate("id=>wp.apiFetch({path:'/wp/v2/pages/'+id+'?force=true',method:'DELETE'})",short["id"])
+                choose_site_layout("fluid")
+            editor.set_viewport_size({"width":1440,"height":900})
+            # Seed a non-default native rem value, then prove the ordinary
+            # Site Editor controls actually change it. 70ch is not a rem.
+            editor.goto(edit,wait_until="domcontentloaded")
+            editor.wait_for_function("()=>!!wp?.apiFetch",timeout=90000)
+            save_styles(editor,record,original.get("styles",{}),{**original.get("settings",{}),"layout":{"contentSize":"37rem","wideSize":"63rem"}})
             # Exercise the native Site Editor controls, not a separate form.
             editor.goto(site_editor,wait_until="domcontentloaded")
             editor.wait_for_function("()=>!!wp?.data?.select('core/preferences')&&!!wp?.apiFetch",timeout=90000)
@@ -291,9 +375,9 @@ with sync_playwright() as p:
             # Explicit values reset to the CURRENT profile, not a copied
             # historical value. Test saved global reset and native local gaps.
             save_styles(editor,record,{},original.get("settings",{}))
-            verify(672,1152,24,24,"Native reset to spacious profile",24)
+            verify("70ch","80rem",24,24,"Native reset to spacious profile",24)
             choose_density("compact")
-            canvas=verify(672,1152,12,12,"Native reset to compact profile")
+            canvas=verify("70ch","80rem",12,12,"Native reset to compact profile")
             assert editor.evaluate("""()=>{
                 const flat=bs=>bs.flatMap(b=>[b,...flat(b.innerBlocks||[])]);
                 const blocks=wp.data.select('core/block-editor').getBlocks();
@@ -306,6 +390,7 @@ with sync_playwright() as p:
             editor.wait_for_function("()=>!!wp?.apiFetch",timeout=90000)
             save_styles(editor,record,original.get("styles",{}),original.get("settings",{}))
             choose_density("compact")
+            choose_site_layout("fluid")
     except Exception:
         editor.screenshot(path="wordpress-reference-layout-failure-editor.png")
         front.screenshot(path="wordpress-reference-layout-failure-frontend.png",full_page=True)

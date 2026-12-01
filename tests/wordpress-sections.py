@@ -27,6 +27,15 @@ def box(loc):
     loc.wait_for(timeout=90000)
     return loc.evaluate(GEOMETRY)
 
+def content_width(page):
+    return page.locator("body").evaluate("""e=>{
+        const probe=e.ownerDocument.createElement('span');
+        probe.style.cssText='position:absolute;visibility:hidden;display:block;inline-size:70ch;max-inline-size:none;min-inline-size:0;padding:0;border:0;box-sizing:content-box;font:inherit;';
+        e.append(probe);
+        const width=probe.getBoundingClientRect().width;
+        probe.remove();
+        return width;
+    }""")
 def full(loc,label):
     m=box(loc)
     near(m["x"],0,label+" start")
@@ -81,7 +90,7 @@ with sync_playwright() as p:
         ordinary.wait_for(timeout=90000)
         front.goto(url,wait_until="networkidle")
         initial_rect=box(front.locator("#native-width-proof"))
-        near(initial_rect["width"],672,"ordinary native content width")
+        near(initial_rect["width"],min(content_width(front),initial_rect["parentWidth"]-initial_rect["parentPaddingLeft"]-initial_rect["parentPaddingRight"]),"ordinary native content width")
         def select_root(needle):
             return editor.evaluate("""text=>{
                 const b=wp.data.select('core/block-editor').getBlocks().find(b=>JSON.stringify(b).includes(text));
@@ -171,7 +180,7 @@ with sync_playwright() as p:
             outer=full(front.locator("#section-proof"),"section outer")
             text=box(front.locator("#section-proof > p"))
             assert front.locator("#section-proof").evaluate("e=>e.tagName==='SECTION'")
-            near(text["width"],min(672,outer["width"]-outer["paddingLeft"]-outer["paddingRight"]),"section inner editorial width")
+            near(text["width"],min(content_width(front),outer["width"]-outer["paddingLeft"]-outer["paddingRight"]),"section inner editorial width")
             edge=full(front.locator("#container-proof"),"unconstrained container")
             img=full(front.locator('#container-proof img[alt="Full-width native media"]'),"native full-width media")
             near(img["width"],edge["width"],"media fills its native container")

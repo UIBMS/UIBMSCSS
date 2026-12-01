@@ -24,7 +24,8 @@
       "dropCap": true
     },
     "layout": {
-      "contentSize": "42rem"
+      "contentSize": "70ch",
+      "wideSize": "80rem"
     },
     "spacing": {
       "blockGap": true,
@@ -34,10 +35,16 @@
         "rem",
         "%",
         "vw",
-        "vh"
+        "vh",
+        "ch"
       ]
     },
-    "useRootPaddingAwareAlignments": true
+    "useRootPaddingAwareAlignments": true,
+    "custom": {
+      "uibms": {
+        "siteWidth": "90rem"
+      }
+    }
   },
   "styles": {
     "color": {
