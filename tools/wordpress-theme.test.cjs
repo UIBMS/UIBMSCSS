@@ -496,3 +496,40 @@ assert.ok(read('geometry.php').includes("'contextBlocks' => array_keys( uibms_re
 assert.ok(read('geometry-editor.js').includes('new Set(config.contextBlocks||[])'));
 assert.ok(!read('geometry-editor.js').includes('blocks.registerBlockType'));
 console.log('Native layout context source and editor ownership boundaries passed.');
+
+/* WP-14: independently editable native pattern files; exact source and
+   asset boundaries. No new CSS, scripts, remote media or content model. */
+const sectionSource=path.join(root,'extensions/wordpress/theme/patterns');
+const sectionFiles=fs.readdirSync(sectionSource).filter(n=>/^section-.*\.php$/.test(n)).sort();
+assert.equal(sectionFiles.length,49);
+const sectionCategories=new Set(), sectionSlugs=new Set(), sectionBodies=new Set();
+for(const file of sectionFiles) {
+    const source=fs.readFileSync(path.join(sectionSource,file),'utf8');
+    assert.equal(read('patterns/'+file),source,file);
+    const slug=source.match(/^\s*\* Slug: (uibms-reference\/section-[a-z0-9-]+)$/m)?.[1];
+    const cat=source.match(/^\s*\* Categories: (uibms-sections-[a-z]+)$/m)?.[1];
+    assert.equal(slug,'uibms-reference/'+file.replace(/\.php$/,''));
+    assert.ok(cat&&!sectionSlugs.has(slug),file);
+    sectionSlugs.add(slug);sectionCategories.add(cat);
+    const body=source.split('?>').slice(1).join('?>');
+    assert.ok(body.includes('<!-- wp:group ')&&body.includes('<section class="wp-block-group alignfull"'),file);
+    assert.ok(!sectionBodies.has(body),'duplicate section composition '+file);sectionBodies.add(body);
+    assert.ok(!/https?:\/\/|<script\b|<style\b|<iframe\b|<form\b|wp:uibms\/|data-uibms-|templateLock|<!-- wp:block\s/.test(body),file);
+    assert.ok(source.includes("defined( 'ABSPATH' ) || exit;"),file);
+}
+assert.equal(sectionCategories.size,19);
+const library=read('section-library.php');
+for(const category of sectionCategories) assert.ok(library.includes("'"+category+"'"),category);
+assert.ok(library.includes('WP_Block_Patterns_Registry::get_instance()')&&library.includes('register_block_pattern_category'));
+assert.ok(!/wp_insert_post|update_option|wp_update_post|register_block_type\(|wp_enqueue_script|wp_enqueue_style/.test(library));
+assert.ok(read('functions.php').includes("'/section-library.php'"));
+for(const name of ['arch','orbit','horizon','grid']) {
+    const file='assets/patterns/study-'+name+'.svg';
+    const asset=read(file);
+    assert.equal(asset,fs.readFileSync(path.join(root,'extensions/wordpress/theme',file),'utf8'));
+    assert.match(asset,/<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="960" height="720" viewBox="0 0 960 720">/);
+    assert.ok(!/<script\b|<foreignObject\b|\son[a-z]+=|href=|url\(/i.test(asset),file);
+}
+assert.ok(read('patterns/section-blog-cards.php').includes("'/post-card-classic.php'"));
+assert.ok(read('patterns/section-blog-editorial.php').includes("'/post-card-compact.php'"));
+console.log('Native section pattern inventory, shared article composition and local asset boundaries passed.');
