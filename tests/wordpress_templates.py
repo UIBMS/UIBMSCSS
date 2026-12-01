@@ -39,6 +39,23 @@ def verify_templates(editor,front,base,post,engine):
     category=None
     original_reading=None
     reading_url=base+"/wp-admin/options-reading.php"
+    def set_reading(mode,home,posts):
+        editor.goto(reading_url)
+        # WordPress 6.9 uses radio name/value, not per-option HTML IDs.
+        # Use the real native controls and verify the submitted selection.
+        radio='input[type="radio"][name="show_on_front"]'
+        page_mode=editor.locator(radio+'[value="page"]')
+        page_mode.check()
+        editor.locator("#page_on_front").select_option(str(home))
+        editor.locator("#page_for_posts").select_option(str(posts))
+        target=editor.locator(radio+'[value="'+mode+'"]')
+        target.check()
+        editor.locator("#submit").click()
+        editor.wait_for_load_state("domcontentloaded")
+        expect(target).to_be_checked()
+        if mode=="page":
+            expect(editor.locator("#page_on_front")).to_have_value(str(home))
+            expect(editor.locator("#page_for_posts")).to_have_value(str(posts))
     try:
         # Native content is authored once, then independent assignments
         # are made using the native page REST property.
@@ -140,15 +157,6 @@ def verify_templates(editor,front,base,post,engine):
             front:document.querySelector('#page_on_front').value,
             posts:document.querySelector('#page_for_posts').value
         })""")
-        def set_reading(mode,home,posts):
-            editor.goto(reading_url)
-            # Select page mode temporarily to enable its actual controls.
-            editor.locator("#show_on_front_page").check()
-            editor.locator("#page_on_front").select_option(str(home))
-            editor.locator("#page_for_posts").select_option(str(posts))
-            editor.locator("#show_on_front_"+mode).check()
-            editor.locator("#submit").click()
-            editor.wait_for_load_state("domcontentloaded")
         set_reading("posts",original_reading["front"],original_reading["posts"])
         front.goto(base+"/",wait_until="networkidle")
         expect(front.locator("main .wp-block-post-title",has_text="WP08 Native Query Proof")).to_have_count(1,timeout=90000)
@@ -165,12 +173,7 @@ def verify_templates(editor,front,base,post,engine):
         print("PASS WP-08 page templates, custom assignment, native canvas, independent content, inherited query and Reading settings",engine,flush=True)
     finally:
         if original_reading:
-            editor.goto(reading_url)
-            editor.locator("#show_on_front_page").check()
-            editor.locator("#page_on_front").select_option(original_reading["front"])
-            editor.locator("#page_for_posts").select_option(original_reading["posts"])
-            editor.locator("#show_on_front_"+original_reading["mode"]).check()
-            editor.locator("#submit").click()
+            set_reading(original_reading["mode"],original_reading["front"],original_reading["posts"])
         reopen()
         for pid in created:
             api(page_path(pid)+"?force=true","DELETE")
