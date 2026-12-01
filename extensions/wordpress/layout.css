@@ -349,3 +349,46 @@
         margin-inline-end: 0;
     }
 }
+
+/* WP-11: the actual semantic article owns the native content rail and
+   wide/full alignment. Keep long technical content within its region. */
+:where(article.wp-block-group > .wp-block-post-content) :where(pre) {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+:where(main > nav.wp-block-group:has(> .wp-block-post-navigation-link)) > :where(.wp-block-post-navigation-link) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+:where(main > nav.wp-block-group:has(> .wp-block-post-navigation-link):not(:has(a[href])):not(.block-editor-block-list__block)) {
+    display: none;
+}
+
+/* Print treatment is limited to the native post template. Article body,
+   headings, metadata, media, links and author styles remain content-owned. */
+@media print {
+    body.single-post {
+        color-scheme: light;
+    }
+    body.single-post .wp-site-blocks:has(> main > article.wp-block-group) {
+        display: block;
+        max-inline-size: 100%;
+        min-block-size: 0;
+        margin: 0;
+    }
+    body.single-post .wp-site-blocks:has(> main > article.wp-block-group) > :is(header,footer).wp-block-template-part,
+    body.single-post main > :is(nav.wp-block-group,.wp-block-comments,.uibms-related-posts) {
+        display: none;
+    }
+    body.single-post main > article.wp-block-group :where(h1,h2,h3,h4,h5,h6) {
+        break-after: avoid;
+    }
+    body.single-post main > article.wp-block-group :where(figure,img) {
+        break-inside: avoid;
+    }
+    body.single-post main > article.wp-block-group :where(pre) {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        overflow: visible;
+    }
+}

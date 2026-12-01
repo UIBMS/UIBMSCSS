@@ -1,10 +1,15 @@
 <!-- wp:template-part {"slug":"header","tagName":"header","align":"full"} /-->
 <!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
 <main class="wp-block-group">
-<!-- wp:post-title {"level":1} /-->
-<!-- wp:post-date /-->
-<!-- wp:post-featured-image /-->
+<!-- wp:group {"tagName":"article","align":"full","layout":{"type":"constrained"}} -->
+<article class="wp-block-group alignfull">
+<!-- wp:pattern {"slug":"uibms-reference/single-post-heading"} /-->
+<!-- wp:post-featured-image {"align":"wide","sizeSlug":"full","scale":"contain"} /-->
 <!-- wp:post-content {"align":"full","layout":{"type":"constrained"}} /-->
+<!-- wp:post-terms {"term":"post_tag"} /-->
+</article>
+<!-- /wp:group -->
+<!-- wp:pattern {"slug":"uibms-reference/single-post-discussion"} /-->
 </main>
 <!-- /wp:group -->
 <!-- wp:template-part {"slug":"footer","tagName":"footer","align":"full"} /-->

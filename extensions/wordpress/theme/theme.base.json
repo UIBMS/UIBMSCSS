@@ -161,6 +161,13 @@
       "postTypes": [
         "page"
       ]
+    },
+    {
+      "name": "uibms-post-text",
+      "title": "Post — Text first",
+      "postTypes": [
+        "post"
+      ]
     }
   ]
 }

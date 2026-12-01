@@ -344,7 +344,8 @@ console.log('Reference theme generation, token parity, editor scope, appearance 
    native, and the zero gap is an editable local page-template choice. */
 assert.deepEqual(theme.customTemplates.map(t=>[t.name,t.postTypes]),[
     ['uibms-sections',['page']],['uibms-canvas',['page']],
-    ['uibms-full-width',['page']],['uibms-sidebar-start',['page']],['uibms-sidebar-end',['page']],['uibms-sidebar-dual',['page']]
+    ['uibms-full-width',['page']],['uibms-sidebar-start',['page']],['uibms-sidebar-end',['page']],['uibms-sidebar-dual',['page']],
+    ['uibms-post-text',['post']]
 ]);
 for(const slug of ['uibms-sections','uibms-canvas']){
     const markup=read('templates/'+slug+'.html');
@@ -437,3 +438,31 @@ assert.ok(archiveContainer,'archive container derived in maintained layout');
 const archiveGrid=typeValue(sidebarSource,'&:where(.grid:not(.flex, .stack, .cluster, .sidebar, .split))','grid-template-columns');
 assert.equal(archiveContainer.params,'uibms-archive-card (min-width: calc(2 * '+archiveGrid.match(/[0-9.]+rem/)[0]+'))');
 console.log('Native archive ownership, optional patterns, intrinsic grid and shared horizontal relationship passed.');
+
+/* WP-11: shared native editable components, not rewritten article content. */
+for(const name of ['single','uibms-post-text']){
+    const markup=read('templates/'+name+'.html');
+    assert.equal((markup.match(/<!-- wp:post-content /g)||[]).length,1,name);
+    assert.ok(markup.includes('"align":"full","layout":{"type":"constrained"}'));
+    assert.equal((markup.match(/<article /g)||[]).length,1,name);
+    assert.equal((markup.match(/wp:template-part /g)||[]).length,2,name);
+    for(const pattern of ['single-post-heading','single-post-discussion'])assert.ok(markup.includes('"slug":"uibms-reference/'+pattern+'"'));
+    assert.equal(markup.includes('wp:post-featured-image'),name==='single');
+    assert.ok(!markup.includes('single-post-related'));
+}
+assert.ok(read('templates/single.html').includes('<!-- wp:post-featured-image {"align":"wide","sizeSlug":"full","scale":"contain"} /-->'));
+for(const name of ['single-post-heading','single-post-discussion']){
+    const file='patterns/'+name+'.php';
+    assert.equal(read(file),fs.readFileSync(path.join(root,'extensions/wordpress/theme',file),'utf8'));
+}
+const editorialHeading=read('patterns/single-post-heading.php');
+assert.ok(editorialHeading.includes('wp:post-title {"level":1}')&&editorialHeading.includes('wp:post-terms {"term":"category"}'));
+assert.ok(editorialHeading.includes('wp:post-author-name')&&editorialHeading.includes('wp:post-date'));
+const editorialDiscussion=read('patterns/single-post-discussion.php');
+for(const block of ['post-navigation-link','comments-title','comment-template','comment-author-name','comment-date','comment-content','comment-reply-link','comments-pagination-numbers','post-comments-form'])assert.ok(editorialDiscussion.includes('<!-- wp:'+block),block);
+assert.ok(read('functions.php').includes("'/single-posts.php'"));
+const singlePosts=read('single-posts.php');
+assert.ok(singlePosts.includes('query_loop_block_query_vars')&&singlePosts.includes("get_registered( 'uibms-reference/post-card-classic' )"));
+assert.ok(!/wp_insert_post|update_option|wp_update_post|new WP_Query|pre_get_posts|template_include|register_block_type\(/.test(singlePosts));
+assert.ok(layoutNodes.some(n=>n.type==='atrule'&&n.name==='media'&&n.params==='print'&&n.toString().includes('body.single-post')));
+console.log('Native single-post template, reusable editorial components, related-query and print boundaries passed.');
