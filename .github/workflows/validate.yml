@@ -19,7 +19,7 @@ concurrency:
 jobs:
   scope:
     name: Classify validation impact
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       core: ${{ steps.scope.outputs.core }}
@@ -44,7 +44,7 @@ jobs:
     name: Reproduce distributions and build documentation
     needs: scope
     if: needs.scope.outputs.core == 'true' || needs.scope.outputs.site_suite != 'none'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       SITE_BASE: /UIBMSCSS/
@@ -112,7 +112,7 @@ jobs:
     name: Core CSS and table regression (${{ matrix.browser }})
     needs: [scope, build]
     if: needs.scope.outputs.core == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -149,7 +149,7 @@ jobs:
     name: Website and dashboard integration (${{ matrix.browser }})
     needs: [scope, build]
     if: needs.scope.outputs.site_suite != 'none'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       SITE_BASE: /UIBMSCSS/
@@ -177,7 +177,7 @@ jobs:
     name: UIBMS core validation gate
     if: ${{ always() }}
     needs: [scope, build, core, site]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4

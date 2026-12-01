@@ -4,13 +4,18 @@ import {appendFileSync,existsSync,readFileSync} from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 
+// CI-002: only reviewed leaf compositions and isolated feature test modules
+// may select the focused tier. Default/shared templates, executable theme
+// sources, styling, packaging, generic test helpers and unknown paths are full.
+const focusedWordPressPath = /^(?:extensions\/wordpress\/theme\/(?:parts\/(?:header-(?:centered|split|multilevel|vertical|minimal)|footer-(?:centered|columns))\.html|templates\/(?:home|archive|search|uibms-(?:canvas|sections|full-width|sidebar-start|sidebar-end|sidebar-dual))\.html)|tests\/wordpress_(?:header|footer|templates|post_cards)\.py)$/;
+
 export function classify(paths,event="pull_request"){
-  const full={core:true,site_suite:"full",wordpress:true};
+  const full={core:true,site_suite:"full",wordpress:true,wordpress_suite:"full"};
   if(event!=="pull_request"||!paths.length)return full;
-  const r={core:false,site_suite:"none",wordpress:false};
+  const r={core:false,site_suite:"none",wordpress:false,wordpress_suite:"none"};
   for(const p of paths){
     if(/^(?:README\.md|website\/README\.md|docs\/[^/]+\.md|extensions\/wordpress\/(?:README|ROADMAP|ACCEPTANCE|HANDOVER|WP-\d+[A-Z]?(?:-[A-Z0-9-]+)?)\.md)$/.test(p))continue;
-    if(/^extensions\/wordpress\/(?:theme\/.+|layout\.css|catalogue\.json|coverage\.json|geometry-ownership\.json)$/.test(p)||/^tools\/wordpress(?:-[a-z0-9-]+(?:\.test)?)?\.cjs$/.test(p)||/^tests\/wordpress(?:[._-].+)?$/.test(p)||p==="examples/wordpress.html"){r.wordpress=true;continue;}
+    if(/^extensions\/wordpress\/(?:theme\/.+|layout\.css|catalogue\.json|coverage\.json|geometry-ownership\.json)$/.test(p)||/^tools\/wordpress(?:-[a-z0-9-]+(?:\.test)?)?\.cjs$/.test(p)||/^tests\/wordpress(?:[._-].+)?$/.test(p)||p==="examples/wordpress.html"){r.wordpress=true;if(!focusedWordPressPath.test(p))r.wordpress_suite="full";else if(r.wordpress_suite==="none")r.wordpress_suite="focused";continue;}
     if(/^website\/(?:public\/assets\/(?:auth-demo|blog-demo|table-demo)\.[^/]+|src\/content\/(?:auth-demos|blog-demo|table-demo)\.mjs)$/.test(p)){if(r.site_suite==="none")r.site_suite="standalone";continue;}
     if(/^website\/(?:public|src\/(?:content|components|layouts|pages)|tests)\/.+$/.test(p)){r.site_suite="full";continue;}
     return full;
@@ -23,7 +28,10 @@ export function gate(scope,results,workflow){
   if(!["true","false"].includes(scope.core)||!["true","false"].includes(scope.wordpress)||!["none","standalone","full"].includes(scope.site_suite))throw Error("Missing or invalid impact outputs");
   let required;
   if(workflow==="core")required={build:scope.core==="true"||scope.site_suite!=="none",core:scope.core==="true",site:scope.site_suite!=="none"};
-  else if(workflow==="wordpress")required={package:scope.wordpress==="true",wordpress:scope.wordpress==="true","reference-theme":scope.wordpress==="true"};
+  else if(workflow==="wordpress"){
+    if(!["none","focused","full"].includes(scope.wordpress_suite)||(scope.wordpress==="true")!==(scope.wordpress_suite!=="none")||((scope.core==="true")&&scope.wordpress==="true"&&scope.wordpress_suite!=="full"))throw Error("Missing or inconsistent WordPress validation tier");
+    required={package:scope.wordpress==="true",wordpress:scope.wordpress==="true","reference-theme":scope.wordpress==="true"};
+  }
   else throw Error("Unknown workflow");
   for(const [job,selected] of Object.entries(required))if(results[job]!==(selected?"success":"skipped"))throw Error(`${job}: expected ${selected?"success":"skipped"}, got ${results[job]}`);
   return required;
@@ -76,7 +84,7 @@ function main(){
   if(process.argv[2]==="gate"){
     const needs=JSON.parse(process.env.CI_RESULTS||"{}");
     const results=Object.fromEntries(Object.entries(needs).map(([name,value])=>[name,value.result]));
-    const scope={core:process.env.CI_CORE,wordpress:process.env.CI_WORDPRESS,site_suite:process.env.CI_SITE_SUITE};
+    const scope={core:process.env.CI_CORE,wordpress:process.env.CI_WORDPRESS,site_suite:process.env.CI_SITE_SUITE,wordpress_suite:process.env.CI_WORDPRESS_SUITE};
     const selected=gate(scope,results,process.argv[3]);
     console.log("CI-001 gate passed",JSON.stringify(selected));
     if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,"CI-001 gate passed: "+JSON.stringify(selected)+"\n");

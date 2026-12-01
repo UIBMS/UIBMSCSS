@@ -257,14 +257,36 @@ const fixtures=[
 for(const [paths,expected,event] of fixtures)test("impact "+JSON.stringify(paths)+" "+(event||"pull_request"),()=>{
   const r=classify(paths,event);assert.deepEqual([r.core,r.site_suite,r.wordpress],expected);
 });
-const docs={core:"false",wordpress:"false",site_suite:"none"};
-const all={core:"true",wordpress:"true",site_suite:"full"};
+test("CI-002 focused tier is limited to reviewed isolated native features",()=>{
+  for(const path of ["extensions/wordpress/theme/parts/header-centered.html","extensions/wordpress/theme/parts/footer-columns.html","extensions/wordpress/theme/templates/uibms-sidebar-dual.html","extensions/wordpress/theme/templates/archive.html","tests/wordpress_header.py","tests/wordpress_footer.py","tests/wordpress_templates.py","tests/wordpress_post_cards.py"]){
+    const r=classify([path]);assert.equal(r.wordpress_suite,"focused");assert.equal(r.wordpress,true);assert.equal(r.core,false);
+  }
+  assert.equal(classify(["extensions/wordpress/theme/parts/header-split.html","extensions/wordpress/theme/templates/search.html","README.md"]).wordpress_suite,"focused");
+  assert.equal(classify(["website/src/content/blog-demo.mjs","tests/wordpress_footer.py"]).wordpress_suite,"focused");
+  for(const path of ["extensions/wordpress/theme/parts/header.html","extensions/wordpress/theme/parts/footer.html","extensions/wordpress/theme/parts/header-unknown.html","extensions/wordpress/theme/templates/index.html","extensions/wordpress/theme/templates/page.html","extensions/wordpress/theme/templates/new.html","extensions/wordpress/theme/patterns/post-card-classic.php","extensions/wordpress/theme/headers.php","extensions/wordpress/theme/functions.php","extensions/wordpress/theme/appearance.php","extensions/wordpress/theme/geometry-editor.js","extensions/wordpress/theme/theme.base.json","extensions/wordpress/layout.css","tests/wordpress-candidate.py","tests/wordpress_native.py","tests/wordpress-geometry-hierarchy.py","tests/wordpress-candidate-lifecycle.py","tools/wordpress-theme.cjs","tests/wordpress_unreviewed.py","src/elements/buttons.css",".github/scripts/ci-scope.mjs","unknown"]){
+    assert.equal(classify([path]).wordpress_suite,"full",path);
+    assert.equal(classify(["tests/wordpress_footer.py",path]).wordpress_suite,"full",path);
+    assert.equal(classify([path,"tests/wordpress_footer.py"]).wordpress_suite,"full",path);
+  }
+  assert.equal(classify(["README.md"]).wordpress_suite,"none");
+  assert.equal(classify(["website/src/pages/index.astro"]).wordpress_suite,"none");
+  assert.equal(classify([]).wordpress_suite,"full");
+  for(const event of ["schedule","workflow_dispatch","release","push"])assert.equal(classify(["tests/wordpress_footer.py"],event).wordpress_suite,"full",event);
+});
+const docs={core:"false",wordpress:"false",site_suite:"none",wordpress_suite:"none"};
+const all={core:"true",wordpress:"true",site_suite:"full",wordpress_suite:"full"};
 const coreGood={scope:"success",build:"success",core:"success",site:"success"};
 const wpGood={scope:"success",package:"success",wordpress:"success","reference-theme":"success"};
 test("gate requires all selected results and explicit skipped unselected jobs",()=>{
   gate(docs,{scope:"success",build:"skipped",core:"skipped",site:"skipped"},"core");
   gate(docs,{scope:"success",package:"skipped",wordpress:"skipped","reference-theme":"skipped"},"wordpress");
   gate(all,coreGood,"core");gate(all,wpGood,"wordpress");
+  const focused={core:"false",wordpress:"true",site_suite:"none",wordpress_suite:"focused"};
+  gate(focused,wpGood,"wordpress");
+  for(const invalid of ["none","unknown","",undefined])assert.throws(()=>gate({...focused,wordpress_suite:invalid},wpGood,"wordpress"));
+  assert.throws(()=>gate({...all,wordpress_suite:"focused"},wpGood,"wordpress"));
+  assert.throws(()=>gate({...docs,wordpress_suite:"focused"},{scope:"success",package:"skipped",wordpress:"skipped","reference-theme":"skipped"},"wordpress"));
+  for(const bad of ["skipped","failure","cancelled","",undefined])for(const job of ["scope","package","wordpress","reference-theme"])assert.throws(()=>gate(focused,{...wpGood,[job]:bad},"wordpress"));
   for(const bad of ["skipped","failure","cancelled","",undefined]){
     for(const job of ["scope","build","core","site"])assert.throws(()=>gate(all,{...coreGood,[job]:bad},"core"));
     for(const job of ["scope","package","wordpress","reference-theme"])assert.throws(()=>gate(all,{...wpGood,[job]:bad},"wordpress"));

@@ -1,5 +1,5 @@
 name: Setup test browser
-description: Install Playwright and reuse exact-version browser downloads; always install OS dependencies.
+description: Install pinned Playwright and reuse platform-specific browser downloads; always install OS dependencies.
 inputs:
   browser:
     description: Browser from the validation matrix
@@ -14,14 +14,15 @@ runs:
       id: playwright
       shell: bash
       run: |
-        python -m pip install playwright
+        python -m pip install playwright==1.65.2
         python -m pip show playwright
         echo "version=$(python -c 'from importlib.metadata import version; print(version("playwright"))')" >> "$GITHUB_OUTPUT"
+        echo "platform=$( . /etc/os-release; printf '%s-%s' "$ID" "$VERSION_ID")" >> "$GITHUB_OUTPUT"
     - name: Cache browser downloads
       uses: actions/cache@v4
       with:
         path: ~/.cache/ms-playwright
-        key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}-${{ inputs.browser }}
+        key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.platform }}-playwright-${{ steps.playwright.outputs.version }}-${{ inputs.browser }}
     - name: Install browser and native dependencies
       shell: bash
       env:
