@@ -528,6 +528,10 @@ IDs are stable positional identifiers in HANDOVER.md P1–P10; exact approved va
 
 [WP-03 typography and appearance contract](WP-03-APPEARANCE.md) documents the P2 default/ownership and contextual profile work (P8-18/19). WP-02 merged in PR #54. Preserve the pinned WP-00 matrix; classify new evidence after exact-head gates. The physical Material Engine and a native local-profile editing interface remain outstanding, not claimed implemented by contextual CSS probes.
 
+## WP-04 follow-up
+
+[WP-04 builder shell contract](WP-04-BUILDER.md) covers the initial P10 workspace, visual draft preview, native owners, explicit publication and security. WP-03 merged in PR #55. Liquid Silicone is owner-deferred; no material engine requirement in the current theme work. Keep the approved historical matrix pinned; verify new acceptance through exact-head CI before reclassification. Richer controls and history/import/export remain later batches.
+
 ## 8. Acceptance and next session
 
 - [x] Current main, open PR #51, root contributor rules/architecture reviewed; recursive tree contained no additional WordPress AGENTS.md.

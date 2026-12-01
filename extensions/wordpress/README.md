@@ -20,6 +20,10 @@ See [WP-01 configuration contract](WP-01-CONFIGURATION.md) for the versioned sin
 
 [WP-03 typography and appearance contract](WP-03-APPEARANCE.md) records the native font and typography defaults, existing profile ownership, optional contextual CSS coverage, and the outstanding physical material integration. WP-04 is separate. All source-derived geometry and the standalone distribution remain independent.
 
+## WP-04 — Unified Theme Builder
+
+[WP-04 builder shell contract](WP-04-BUILDER.md) records the native administration workspace, same-request validated visual homepage preview, draft/publish boundaries and outstanding shared controls. Liquid Silicone is owner-deferred for the WordPress theme. No independent engine changes. The former UIBMS Appearance menu is now UIBMS Theme Builder; its existing URL and option remain.
+
 ## Historical development phases
 
 See the [GEO-002 customization roadmap (batches 9–16)](ROADMAP.md).

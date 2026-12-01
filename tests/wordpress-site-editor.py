@@ -244,6 +244,12 @@ with sync_playwright() as p:
         editor.goto(appearance)
         nonce=editor.locator('input[name="_wpnonce"]').input_value()
         assert nonce
+        preview_nonce=editor.locator('input[name="uibms_builder_preview_nonce"]').input_value()
+        preview_url=editor.locator("#uibms-builder-preview-draft").get_attribute("formaction")
+        preview_revision=editor.locator('input[name="uibms_reference_appearance[_revision]"]').input_value()
+        preview_form={"uibms_builder_preview":"draft","uibms_builder_preview_nonce":preview_nonce,
+                      "uibms_reference_appearance[_form]":"1","uibms_reference_appearance[_revision]":preview_revision,
+                      "uibms_reference_appearance[density]":"spacious"}
         form={"option_page":"uibms_reference_appearance","action":"update","_wpnonce":"invalid",
               "uibms_reference_appearance[density]":"spacious"}
         assert context.request.post(base+"/wp-admin/options.php",form=form).status==403
@@ -252,8 +258,11 @@ with sync_playwright() as p:
         denial=limited.goto(appearance)
         assert denial and denial.status==403
         assert limited_context.request.post(base+"/wp-admin/options.php",form={**form,"_wpnonce":nonce}).status==403
+        assert limited_context.request.post(preview_url,form=preview_form).status==403
         limited.goto(edit,wait_until="domcontentloaded")
         ready(limited)
+        assert not limited.locator('link[id="uibms-reference-builder-css"]').count()
+        assert not limited.locator('script[id="uibms-reference-builder-js"]').count()
         assert limited.evaluate("()=>window.UIBMSReferenceGeometryConfig.nativePreview===null")
         rejected=limited.evaluate("""async id=>{
             try {await wp.apiFetch({path:'/wp/v2/global-styles/'+id,method:'POST',data:{styles:{}}});return false;}
