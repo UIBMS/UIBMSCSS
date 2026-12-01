@@ -56,19 +56,19 @@ function uibms_reference_header_catalogue() {
  * Include nested refs, but do not traverse unrelated referenced parts or
  * invent a header in a canvas/third-party composition.
  */
-function uibms_reference_header_references( $blocks, $parts, $theme ) {
+function uibms_reference_header_references( $blocks, $parts, $theme, $area = 'header' ) {
     $result = array();
     foreach ( $blocks as $block ) {
         if ( 'core/template-part' === ( $block['blockName'] ?? '' ) ) {
             $attrs = $block['attrs'] ?? array();
             $slug = $attrs['slug'] ?? '';
             if ( $theme === ( $attrs['theme'] ?? $theme ) &&
-                is_string( $slug ) && ( isset( $parts[ $slug ] ) || 'header' === ( $attrs['tagName'] ?? '' ) || 'header' === ( $attrs['area'] ?? '' ) ) ) {
+                is_string( $slug ) && ( isset( $parts[ $slug ] ) || $area === ( $attrs['tagName'] ?? '' ) || $area === ( $attrs['area'] ?? '' ) ) ) {
                 $result[] = $slug;
             }
         }
         if ( ! empty( $block['innerBlocks'] ) ) {
-            $result = array_merge( $result, uibms_reference_header_references( $block['innerBlocks'], $parts, $theme ) );
+            $result = array_merge( $result, uibms_reference_header_references( $block['innerBlocks'], $parts, $theme, $area ) );
         }
     }
     return $result;

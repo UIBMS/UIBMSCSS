@@ -149,6 +149,23 @@ for(const name of ['index','page','single','uibms-sections']) {
     assert.ok(read('templates/'+name+'.html').includes('"slug":"header","tagName":"header","align":"full"'));
 }
 assert.ok(!read('templates/uibms-canvas.html').includes('wp:template-part'));
+const footerParts=theme.templateParts.filter(p=>p.area==='footer');
+assert.deepEqual(footerParts.map(p=>p.name),['footer','footer-centered','footer-columns']);
+for(const part of footerParts) {
+    const file='parts/'+part.name+'.html',markup=read(file);
+    assert.equal(markup,fs.readFileSync(path.join(root,'extensions/wordpress/theme',file),'utf8'));
+    assert.ok(markup.includes('"className":"uibms-site-footer"'));
+    assert.ok(markup.includes('"align":"full"') && markup.includes('"align":"wide"'));
+    assert.equal((markup.match(/<!-- wp:site-title /g)||[]).length,1);
+    assert.equal((markup.match(/<!-- wp:paragraph -->/g)||[]).length,1);
+    assert.ok(!markup.includes('wp:navigation-link'));
+}
+for(const name of ['index','page','single','uibms-sections']) {
+    assert.ok(read('templates/'+name+'.html').includes('"slug":"footer","tagName":"footer","align":"full"'));
+}
+assert.ok(read('footers.php').includes("get_block_templates( array( 'area' => 'footer' ), 'wp_template_part' )"));
+assert.ok(!/wp_insert_post|update_option|wp_update_post/.test(read('footers.php')));
+assert.ok(read('functions.php').includes("'/footers.php'"));
 const drawerSource=postcss.parse(fs.readFileSync(path.join(root,'extensions/engines/components/drawer.css'),'utf8'));
 const drawer=drawerSource.nodes.find(n=>n.selector==='dialog.drawer');
 const nativeDrawer=layoutNodes.find(n=>n.selector==='.uibms-site-header .wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open');

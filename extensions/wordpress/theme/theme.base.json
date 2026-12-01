@@ -107,6 +107,16 @@
       "name": "footer",
       "title": "Footer",
       "area": "footer"
+    },
+    {
+      "name": "footer-centered",
+      "title": "Footer — Centered",
+      "area": "footer"
+    },
+    {
+      "name": "footer-columns",
+      "title": "Footer — Columns",
+      "area": "footer"
     }
   ],
   "customTemplates": [

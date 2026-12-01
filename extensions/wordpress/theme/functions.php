@@ -9,6 +9,7 @@ require_once __DIR__ . '/colors.php';
 require_once __DIR__ . '/geometry.php';
 require_once __DIR__ . '/sections.php';
 require_once __DIR__ . '/headers.php';
+require_once __DIR__ . '/footers.php';
 
 function uibms_reference_enqueue_css() {
     // enqueue_block_assets also reaches the parent editor document. Use
