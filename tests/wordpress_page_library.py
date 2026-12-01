@@ -59,18 +59,36 @@ def verify_page_library(editor,front,base,post,engine):
         for name,p in patterns.items():
             assert set(p["categories"])==set(expected[name]["categories"]),name
             assert p["block_types"]==["core/post-content"] and p["post_types"]==["page"],p
-            raw[name]=editor.evaluate("""([raw,anchors])=>{
+            raw[name]=editor.evaluate("""([name,raw,anchors])=>{
                 const flat=bs=>bs.flatMap(b=>[b,...flat(b.innerBlocks||[])]);
-                const blocks=wp.blocks.parse(raw),nodes=flat(blocks);
+                // A page must not duplicate the Page template's Post Title.
+                // The shared WP-09 card legitimately owns a linked article
+                // title inside a native, independent posts Query/Post Template.
+                const inspect=(bs,inPostsQuery=false,inPostTemplate=false)=>bs.flatMap(b=>{
+                    const attrs=b.attributes||{};
+                    const query=b.name==='core/query' ? attrs.query?.inherit===false&&attrs.query?.postType==='post' : inPostsQuery;
+                    const repeated=b.name==='core/query' ? false : b.name==='core/post-template' ? inPostsQuery : inPostTemplate;
+                    const title=b.name==='core/post-title';
+                    const problems=[];
+                    if(b.isValid===false)problems.push('invalid saved markup');
+                    if(!b.name.startsWith('core/')||b.name==='core/pattern'||b.name==='core/block'||attrs.ref||attrs.templateLock)problems.push('dependent or locked content');
+                    if(b.name==='core/heading'&&attrs.level===1)problems.push('duplicate H1');
+                    if(title&&(!inPostsQuery||!inPostTemplate||attrs.isLink!==true||![2,3].includes(attrs.level)))problems.push('unexpected page title or invalid repeating article heading');
+                    return [
+                        ...problems.map(reason=>({name:b.name,reason,level:attrs.level,query:inPostsQuery,repeating:inPostTemplate})),
+                        ...inspect(b.innerBlocks||[],query,repeated)
+                    ];
+                });
+                const blocks=wp.blocks.parse(raw);
                 if(blocks.length!==anchors.length||blocks.some((b,i)=>b.name!=='core/group'||b.attributes.tagName!=='section'||b.attributes.anchor!==anchors[i]))
-                    throw Error('Native section anchors do not match '+JSON.stringify(blocks.map(b=>b.attributes)));
-                if(nodes.some(b=>b.isValid===false||!b.name.startsWith('core/')||b.name==='core/pattern'||b.name==='core/block'||b.name==='core/post-title'||b.attributes.ref||b.attributes.templateLock||
-                    (b.name==='core/heading'&&b.attributes.level===1)))
-                    throw Error('Invalid, dependent or duplicate title content '+JSON.stringify(nodes.filter(b=>b.isValid===false).map(b=>b.name)));
+                    throw Error(name+': native section anchors do not match '+JSON.stringify(blocks.map(b=>b.attributes)));
+                const problems=inspect(blocks);
+                if(problems.length)throw Error(name+': invalid, dependent or duplicate title content '+JSON.stringify(problems));
                 const saved=wp.blocks.serialize(blocks);
-                if(flat(wp.blocks.parse(saved)).some(b=>b.isValid===false))throw Error('Invalid native serialization');
+                const reparsed=wp.blocks.parse(saved),after=inspect(reparsed);
+                if(after.length||flat(reparsed).length!==flat(blocks).length)throw Error(name+': invalid native serialization '+JSON.stringify(after));
                 return saved;
-            }""",[p["content"],expected[name]["anchors"]])
+            }""",[name,p["content"],expected[name]["anchors"]])
         # Every complete page is saved and rendered with the ordinary Page
         # template: no automatic template assignment or duplicate H1.
         front.on("request",request)
