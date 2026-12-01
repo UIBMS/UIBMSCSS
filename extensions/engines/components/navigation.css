@@ -113,7 +113,7 @@
             gap: calc(var(--space) * 0.25) calc(var(--space) * 0.5);
         }
 
-        nav:is(.nav-horizontal, .nav-mega) > :where(ul > li > details) {
+        nav:is(.nav-horizontal, .nav-mega) > :where(ul) > :where(li) > :where(details) {
             /* Native disclosure animations must not clip a floating panel. */
             &::details-content {
                 overflow: visible;
@@ -123,7 +123,7 @@
 
         /* A floating panel is a separate surface; the nav's width bounds
            the fallback placement. Native nested disclosures stay in-flow. */
-        nav:is(.nav-horizontal, .nav-mega) > :where(ul > li > details[open]) > :where(ul, .grid) {
+        nav:is(.nav-horizontal, .nav-mega) > :where(ul) > :where(li) > :where(details[open]) > :where(ul, .grid) {
             --_uibms-nav-panel-inset: var(--space);
             --_uibms-nav-panel-radius: min(calc(var(--radius) * 2), calc(var(--radius) + var(--_uibms-nav-panel-inset) + var(--border-width)));
             --_uibms-nav-panel-inner: max(0px, calc(var(--_uibms-nav-panel-radius) - var(--_uibms-nav-panel-inset) - var(--border-width)));
@@ -148,7 +148,7 @@
         /* Only the first/last rows share the floating list's inset corners.
            Preserve their own tangent rail and bound it by the actual outer
            edge. Unrelated nested rows remain independent. */
-        nav:is(.nav-horizontal, .nav-mega) > :where(ul > li > details[open] > ul) {
+        nav:is(.nav-horizontal, .nav-mega) > :where(ul) > :where(li) > :where(details[open]) > :where(ul) {
             & > :where(li) > :where(a),
             & > :where(li > details) > :where(summary) {
                 padding-inline: max(var(--_uibms-nav-row-padding), var(--_uibms-nav-row-radius), var(--_uibms-nav-panel-inner));
@@ -165,7 +165,7 @@
             }
         }
 
-        nav.nav-mega > :where(ul > li > details[open]) > :where(.grid) {
+        nav.nav-mega > :where(ul) > :where(li) > :where(details[open]) > :where(.grid) {
             inline-size: 100%;
             padding-inline: max(var(--_uibms-nav-panel-inset), calc(var(--_uibms-nav-panel-radius) - var(--border-width)));
         }
@@ -173,7 +173,7 @@
         /* Use native trigger anchoring when the complete capability exists.
            Otherwise the bounded logical-start fallback above remains usable. */
         @supports (anchor-scope: --uibms-navigation-trigger) and (position-area: block-end span-inline-end) and (position-try-fallbacks: flip-inline) {
-            nav.nav-horizontal > :where(ul > li > details) {
+            nav.nav-horizontal > :where(ul) > :where(li) > :where(details) {
                 anchor-scope: --uibms-navigation-trigger;
                 & > :where(summary) { anchor-name: --uibms-navigation-trigger; }
                 & > :where(ul) {
