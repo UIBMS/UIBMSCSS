@@ -58,7 +58,7 @@ module.exports = ({ root, src, read, serialize, theme, appearance }) => {
     // Do not impose document-height flex on an ordinary post editing canvas.
     editor.walkRules(rule => {
         if (rule.selector === ':where(body)') rule.selector = ':scope';
-        else if (rule.selector === ':where(.wp-site-blocks)') rule.selector = ':where(.wp-site-blocks, .is-root-container)';
+        else if (rule.selector === ':where(.wp-site-blocks)') rule.selector = ':where(.wp-site-blocks), .block-editor-block-list__layout.is-root-container:not(.alignwide, .alignleft, .alignright)';
         else if (rule.selector === ':where(body.admin-bar)') rule.remove();
     });
     const registrations = editor.nodes.filter(n => n.type === 'atrule' && n.name === 'property');

@@ -79,7 +79,7 @@ assert.ok(editorScope.params.includes('.editor-styles-wrapper'));
 const expectedLayout=layoutNodes.filter(n=>!properties.includes(n)).filter(n=>n.selector!==':where(body.admin-bar)').map(n=>{
     const c=n.clone();
     if(c.selector===':where(body)')c.selector=':scope';
-    else if(c.selector===':where(.wp-site-blocks)')c.selector=':where(.wp-site-blocks, .is-root-container)';
+    else if(c.selector===':where(.wp-site-blocks)')c.selector=':where(.wp-site-blocks), .block-editor-block-list__layout.is-root-container:not(.alignwide, .alignleft, .alignright)';
     return normalize(c);
 });
 assert.deepEqual(expectedLayout,editorScope.nodes.map(normalize));
