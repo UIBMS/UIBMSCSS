@@ -84,6 +84,23 @@ with sync_playwright() as p:
         verify("rollback")
         install(new,"0.0.4")
         verify("reupgrade")
+        # Upgrades and reads preserve legacy bytes. Explicit save migrates in
+        # place while leaving native styles, content and templates unchanged.
+        assert "_version" not in json.loads(saved["profile"]),saved["profile"]
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.locator("#uibms-mode-effects").select_option("automatic")
+        editor.locator("#submit").click()
+        editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        migrated=native_state()
+        assert all(migrated[key]==saved[key] for key in ("styles","page","template")),migrated
+        profile=json.loads(migrated["profile"])
+        assert profile["_version"]==1 and profile["density"]=="spacious" and profile["effects"]=="automatic",profile
+        saved=migrated
+        verify("versioned-save")
+        install(old,"0.0.2")
+        verify("versioned-rollback-read")
+        install(new,"0.0.4")
+        verify("versioned-reupgrade")
         # Restore the profile through the native settings UI; keep native
         # Global Styles and template/page settings independent.
         editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
@@ -91,7 +108,14 @@ with sync_playwright() as p:
         editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
         assert wp("post","get",record,"--field=post_content")==saved["styles"]
         assert wp("post","get",post,"--field=post_content")==saved["page"]
-        assert json.loads(wp("option","get","uibms_reference_appearance","--format=json"))["density"]=="compact"
+        after_reset=json.loads(wp("option","get","uibms_reference_appearance","--format=json"))
+        expected=dict(profile)
+        del expected["density"]
+        assert after_reset==expected,after_reset
+        assert editor.locator("#uibms-appearance-density").input_value()=="compact"
+        front.goto(base+"/",wait_until="networkidle")
+        assert front.locator("html").evaluate("e=>getComputedStyle(e).getPropertyValue('--space').trim()")=="0.75rem"
+        assert wp("post","get",template_id,"--field=post_content")==saved["template"]
         print("PASS clean ZIP install, prior ZIP upgrade, native theme switch, rollback, reupgrade, independent reset",flush=True)
     except Exception:
         front.screenshot(path="wordpress-reference-lifecycle-failure.png",full_page=True)

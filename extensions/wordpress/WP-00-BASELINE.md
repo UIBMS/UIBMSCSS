@@ -516,6 +516,10 @@ IDs are stable positional identifiers in HANDOVER.md P1–P10; exact approved va
 - Agree secure updates, versioned import/export, license packaging, conflict handling and genuine native gaps. No automatic demo import. WordPress.org edition deferred.
 - Actual installed candidate, required CI, screenshot review, physical Safari/mobile, keyboard/screen-reader/zoom/forced-colors/contrast and accessibility audit remain evidence gates. AAA target is not certification.
 
+## WP-01 follow-up
+
+[WP-01 configuration contract](WP-01-CONFIGURATION.md) records the approach and required proof for native ownership/mode/persistence of P1-16 and P10-06–10. The matrix remains the pinned WP-00 source assessment, not a live completion count. Reclassify only with exact-head passing evidence and retain future-batch gaps.
+
 ## 8. Acceptance and next session
 
 - [x] Current main, open PR #51, root contributor rules/architecture reviewed; recursive tree contained no additional WordPress AGENTS.md.

@@ -6,6 +6,8 @@ WP-00 documentation/audit merged in [PR #51](https://github.com/UIBMS/UIBMSCSS/p
 
 The owner approved all ten phases on 2026-12-01. [HANDOVER.md](HANDOVER.md) §5 is the complete approved specification; §7 contains the active WP-00–WP-19 dependency-driven sequence. [WP-00-BASELINE.md](WP-00-BASELINE.md) is the traceable baseline and gap/evidence register. The existing roadmap below is preserved as the historical legacy Batches 9–16 plan; Batches 17–18 and native Sections v0.0.3/recursive geometry v0.0.4 are accounted for in the WP-00 audit. Do not restart Batch 9, treat earlier pending statements as current, or change functional code before owner authorization of WP-01 following WP-00 validation. Root AGENTS.md and ARCHITECTURE.md remain authoritative. No production publication, generated artifact promotion, mandatory plugin or Animation Studio dependency authorized.
 
+WP-01 configuration foundation: [contract and evidence requirements](WP-01-CONFIGURATION.md). The existing supplementary option is versioned without creating another settings store. Native property ownership is unchanged; current candidate remains experimental. Do not start WP-02 until WP-01 passes its exact-head gates and is merged.
+
 ## Historical roadmap (legacy Batches 9–16)
 
 **Status:** proposed implementation plan for batches 9–16; no runtime changes in this document.  

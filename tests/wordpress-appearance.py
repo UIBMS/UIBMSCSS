@@ -1,9 +1,22 @@
 """Exercise the administrator form, saved selections and real public/editor CSS."""
 import os
+import json
+import pathlib
+import subprocess
 from playwright.sync_api import sync_playwright, expect
 base=os.environ["WP_BASE"]
 post=os.environ["WP_TEST_PAGE"]
 settings=base+"/wp-admin/themes.php?page=uibms-reference-appearance"
+subprocess.run(["php",str(pathlib.Path(__file__).with_name("wordpress-configuration.php"))],check=True)
+cli=pathlib.Path(os.environ["RUNNER_TEMP"])/"wp-cli.phar"
+def wp(*args):
+    return subprocess.check_output(["php",str(cli),"--path="+os.environ["WP_ROOT"],*map(str,args)],text=True).strip()
+def record():
+    return json.loads(wp("option","get","uibms_reference_appearance","--format=json"))
+def mode(page,key,value):
+    page.locator("#uibms-mode-"+key).select_option(value)
+    page.locator("#submit").click()
+    page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
 STYLE="""e => {
     const c=getComputedStyle(e);
     return Object.fromEntries(['colorScheme','--space','--radius','--font-family','--signature-time',
@@ -71,6 +84,38 @@ with sync_playwright() as p:
             expect(page.locator("#uibms-appearance-"+key)).to_have_value(value)
         front.goto(base+"/",wait_until="networkidle")
         assert front.locator("html").evaluate("e=>getComputedStyle(e).getPropertyValue('--radius').trim()")=="0.25rem"
+        assert record()=={"_version":1},record()
+        expect(page.locator("#uibms-mode-current-density")).to_contain_text("Inherit")
+        mode(page,"density","automatic")
+        assert record()=={"_version":1,"density":"automatic"},record()
+        expect(page.locator("#uibms-mode-current-density")).to_contain_text("Automatic")
+        expect(page.locator("#uibms-appearance-density")).to_have_value("compact")
+        mode(page,"shape","custom")
+        assert record()=={"_version":1,"density":"automatic","shape":"soft"},record()
+        expect(page.locator("#uibms-mode-current-shape")).to_contain_text("Custom")
+        page.locator("#submit").click()
+        page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        saved=record()
+        assert saved=={"_version":1,"density":"automatic","shape":"soft"},saved
+        nonce=page.locator('input[name="_wpnonce"]').input_value()
+        revision=page.locator('input[name="uibms_reference_appearance[_revision]"]').input_value()
+        form={"option_page":"uibms_reference_appearance","action":"update","_wpnonce":nonce,
+              "uibms_reference_appearance[_form]":"1","uibms_reference_appearance[_revision]":revision,
+              "uibms_reference_appearance[density]":"0"}
+        response=editor.request.post(base+"/wp-admin/options.php",form=form)
+        assert response.status<400 and record()==saved,(response.status,record())
+        page.goto(settings)
+        mode(page,"shape","inherit")
+        assert record()=={"_version":1,"density":"automatic"},record()
+        response=editor.request.post(base+"/wp-admin/options.php",form={**form,"uibms_reference_appearance[density]":"spacious"})
+        assert response.status<400 and record()=={"_version":1,"density":"automatic"},record()
+        page.goto(settings)
+        page.locator("button[name='uibms_reference_appearance[reset]']").click()
+        page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        assert record()=={"_version":1}
+        front.goto(base+"/",wait_until="networkidle")
+        assert front.locator("html").evaluate(STYLE)["--space"]=="0.75rem"
         print("Appearance settings: eight persisted profile choices, matching canvas/public defaults, local override, reset and admin isolation passed.")
+        print("WP-01 installed configuration: sparse persistence, automatic and explicit defaults, removal, invalid input and stale form rejection passed.",flush=True)
     finally:
         browser.close()
