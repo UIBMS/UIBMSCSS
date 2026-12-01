@@ -9,16 +9,32 @@ from playwright.sync_api import expect
 CLASSIC="uibms-reference/post-card-classic"
 COMPACT="uibms-reference/post-card-compact"
 CARD="main .wp-block-post-template > li > article.wp-block-group.card"
-GEOMETRY="""e=>{
+GEOMETRY=r"""e=>{
     const c=getComputedStyle(e),r=e.getBoundingClientRect();
     const probe=e.ownerDocument.createElement('span');
     probe.style.cssText='position:absolute;visibility:hidden;padding-inline-start:var(--space);';
     e.append(probe);
     const space=parseFloat(getComputedStyle(probe).paddingInlineStart);
+    probe.style.boxShadow='var(--shadow)';
+    const expectedShadow=getComputedStyle(probe).boxShadow;
     probe.remove();
+    // The None profile is a composable transparent, zero-size shadow,
+    // not necessarily the keyword "none". Compare the actual shared
+    // resolved shadow, its size and its alpha independently.
+    const shadow=c.boxShadow;
+    const color=shadow.match(/[a-z]+\([^)]*\)/i)?.[0];
+    const lengths=(color?shadow.replace(color,''):shadow).match(/-?(?:\d+(?:\.\d+)?|\.\d+)px/g)||[];
+    const canvas=e.ownerDocument.createElement('canvas');
+    canvas.width=canvas.height=1;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.clearRect(0,0,1,1);
+    if(color){ctx.fillStyle=color;ctx.fillRect(0,0,1,1);}
+    const shadowAlpha=ctx.getImageData(0,0,1,1).data[3];
     return {radius:parseFloat(c.borderTopLeftRadius),border:parseFloat(c.borderInlineStartWidth),
         rail:parseFloat(c.paddingInlineStart),end:parseFloat(c.paddingInlineEnd),
-        space,width:r.width,shadow:c.boxShadow};
+        space,width:r.width,shadow,expectedShadow,shadowAlpha,
+        shadowScale:parseFloat(c.getPropertyValue('--_uibms-shadow-scale')),
+        shadowLengths:lengths.map(parseFloat)};
 }"""
 
 def verify_post_cards(editor,front,base,post,engine):
@@ -108,9 +124,22 @@ def verify_post_cards(editor,front,base,post,engine):
                 check_fields(c,label,item["link"])
                 expect(c.locator(".wp-block-post-excerpt")).to_contain_text("Native WP09 excerpt")
                 assert not c.locator(".taxonomy-post_tag").count()
-                assert card_geometry(c)["shadow"]=="none"
+                s=card_geometry(c)
+                assert s["shadowScale"]==0 and s["shadow"]==s["expectedShadow"],s
+                assert s["shadowAlpha"]==0 and all(v==0 for v in s["shadowLengths"]),s
+                assert s["shadow"]=="none" or len(s["shadowLengths"])>=3,s
             pictured=card_for(posts[0]["title"]["rendered"])
             absent=card_for(posts[1]["title"]["rendered"])
+            # Positive control: elevation remains an independent contextual
+            # profile, not a hardcoded none or geometry change.
+            before=card_geometry(pictured)
+            pictured.evaluate("e=>e.dataset.shadow='strong'")
+            lifted=card_geometry(pictured)
+            assert lifted["shadowScale"]>0 and lifted["shadow"]==lifted["expectedShadow"],lifted
+            assert lifted["shadowAlpha"]>0 and any(v>0 for v in lifted["shadowLengths"]),lifted
+            for key in ("radius","border","rail","end","width"):
+                near(lifted[key],before[key],"shadow-independent "+key)
+            pictured.evaluate("e=>delete e.dataset.shadow")
             img=pictured.locator(".wp-block-post-featured-image img")
             expect(img).to_have_count(1)
             expect(img).to_have_attribute("alt","WP09 native featured image")

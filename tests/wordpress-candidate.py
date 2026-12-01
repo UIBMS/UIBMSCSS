@@ -101,7 +101,10 @@ with sync_playwright() as p:
         editor.locator("#user_login").fill(os.environ["WP_TEST_USER"])
         editor.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"])
         editor.locator("#wp-submit").click()
-        editor.wait_for_url("**/wp-admin/**")
+        # Require the authenticated admin redirect, without waiting on
+        # unrelated dashboard subresources. Editor readiness below still
+        # checks the actual authenticated native block APIs.
+        editor.wait_for_url("**/wp-admin/**",wait_until="domcontentloaded",timeout=90000)
         def reopen():
             editor.goto(edit,wait_until="domcontentloaded")
             editor.wait_for_function("()=>!!window.wp?.blocks?.getBlockType('core/comments-pagination') && !!wp.apiFetch && !!window.UIBMSReferenceGeometryConfig",timeout=90000)
