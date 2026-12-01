@@ -147,3 +147,30 @@ config_same( uibms_reference_color_roles( $palette, array('palette'=>array(
     array('slug'=>'uibms-dark-accent','color'=>'#225577')
 )) ), array('--color-accent'=>'light-dark(#225577,#225577)'), 'native swatch overrides custom baseline' );
 echo "WP-05 native color precedence on custom palette passed (PHP).\n";
+
+ // WP-13: the same source-derived context allowlist is used by the native
+ // schema, the conditional render filters and the bootstrapped editor.
+function get_template_directory() {
+    return __DIR__ . '/../extensions/wordpress/generated/uibms-reference';
+}
+require __DIR__ . '/../extensions/wordpress/theme/blocks.php';
+$owners = array(
+    'core/group' => 'wp-block-group', 'core/cover' => 'wp-block-cover',
+    'core/columns' => 'wp-block-columns', 'core/column' => 'wp-block-column',
+);
+config_same( uibms_reference_block_context_classes(), $owners, 'native context owners only' );
+$native_args = array( 'attributes' => array( 'anchor' => array( 'type' => 'string' ) ) );
+foreach ( array_keys( $owners ) as $owner ) {
+    $expected_args = $native_args;
+    $expected_args['attributes']['uibmsContext'] = array( 'type' => 'object' );
+    config_same( uibms_reference_block_context_schema( $native_args, $owner ), $expected_args, 'preserve native schema: ' . $owner );
+}
+foreach ( array( 'core/button', 'core/image', 'core/media-text', 'core/paragraph', 'example/block' ) as $owner ) {
+    config_same( uibms_reference_block_context_schema( $native_args, $owner ), $native_args, 'unsupported owner remains native: ' . $owner );
+}
+config_same( uibms_reference_block_context_attributes( array( 'density' => 'compact', 'shape' => 'rounded', 'palette' => 'ocean' ) ),
+    array( 'data-density' => 'compact', 'data-shape' => 'rounded', 'data-palette' => 'ocean' ), 'native context values' );
+config_same( uibms_reference_block_context_attributes( array( 'density' => 'invalid', 'shape' => array('sharp'), 'palette' => 'ocean" onclick="alert(1)', 'site-layout' => 'default', 'unknown' => 'value' ) ),
+    array(), 'untrusted context values are ignored' );
+config_same( uibms_reference_block_context_attributes( null ), array(), 'absence inherits' );
+echo "WP-13 exact native owner schema and profile allowlist passed (PHP).\n";

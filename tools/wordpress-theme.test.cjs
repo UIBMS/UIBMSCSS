@@ -487,3 +487,12 @@ assert.ok(nativeBlocks.includes('register_block_type_args')&&nativeBlocks.includ
 assert.ok(!/wp_insert_post|update_option|wp_update_post|register_block_type\(/.test(nativeBlocks));
 assert.ok(!read('geometry-editor.js').includes('blocks.getSaveContent.extraProps'));
 console.log('Native block configuration catalogue and source-derived context boundaries passed.');
+
+/* WP-13: no duplicate editor-side owner registry or saved content filter. */
+assert.ok(nativeBlocks.includes("function uibms_reference_block_context_classes()"));
+assert.ok(nativeBlocks.includes("add_filter( 'render_block_' . $uibms_context_block_name"));
+assert.ok(nativeBlocks.includes("$html->has_class( $class )"));
+assert.ok(read('geometry.php').includes("'contextBlocks' => array_keys( uibms_reference_block_context_classes() )"));
+assert.ok(read('geometry-editor.js').includes('new Set(config.contextBlocks||[])'));
+assert.ok(!read('geometry-editor.js').includes('blocks.registerBlockType'));
+console.log('Native layout context source and editor ownership boundaries passed.');

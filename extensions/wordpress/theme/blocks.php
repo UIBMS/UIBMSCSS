@@ -1,5 +1,5 @@
 <?php
-/** WP-12: native block configuration catalogue and local Group profiles.
+/** WP-12/13: native block configuration catalogue and local layout profiles.
  *  Native Global Styles, local style attributes and unsynced patterns own
  *  author settings. The existing UIBMS profile schema is the only
  *  vocabulary for the independently inherited contextual axes.
@@ -41,8 +41,21 @@ function uibms_reference_block_context_attributes( $context ) {
     return $out;
 }
 
+/** These existing native layout owners can contain independent appearance
+ * subtrees. Grid, Row and Stack are already Group variations. Keep the
+ * allowlist authoritative for the editor, rendering and geometry boundary.
+ */
+function uibms_reference_block_context_classes() {
+    return array(
+        'core/group'   => 'wp-block-group',
+        'core/cover'   => 'wp-block-cover',
+        'core/columns' => 'wp-block-columns',
+        'core/column'  => 'wp-block-column',
+    );
+}
+
 function uibms_reference_block_context_schema( $args, $name ) {
-    if ( 'core/group' === $name ) {
+    if ( isset( uibms_reference_block_context_classes()[ $name ] ) ) {
         // The server block definition is bootstrapped by WordPress in the
         // post and Site Editors. No custom saved block or save-markup filter.
         $args['attributes']['uibmsContext'] = array( 'type' => 'object' );
@@ -52,22 +65,28 @@ function uibms_reference_block_context_schema( $args, $name ) {
 add_filter( 'register_block_type_args', 'uibms_reference_block_context_schema', 10, 2 );
 
 function uibms_reference_render_block_context( $content, $block ) {
+    $class = uibms_reference_block_context_classes()[ $block['blockName'] ?? '' ] ?? null;
     $attributes = uibms_reference_block_context_attributes( $block['attrs']['uibmsContext'] ?? null );
-    if ( ! $attributes || '' === $content ) {
+    if ( ! $class || ! $attributes || '' === $content ) {
         return $content;
     }
     $html = new WP_HTML_Tag_Processor( $content );
-    if ( ! $html->next_tag( array( 'class_name' => 'wp-block-group' ) ) ) {
+    // Never apply an owner's context to a nested block if another filter
+    // removes or replaces the actual native outer wrapper.
+    if ( ! $html->next_tag() || ! $html->has_class( $class ) ) {
         return $content;
     }
     foreach ( $attributes as $name => $value ) {
-        // The explicitly authored native Group profile is the local owner.
+        // The explicitly authored native layout profile is the local owner.
         // Leave any existing native inline styles and other attributes intact.
         $html->set_attribute( $name, $value );
     }
     return $html->get_updated_html();
 }
-add_filter( 'render_block_core/group', 'uibms_reference_render_block_context', 10, 2 );
+foreach ( array_keys( uibms_reference_block_context_classes() ) as $uibms_context_block_name ) {
+    add_filter( 'render_block_' . $uibms_context_block_name, 'uibms_reference_render_block_context', 10, 2 );
+}
+unset( $uibms_context_block_name );
 
 /** Use the native registered block metadata and the maintained review
  *  catalogue. A coverage-plan level is not a successful visual test.
@@ -145,7 +164,7 @@ function uibms_reference_render_block_builder() {
         <h2 id="uibms-builder-blocks-title"><?php esc_html_e( 'Global block configuration', 'uibms-reference' ); ?></h2>
         <p><?php esc_html_e( 'Native Styles owns each block type’s global appearance. Open its Style Book preview, change the available native controls and Save there. The individual block editor owns local overrides; removing an authored value restores inheritance and automatic geometry. Explicit zero remains a real value.', 'uibms-reference' ); ?></p>
         <p><?php esc_html_e( 'Use native typography, colors, dimensions, spacing and supported units. Mathematical values are limited to what the native property and WordPress validation support; the automatic geometry adapter does not reinterpret arbitrary CSS. A Group stays neutral until styled. Use the existing Section and Full-width Container variations for layouts.', 'uibms-reference' ); ?></p>
-        <p><?php esc_html_e( 'Select a native Group in the editor and open UIBMS appearance context in its block settings to choose independent built-in profiles. Inherit removes a local choice. Descendants inherit those profiles unless overridden; explicit native styles remain authoritative. Site-layout and named custom site presets stay in the global appearance workspace.', 'uibms-reference' ); ?></p>
+        <p><?php esc_html_e( 'Select a native Group (including Row, Stack and Grid), Cover, Columns or individual Column in the editor and open UIBMS appearance context in its block settings to choose independent built-in profiles. Inherit removes a local choice. Descendants inherit those profiles unless overridden; explicit native styles remain authoritative. Site-layout and named custom site presets stay in the global appearance workspace.', 'uibms-reference' ); ?></p>
         <p><?php esc_html_e( 'For a reusable custom block preset, configure the native block and use Create pattern with Synced turned off. The saved pattern can be inserted as independently editable blocks. Native pattern management remains the only preset store for these compositions.', 'uibms-reference' ); ?></p>
         <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( uibms_reference_block_styles_url() ); ?>"><?php esc_html_e( 'Open native block styles and Style Book', 'uibms-reference' ); ?></a>
            <a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', '/pattern', admin_url( 'site-editor.php' ) ) ); ?>"><?php esc_html_e( 'Manage native block presets', 'uibms-reference' ); ?></a>

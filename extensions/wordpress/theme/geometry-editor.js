@@ -356,7 +356,7 @@
         if (rootPostContent && attributes) return null;
         return {type:'constrained'};
     }
-    // A native Group stores only selected values. The actual data-* API
+    // A native layout owner stores only selected values. The actual data-* API
     // remains the framework's existing allowlisted contextual vocabulary.
     function contextAttributes(context,profiles={}) {
         const attrs={};
@@ -372,6 +372,7 @@
     }
     const config=root.UIBMSReferenceGeometryConfig;
     if (!config||!root.wp?.hooks||!root.wp?.data||!root.wp?.element) return;
+    const contextOwners=new Set(config.contextBlocks||[]);
     const {createElement,useMemo}=root.wp.element;
     const {useSelect}=root.wp.data;
     root.wp.hooks.addFilter('editor.BlockListBlock','uibms/reference-geometry',BlockListBlock=>{
@@ -389,10 +390,10 @@
             },[props.name,props.clientId]);
             const context=useMemo(()=>nativeContext(config,record),[record]);
             const children=(blocks||[]).map(b=>({name:b.name,attrs:b.attributes}));
-            const localContext=props.name==='core/group'?contextAttributes(props.attributes?.uibmsContext,config.contextProfiles):{};
+            const localContext=contextOwners.has(props.name)?contextAttributes(props.attributes?.uibmsContext,config.contextProfiles):{};
             let inherited=null;
             for (const a of ancestors) {
-                if (a.name==='core/group'&&contextAttributes(a.attributes?.uibmsContext,config.contextProfiles)['data-shape']) inherited=null;
+                if (contextOwners.has(a.name)&&contextAttributes(a.attributes?.uibmsContext,config.contextProfiles)['data-shape']) inherited=null;
                 inherited=hierarchy(a.name,a.attributes||{},(a.innerBlocks||[]).map(c=>({name:c.name,attrs:c.attributes})),context.globals,config.schema,inherited).next;
             }
             if (localContext['data-shape']) inherited=null;
@@ -411,7 +412,7 @@
         };
     });
     // Native editor controls only. Saved HTML remains Gutenberg's original
-    // Group serialization; all selected axes live in its block comment.
+    // block serialization; all selected axes live in its block comment.
     const profiles=config.contextProfiles||{};
     const {InspectorControls}=root.wp.blockEditor||{};
     const {PanelBody,SelectControl}=root.wp.components||{};
@@ -419,7 +420,7 @@
     if (InspectorControls&&PanelBody&&SelectControl&&translate&&Object.keys(profiles).length) {
         root.wp.hooks.addFilter('editor.BlockEdit','uibms/reference-block-context',BlockEdit=>function ContextEdit(props) {
             const block=createElement(BlockEdit,props);
-            if (props.name!=='core/group'||!props.isSelected) return block;
+            if (!contextOwners.has(props.name)||!props.isSelected) return block;
             const selected=contextAttributes(props.attributes?.uibmsContext,profiles);
             const set=(axis,value)=>{
                 const next=Object.fromEntries(Object.entries(selected).map(([key,v])=>[key.slice(5),v]));
