@@ -109,6 +109,12 @@ module.exports = ({ root, src, read, serialize, theme, appearance }) => {
     const region=':where(.uibms-page-regions.is-layout-flex) > :where(.wp-block-group:not([style*="flex-basis"],[style*="flex-grow"]))';
     layout.append({selector:region+':where(:not(aside))',nodes:copyDecls(mainRegion,['flex','max-inline-size'])});
     layout.append({selector:region+':where(aside)',nodes:copyDecls(asideRegion,['flex'])});
+    // WP-10: a horizontal article requires two shared intrinsic tracks.
+    // The query is evaluated against the actual card content width, not
+    // the viewport or a new independently maintained breakpoint.
+    const archive = layout.nodes.find(n=>n.type==='atrule'&&n.name==='container'&&n.params==='uibms-archive-card (min-width: 0px)');
+    assert.ok(archive,'missing archive card container');
+    archive.params='uibms-archive-card (min-width: calc(2 * '+min[1].match(/[0-9.]+rem/)[0]+'))';
     const editor = layout.clone();
     // The iframe's native root container is the corresponding layout owner.
     // Do not impose document-height flex on an ordinary post editing canvas.

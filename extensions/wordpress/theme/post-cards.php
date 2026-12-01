@@ -50,7 +50,7 @@ function uibms_reference_render_post_card_builder() {
                 <?php endif; ?>
             <?php endforeach; ?>
         </ul>
-        <p class="description"><?php esc_html_e( 'The native template and pattern records are authoritative. Changes to a saved template apply wherever it is resolved; copying a card pattern does not change other saved cards. The final archive collection layouts and related-articles queries belong to later batches.', 'uibms-reference' ); ?></p>
+        <p class="description"><?php esc_html_e( 'The native template and pattern records are authoritative. Changes to a saved template apply wherever it is resolved; copying a card pattern does not change other saved cards. Collection layouts are edited in Blog archives; related-articles queries belong to the separate single-post batch.', 'uibms-reference' ); ?></p>
     </section>
     <?php
 }
