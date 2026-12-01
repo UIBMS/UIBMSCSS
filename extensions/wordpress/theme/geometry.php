@@ -233,6 +233,32 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
     // render_block_data; do not treat that native class as author CSS.
     $outline = 'core/button' === $name && is_string( $attrs['className'] ?? null ) &&
         preg_match( '/^is-style-outline(?: is-style-outline--[0-9]+)?$/D', $attrs['className'] );
+    // WP-09: the existing shared .card is a known native Group surface,
+    // not an arbitrary authored class or a new geometry owner scale.
+    // Only bridge native edited circular inputs into the source formula.
+    if ( 'core/group' === $name && 'card' === ( $attrs['className'] ?? '' ) &&
+        empty( $attrs['metadata']['bindings'] ) && ! empty( $schema['surfaceRadius'] ) ) {
+        $style = uibms_reference_geometry_merge( $globals['group'] ?? array(), $attrs['style'] ?? array() );
+        $native = $style['border'] ?? array();
+        if ( ! $native || isset( $style['spacing']['padding'] ) ) {
+            return array();
+        }
+        // The helper's solid/width defaults are the same token inputs
+        // used by the shared card. Its radius fallback is supplied by the
+        // source schema (twice the base radius), not the button radius.
+        $border = uibms_reference_geometry_border( $style, true );
+        if ( null === $border ) {
+            return array();
+        }
+        $radius = isset( $native['radius'] ) ? $border[0] : $schema['surfaceRadius'];
+        return array(
+            '--_uibms-wp-frame-radius' => $radius,
+            '--_uibms-wp-frame-border' => $border[1],
+            '--_uibms-wp-frame-inset' => $schema['surfaceInset'],
+            '--_uibms-surface-radius' => $radius,
+            '--_uibms-surface-inline-padding' => $schema['groupRail'],
+        );
+    }
     $qualification = $attrs;
     if ( $outline ) {
         unset( $qualification['className'] );

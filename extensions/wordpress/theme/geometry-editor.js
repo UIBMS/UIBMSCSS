@@ -93,6 +93,23 @@
     }
     function plan(name, attrs, children, globals, schema) {
         const outline=name==='core/button'&&typeof attrs.className==='string'&&/^is-style-outline(?: is-style-outline--[0-9]+)?$/.test(attrs.className);
+        // Same known native Group surface and validated native inputs as PHP.
+        if (name==='core/group'&&attrs.className==='card'&&
+            !Object.keys(attrs.metadata?.bindings||{}).length&&schema.surfaceRadius) {
+            const style=merge(globals.group,attrs.style);
+            const native=style.border||{};
+            if (!Object.keys(native).length||style.spacing?.padding!=null) return {};
+            const b=border(style,true);
+            if (!b) return {};
+            const radius=native.radius!=null?b[0]:schema.surfaceRadius;
+            return {
+                '--_uibms-wp-frame-radius':radius,
+                '--_uibms-wp-frame-border':b[1],
+                '--_uibms-wp-frame-inset':schema.surfaceInset,
+                '--_uibms-surface-radius':radius,
+                '--_uibms-surface-inline-padding':schema.groupRail
+            };
+        }
         if (!schema.version||!ordinary(outline?{...attrs,className:undefined}:attrs)) return {};
         const local=attrs.style||{};
         if (name==='core/search') {

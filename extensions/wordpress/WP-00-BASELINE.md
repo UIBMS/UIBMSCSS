@@ -548,6 +548,10 @@ IDs are stable positional identifiers in HANDOVER.md P1–P10; exact approved va
 
 [WP-08 native page template contract](WP-08-TEMPLATES.md) records the current native layouts, read-only catalogue, individual assignments, native Reading and template hierarchy. WP-07 merged in PR #59. Preserve historical requirement classifications; candidate evidence is verified separately.
 
+## WP-09 follow-up
+
+[WP-09 native Post Card contract](WP-09-POST-CARDS.md) records the Classic and Compact native patterns, editable repeating composition, native user presets, source-derived card rail and real archive/search and editor proof. WP-08 merged in PR #60. Preserve historical requirement classifications; candidate evidence is verified separately.
+
 ## 8. Acceptance and next session
 
 - [x] Current main, open PR #51, root contributor rules/architecture reviewed; recursive tree contained no additional WordPress AGENTS.md.

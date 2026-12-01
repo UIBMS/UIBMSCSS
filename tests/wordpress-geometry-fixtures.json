@@ -2203,5 +2203,133 @@
       "padding-inline-start": "$groupRail",
       "padding-inline-end": "$groupRail"
     }
+  },
+  {
+    "name": "WP-09 shared card default remains CSS owned",
+    "block": "core/group",
+    "attrs": {
+      "className": "card"
+    },
+    "expected": {}
+  },
+  {
+    "name": "WP-09 native local card circular border and tangent rail",
+    "block": "core/group",
+    "attrs": {
+      "className": "card",
+      "style": {
+        "border": {
+          "radius": "40px",
+          "width": "3px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "40px",
+      "--_uibms-wp-frame-border": "3px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "--_uibms-surface-radius": "40px",
+      "--_uibms-surface-inline-padding": "$groupRail"
+    }
+  },
+  {
+    "name": "WP-09 native card border-only edit keeps source radius",
+    "block": "core/group",
+    "attrs": {
+      "className": "card",
+      "style": {
+        "border": {
+          "width": "3px"
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "$surfaceRadius",
+      "--_uibms-wp-frame-border": "3px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "--_uibms-surface-radius": "$surfaceRadius",
+      "--_uibms-surface-inline-padding": "$groupRail"
+    }
+  },
+  {
+    "name": "WP-09 native card global radius with local explicit zero",
+    "block": "core/group",
+    "global": {
+      "group": {
+        "border": {
+          "radius": "48px",
+          "width": "2px",
+          "style": "solid"
+        }
+      }
+    },
+    "attrs": {
+      "className": "card",
+      "style": {
+        "border": {
+          "radius": 0,
+          "width": 0
+        }
+      }
+    },
+    "expected": {
+      "--_uibms-wp-frame-radius": "0px",
+      "--_uibms-wp-frame-border": "0px",
+      "--_uibms-wp-frame-inset": "$surfaceInset",
+      "--_uibms-surface-radius": "0px",
+      "--_uibms-surface-inline-padding": "$groupRail"
+    }
+  },
+  {
+    "name": "WP-09 manual card padding remains native",
+    "block": "core/group",
+    "attrs": {
+      "className": "card",
+      "style": {
+        "border": {
+          "radius": "40px",
+          "width": "3px",
+          "style": "solid"
+        },
+        "spacing": {
+          "padding": 0
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "WP-09 unsupported asymmetric card radius remains native",
+    "block": "core/group",
+    "attrs": {
+      "className": "card",
+      "style": {
+        "border": {
+          "radius": {
+            "topLeft": "8px",
+            "topRight": "16px"
+          },
+          "width": "3px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {}
+  },
+  {
+    "name": "WP-09 independent arbitrary class remains native",
+    "block": "core/group",
+    "attrs": {
+      "className": "card custom-surface",
+      "style": {
+        "border": {
+          "radius": "40px",
+          "width": "3px",
+          "style": "solid"
+        }
+      }
+    },
+    "expected": {}
   }
 ]

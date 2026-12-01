@@ -391,6 +391,7 @@ function uibms_reference_render_appearance() {
                     <p><a href="#uibms-builder-header"><?php esc_html_e( 'Header and navigation', 'uibms-reference' ); ?></a></p>
                     <p><a href="#uibms-builder-footer"><?php esc_html_e( 'Footer', 'uibms-reference' ); ?></a></p>
                     <p><a href="#uibms-builder-templates"><?php esc_html_e( 'Page templates', 'uibms-reference' ); ?></a></p>
+                    <p><a href="#uibms-builder-post-cards"><?php esc_html_e( 'Post cards', 'uibms-reference' ); ?></a></p>
                     <h2><?php esc_html_e( 'Native Site Editor', 'uibms-reference' ); ?></h2>
                     <p class="description"><?php esc_html_e( 'Opens in a separate tab. Dedicated builders follow in later batches.', 'uibms-reference' ); ?></p>
                     <ul>
@@ -450,6 +451,7 @@ function uibms_reference_render_appearance() {
                 <?php uibms_reference_render_header_builder(); ?>
                 <?php uibms_reference_render_footer_builder(); ?>
                 <?php uibms_reference_render_template_builder(); ?>
+                <?php uibms_reference_render_post_card_builder(); ?>
                 <section id="uibms-builder-system" aria-labelledby="uibms-builder-system-title">
                     <h2 id="uibms-builder-system-title"><?php esc_html_e( 'System', 'uibms-reference' ); ?></h2>
                     <p><?php esc_html_e( 'Configuration schemas: 1 (built-in profiles) and 2 (named presets). Native WordPress block theme. No mandatory plugin or external font request by default.', 'uibms-reference' ); ?></p>
