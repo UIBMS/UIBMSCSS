@@ -126,23 +126,23 @@
 }
 
 /* Native reusable part and assignment list: no replicated page-builder UI. */
-#uibms-theme-builder :is(.uibms-builder-header-catalogue, .uibms-builder-footer-catalogue) {
+#uibms-theme-builder :is(.uibms-builder-header-catalogue, .uibms-builder-footer-catalogue, .uibms-builder-template-catalogue) {
     display: grid;
     gap: 1em;
     margin-block: 1em;
 }
-#uibms-theme-builder :is(.uibms-builder-header-catalogue, .uibms-builder-footer-catalogue) > li {
+#uibms-theme-builder :is(.uibms-builder-header-catalogue, .uibms-builder-footer-catalogue, .uibms-builder-template-catalogue) > li {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: .5em;
     margin: 0;
 }
-#uibms-theme-builder :is(.uibms-builder-header-catalogue, .uibms-builder-footer-catalogue) > li > .description {
+#uibms-theme-builder :is(.uibms-builder-header-catalogue, .uibms-builder-footer-catalogue, .uibms-builder-template-catalogue) > li > .description {
     flex: 1 1 12ch;
     min-inline-size: 0;
 }
-#uibms-theme-builder :is(.uibms-builder-header-catalogue, .uibms-builder-footer-catalogue) .button {
+#uibms-theme-builder :is(.uibms-builder-header-catalogue, .uibms-builder-footer-catalogue, .uibms-builder-template-catalogue) .button {
     max-inline-size: 100%;
     white-space: normal;
 }

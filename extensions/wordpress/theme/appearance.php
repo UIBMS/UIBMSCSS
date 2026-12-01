@@ -364,7 +364,6 @@ function uibms_reference_render_appearance() {
     // Keep unsaved profile form fields in this tab when editing native data.
     $native = array(
         __( 'Navigation', 'uibms-reference' ) => '/navigation',
-        __( 'Page templates', 'uibms-reference' ) => '/template',
         __( 'Blog archives', 'uibms-reference' ) => '/template',
         __( 'Single posts', 'uibms-reference' ) => '/template',
         __( 'Blocks', 'uibms-reference' ) => '/styles',
@@ -391,6 +390,7 @@ function uibms_reference_render_appearance() {
                 <?php if ( $can_native ) : ?>
                     <p><a href="#uibms-builder-header"><?php esc_html_e( 'Header and navigation', 'uibms-reference' ); ?></a></p>
                     <p><a href="#uibms-builder-footer"><?php esc_html_e( 'Footer', 'uibms-reference' ); ?></a></p>
+                    <p><a href="#uibms-builder-templates"><?php esc_html_e( 'Page templates', 'uibms-reference' ); ?></a></p>
                     <h2><?php esc_html_e( 'Native Site Editor', 'uibms-reference' ); ?></h2>
                     <p class="description"><?php esc_html_e( 'Opens in a separate tab. Dedicated builders follow in later batches.', 'uibms-reference' ); ?></p>
                     <ul>
@@ -449,6 +449,7 @@ function uibms_reference_render_appearance() {
                 <?php endif; ?>
                 <?php uibms_reference_render_header_builder(); ?>
                 <?php uibms_reference_render_footer_builder(); ?>
+                <?php uibms_reference_render_template_builder(); ?>
                 <section id="uibms-builder-system" aria-labelledby="uibms-builder-system-title">
                     <h2 id="uibms-builder-system-title"><?php esc_html_e( 'System', 'uibms-reference' ); ?></h2>
                     <p><?php esc_html_e( 'Configuration schemas: 1 (built-in profiles) and 2 (named presets). Native WordPress block theme. No mandatory plugin or external font request by default.', 'uibms-reference' ); ?></p>

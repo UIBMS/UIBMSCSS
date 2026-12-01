@@ -133,6 +133,34 @@
       "postTypes": [
         "page"
       ]
+    },
+    {
+      "name": "uibms-full-width",
+      "title": "Full-width Page",
+      "postTypes": [
+        "page"
+      ]
+    },
+    {
+      "name": "uibms-sidebar-start",
+      "title": "Sidebar — Start",
+      "postTypes": [
+        "page"
+      ]
+    },
+    {
+      "name": "uibms-sidebar-end",
+      "title": "Sidebar — End",
+      "postTypes": [
+        "page"
+      ]
+    },
+    {
+      "name": "uibms-sidebar-dual",
+      "title": "Sidebars — Both",
+      "postTypes": [
+        "page"
+      ]
     }
   ]
 }

@@ -98,6 +98,17 @@ module.exports = ({ root, src, read, serialize, theme, appearance }) => {
     assert.ok(mega,'missing native mega panel');
     mega.append({prop:'grid-template-columns',value:grid});
 
+    // WP-08: project the existing intrinsic Sidebar relationship onto
+    // native semantic regions. The owning Group remains native flex;
+    // a logical aside can be first, last or on both sides. Explicit
+    // authored flex sizing and local gap remain the native inputs.
+    const sidebar = sharedRule(patterns,'&:where(.sidebar:not(.grid, .flex, .stack, .cluster, .split))');
+    const mainRegion = sidebar.nodes.find(n=>n.type==='rule'&&n.selector==='& > *');
+    const asideRegion = sidebar.nodes.find(n=>n.type==='rule'&&n.selector==='& > :where(:first-child)');
+    assert.ok(mainRegion&&asideRegion,'Review maintained Sidebar flex relationship');
+    const region=':where(.uibms-page-regions.is-layout-flex) > :where(.wp-block-group:not([style*="flex-basis"],[style*="flex-grow"]))';
+    layout.append({selector:region+':where(:not(aside))',nodes:copyDecls(mainRegion,['flex','max-inline-size'])});
+    layout.append({selector:region+':where(aside)',nodes:copyDecls(asideRegion,['flex'])});
     const editor = layout.clone();
     // The iframe's native root container is the corresponding layout owner.
     // Do not impose document-height flex on an ordinary post editing canvas.

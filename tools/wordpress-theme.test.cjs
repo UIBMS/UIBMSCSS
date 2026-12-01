@@ -343,7 +343,8 @@ console.log('Reference theme generation, token parity, editor scope, appearance 
    One native post-content owner; section alignment and inner width remain
    native, and the zero gap is an editable local page-template choice. */
 assert.deepEqual(theme.customTemplates.map(t=>[t.name,t.postTypes]),[
-    ['uibms-sections',['page']],['uibms-canvas',['page']]
+    ['uibms-sections',['page']],['uibms-canvas',['page']],
+    ['uibms-full-width',['page']],['uibms-sidebar-start',['page']],['uibms-sidebar-end',['page']],['uibms-sidebar-dual',['page']]
 ]);
 for(const slug of ['uibms-sections','uibms-canvas']){
     const markup=read('templates/'+slug+'.html');
@@ -358,3 +359,28 @@ assert.ok(read('templates/page.html').includes('wp:post-title'),'ordinary page t
 assert.ok(read('sections.php').includes("add_filter( 'get_block_type_variations'"));
 assert.ok(!read('sections.php').includes('register_block_type('),'native variations must not require a separate saved block');
 console.log('Native full-width page templates and Group variation boundaries passed.');
+
+/* WP-08: retain native resolution and the native page-content owner. */
+for(const name of ['uibms-full-width','uibms-sidebar-start','uibms-sidebar-end','uibms-sidebar-dual','home','archive','search','404']){
+    const file='templates/'+name+'.html',markup=read(file);
+    assert.equal(markup,fs.readFileSync(path.join(root,'extensions/wordpress/theme',file),'utf8'));
+    assert.equal((markup.match(/wp:template-part /g)||[]).length,2,name);
+    assert.equal((markup.match(/<main /g)||[]).length,1,name);
+    if(name.startsWith('uibms-')){
+        assert.equal((markup.match(/wp:post-content /g)||[]).length,1,name);
+        assert.equal((markup.match(/wp:post-title /g)||[]).length,1,name);
+        assert.equal((markup.match(/<aside /g)||[]).length,name.endsWith('dual')?2:name.includes('sidebar')?1:0,name);
+    }
+    if(['home','archive','search'].includes(name))assert.ok(markup.includes('"inherit":true'),name);
+}
+assert.ok(!fs.existsSync(path.join(dir,'templates/front-page.html')),'native Reading selection must not be overridden');
+assert.ok(read('templates.php').includes("get_block_templates( array(), 'wp_template' )"));
+assert.ok(!/wp_insert_post|update_option|wp_update_post|template_include/.test(read('templates.php')));
+assert.ok(read('functions.php').includes("'/templates.php'"));
+const sidebarSource=source('layouts/patterns.css');
+const sidebarPattern=sidebarSource.nodes[0].nodes[0].nodes.find(n=>n.selector==='&:where(.sidebar:not(.grid, .flex, .stack, .cluster, .split))');
+assert.ok(sidebarPattern);
+const projectedRegion=layoutNodes.find(n=>n.selector.includes('.uibms-page-regions.is-layout-flex')&&n.selector.endsWith(':where(:not(aside))'));
+const projectedAside=layoutNodes.find(n=>n.selector.includes('.uibms-page-regions.is-layout-flex')&&n.selector.endsWith(':where(aside)'));
+assert.equal(projectedRegion.nodes.find(n=>n.prop==='flex').value,sidebarPattern.nodes.find(n=>n.selector==='& > *').nodes.find(n=>n.prop==='flex').value);
+assert.equal(projectedAside.nodes.find(n=>n.prop==='flex').value,sidebarPattern.nodes.find(n=>n.selector==='& > :where(:first-child)').nodes.find(n=>n.prop==='flex').value);
