@@ -28,6 +28,10 @@ See [WP-01 configuration contract](WP-01-CONFIGURATION.md) for the versioned sin
 
 [WP-05 controls and preset contract](WP-05-CONTROLS.md) documents named supplementary density/shape/border/shadow/palette presets, native ownership, validation, ordering, selection and reset boundaries. The existing Theme Builder form and option are reused. Liquid Silicone remains deferred.
 
+## WP-06 — Header and navigation builder
+
+[WP-06 native header contract](WP-06-HEADER.md) documents the actual reusable header parts, visual editing and native assignments, shared Navigation records, native docked drawer and optional header placement/mega style. The unified workspace reads the native catalogue; no secondary template or menu store.
+
 ## Historical development phases
 
 See the [GEO-002 customization roadmap (batches 9–16)](ROADMAP.md).

@@ -126,3 +126,176 @@
 :where(.wp-block-navigation-item__content, .wp-block-site-title a) {
     overflow-wrap: anywhere;
 }
+
+
+/* WP-06: the existing native outer Group is the header owner. Its rows
+   are ordinary alignwide Groups; WordPress owns their widths and gaps.
+   Native padding, borders, colors, heights and alignment remain overridable.
+   Only unstyled, genuinely empty frontend rows collapse. */
+:where(.uibms-site-header) {
+    padding-block: var(--space);
+    min-inline-size: 0;
+}
+:where(.uibms-site-header) > :where(.wp-block-group.is-layout-flex:not(:has(> *)):not([style],.has-background)) {
+    display: none;
+}
+
+/* Optional placement uses the actual template-part landmark, not a sticky
+   child trapped inside that landmark. An authored native Group style is
+   the qualification; default headers remain in normal flow. */
+.wp-site-blocks > header.wp-block-template-part:has(> .uibms-site-header.is-style-uibms-header-sticky) {
+    position: sticky;
+    inset-block-start: var(--_uibms-wp-admin-offset,0px);
+    z-index: 10;
+}
+:where(.uibms-site-header.is-style-uibms-header-sticky:not(.has-background)) {
+    background-color: var(--color-background);
+}
+:where(.wp-site-blocks:has(> header.wp-block-template-part > .uibms-site-header.is-style-uibms-header-transparent)) {
+    position: relative;
+}
+.wp-site-blocks > header.wp-block-template-part:has(> .uibms-site-header.is-style-uibms-header-transparent) {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    margin-inline: 0;
+    z-index: 10;
+}
+:where(.uibms-site-header.is-style-uibms-header-transparent:not(.has-background)) {
+    background-color: transparent;
+}
+
+/* WordPress keeps visibility, aria state, focus, menu links, submenus and
+   Interactivity API handlers. Apply only owned header geometry. */
+.uibms-site-header .wp-block-navigation :is(.wp-block-navigation__responsive-container-open,.wp-block-navigation__responsive-container-close) {
+    box-sizing: border-box;
+    min-inline-size: var(--target-size);
+    min-block-size: var(--target-size);
+    align-items: center;
+    justify-content: center;
+}
+.uibms-site-header .wp-block-navigation .wp-block-navigation-item > .wp-block-navigation__submenu-icon {
+    box-sizing: border-box;
+    min-inline-size: var(--target-size);
+    min-block-size: var(--target-size);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.uibms-site-header .wp-block-navigation .wp-block-navigation-item > .wp-block-navigation__submenu-icon svg {
+    inline-size: 1em;
+    block-size: 1em;
+    margin: 0;
+}
+.uibms-site-header .wp-block-navigation .wp-block-navigation-item > .wp-block-navigation-item__content:not(.wp-element-button) {
+    display: flex;
+    align-items: center;
+}
+.uibms-site-header .wp-block-navigation .wp-block-navigation-item > a[aria-current="page"]:not(.has-background,.wp-element-button) {
+    background-color: var(--color-surface-subtle);
+    font-weight: 650;
+    text-decoration: underline;
+}
+
+/* Native menu overlay becomes a docked side drawer, retaining the single
+   responsive-container and the core modal lifecycle. Shared Drawer tokens
+   and bounds are projected by tools/wordpress-layout.cjs from their source.
+   Suppress core's translate animation: it would make a fixed scrim relative
+   to the transformed drawer instead of the viewport. */
+.uibms-site-header .wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open {
+    position: fixed;
+    inset: auto;
+    inset-block: 0;
+    inset-inline-end: 0;
+    margin: 0;
+    box-sizing: border-box;
+    border: var(--border-width) solid var(--color-border);
+    border-block: 0;
+    border-inline-end: 0;
+    animation: none;
+    transform: none;
+    box-shadow: var(--shadow);
+}
+.uibms-site-header .wp-block-navigation:not(.has-background) .wp-block-navigation__responsive-container.is-menu-open:not(.has-background) {
+    background-color: var(--color-surface);
+}
+.uibms-site-header .wp-block-navigation:not(.has-text-color) .wp-block-navigation__responsive-container.is-menu-open:not(.has-text-color) {
+    color: var(--color-text);
+}
+.uibms-site-header .wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open::before {
+    content: "";
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inset-inline-end: min(var(--drawer-width,28rem),100dvw);
+    z-index: -1;
+}
+.uibms-site-header .wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open > .wp-block-navigation__responsive-close {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin-inline: 0;
+}
+.uibms-site-header .wp-block-navigation .is-menu-open .wp-block-navigation__responsive-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space);
+    min-inline-size: 0;
+}
+.uibms-site-header .wp-block-navigation .is-menu-open .wp-block-navigation__responsive-container-close {
+    position: static;
+    align-self: flex-end;
+    display: inline-flex;
+}
+.uibms-site-header .wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content {
+    padding-block-start: 0;
+    align-items: stretch;
+    min-inline-size: 0;
+}
+.uibms-site-header .wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content :is(.wp-block-navigation__container,.wp-block-page-list,.wp-block-navigation-item) {
+    align-items: stretch;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+.uibms-site-header .wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content .has-child .wp-block-navigation__submenu-container {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    padding-inline: 0;
+    padding-inline-start: var(--space);
+    padding-block-start: 0;
+}
+
+/* Native submenu layout remains responsible for opening/closing and
+   placement. The optional mega style only arranges visible first-level
+   link groups using the maintained intrinsic grid. It neither creates rich
+   HTML panels nor a parallel menu model. The docked mobile list stays linear. */
+.uibms-site-header .wp-block-navigation.is-style-uibms-mega {
+    inline-size: 100%;
+}
+.uibms-site-header .wp-block-navigation.is-style-uibms-mega:not(:has(.is-menu-open)) .wp-block-navigation__container > .has-child {
+    position: static;
+}
+.uibms-site-header .wp-block-navigation.is-style-uibms-mega:not(:has(.is-menu-open)) .wp-block-navigation__container > :is(.has-child:has(> [aria-expanded="true"]),.has-child:not(.open-on-click):hover,.has-child:not(.open-on-click):not(.open-on-hover-click):focus-within) > .wp-block-navigation__submenu-container {
+    display: grid;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    min-inline-size: 0;
+    inline-size: auto;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    gap: var(--space);
+    padding: var(--space);
+}
+.uibms-site-header .wp-block-navigation.is-style-uibms-mega:not(.has-background) .wp-block-navigation__container > .has-child > .wp-block-navigation__submenu-container {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+.uibms-site-header .wp-block-navigation.is-style-uibms-mega:not(.has-text-color) .wp-block-navigation__container > .has-child > .wp-block-navigation__submenu-container {
+    color: var(--color-text);
+}
+@media (forced-colors: active) {
+    .uibms-site-header .wp-block-navigation .wp-block-navigation-item > a[aria-current="page"] {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+    }
+}

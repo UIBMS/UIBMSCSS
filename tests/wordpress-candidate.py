@@ -5,6 +5,7 @@ import pathlib
 import re
 from playwright.sync_api import sync_playwright, expect, Error
 from wordpress_native import global_styles_id, read_styles, save_styles
+from wordpress_header import verify_header
 
 base=os.environ["WP_BASE"]
 post=int(os.environ["WP_TEST_PAGE"])
@@ -233,6 +234,8 @@ with sync_playwright() as p:
         actual=editor.evaluate("""async post=>(await wp.apiFetch({path:'/wp/v2/pages/'+post+'?context=edit'})).content.raw""",post)
         assert actual==result["saved"] and "--_uibms-wp-" not in actual
         evidence["checks"].append("saved native content unchanged; editor shell isolated")
+        verify_header(editor,front,base,post,engine)
+        evidence["checks"].append("WP-06 real reusable native headers, custom assignment, shared menu, editor canvas and mobile drawer")
         evidence["limitations"]+=["No real-device, screen reader or human accessibility certification.",
             "Selected resting contrast and controls only; custom author palettes and all states not certified.",
             "Full suite and lifecycle run only in Chromium/PHP 8.3. Browser viewport and root font emulation are not OS/browser zoom."]

@@ -79,6 +79,31 @@
       "area": "header"
     },
     {
+      "name": "header-centered",
+      "title": "Header — Centered",
+      "area": "header"
+    },
+    {
+      "name": "header-split",
+      "title": "Header — Split",
+      "area": "header"
+    },
+    {
+      "name": "header-multilevel",
+      "title": "Header — Multilevel",
+      "area": "header"
+    },
+    {
+      "name": "header-vertical",
+      "title": "Header — Vertical",
+      "area": "header"
+    },
+    {
+      "name": "header-minimal",
+      "title": "Header — Minimal",
+      "area": "header"
+    },
+    {
       "name": "footer",
       "title": "Footer",
       "area": "footer"

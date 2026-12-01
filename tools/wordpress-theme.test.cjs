@@ -130,6 +130,36 @@ layoutCSS.walkDecls(d=>{
 });
 assert.equal(minFound,1);
 assert.equal(wrapFound,1);
+// WP-06: one native Navigation per reusable header, no duplicated menu
+// markup, native alignwide rows and shared geometry projection.
+const headerParts=theme.templateParts.filter(p=>p.area==='header');
+assert.deepEqual(headerParts.map(p=>p.name),['header','header-centered','header-split','header-multilevel','header-vertical','header-minimal']);
+for(const part of headerParts) {
+    const file='parts/'+part.name+'.html',markup=read(file);
+    assert.equal(markup,fs.readFileSync(path.join(root,'extensions/wordpress/theme',file),'utf8'));
+    assert.equal((markup.match(/<!-- wp:navigation /g)||[]).length,1);
+    assert.equal((markup.match(/<!-- wp:site-logo(?: |\/)/g)||[]).length,1);
+    assert.ok(markup.includes('"className":"uibms-site-header"'));
+    assert.ok(markup.includes('"align":"full"'));
+    assert.ok(markup.includes('"align":"wide"'));
+    assert.ok(!markup.includes('is-style-uibms-header-')&&!markup.includes('wp:navigation-link'));
+    assert.ok(markup.includes(part.name==='header-minimal'?'"overlayMenu":"always"':'"overlayMenu":"mobile"'));
+}
+for(const name of ['index','page','single','uibms-sections']) {
+    assert.ok(read('templates/'+name+'.html').includes('"slug":"header","tagName":"header","align":"full"'));
+}
+assert.ok(!read('templates/uibms-canvas.html').includes('wp:template-part'));
+const drawerSource=postcss.parse(fs.readFileSync(path.join(root,'extensions/engines/components/drawer.css'),'utf8'));
+const drawer=drawerSource.nodes.find(n=>n.selector==='dialog.drawer');
+const nativeDrawer=layoutNodes.find(n=>n.selector==='.uibms-site-header .wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open');
+for(const prop of ['--_uibms-drawer-padding','--_uibms-drawer-radius','--_uibms-drawer-side-radius','inline-size','padding-inline-start','border-start-start-radius']) {
+    assert.equal(normalize(nativeDrawer.nodes.find(n=>n.prop===prop)),normalize(drawer.nodes.find(n=>n.prop===prop)));
+}
+assert.ok(read('headers.php').includes("register_block_style( 'core/navigation'"));
+assert.ok(read('headers.php').includes("get_block_templates( array( 'area' => 'header' ), 'wp_template_part' )"));
+assert.ok(!/wp_insert_post|update_option|wp_update_post/.test(read('headers.php')));
+assert.ok(read('functions.php').includes("'/headers.php'"));
+
 for(const name of ['page','single']) assert.ok(read('templates/'+name+'.html').includes('wp:post-content {"align":"full","layout":{"type":"constrained"}}'));
 assert.equal(theme.settings.useRootPaddingAwareAlignments, true);
 assert.equal(theme.styles.spacing.padding.left, 'var(--space)');
