@@ -1,0 +1,41 @@
+/* Standalone page composition only. Navigation, geometry, controls and
+   responsive drawer behavior belong to the shared framework components. */
+#navigation-demo-header {
+    position: relative;
+    z-index: 1;
+    background: var(--color-surface);
+    border-block-end: var(--border-width) solid var(--color-border);
+}
+#navigation-demo-header > .container,
+#navigation-demo-main,
+#navigation-demo-footer {
+    padding-block: var(--space);
+}
+#navigation-demo-brand-row {
+    justify-content: space-between;
+}
+#navigation-demo-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--space) * 0.5);
+    min-block-size: var(--target-size);
+    color: var(--color-text);
+    text-decoration: none;
+}
+#navigation-demo-main {
+    align-items: start;
+}
+#navigation-demo-content {
+    min-inline-size: 0;
+}
+#navigation-demo-content section[id] {
+    scroll-margin-block-start: var(--space);
+}
+#navigation-demo-footer {
+    border-block-start: var(--border-width) solid var(--color-border);
+}
+#navigation-demo-footer ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
