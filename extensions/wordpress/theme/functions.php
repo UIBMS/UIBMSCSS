@@ -15,6 +15,7 @@ require_once __DIR__ . '/templates.php';
 require_once __DIR__ . '/post-cards.php';
 require_once __DIR__ . '/archives.php';
 require_once __DIR__ . '/single-posts.php';
+require_once __DIR__ . '/section-library.php';
 
 function uibms_reference_enqueue_css() {
     // enqueue_block_assets also reaches the parent editor document. Use
