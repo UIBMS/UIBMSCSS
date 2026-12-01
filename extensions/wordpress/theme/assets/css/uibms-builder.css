@@ -146,3 +146,13 @@
     max-inline-size: 100%;
     white-space: normal;
 }
+
+/* Native catalogue search must also hide flex rows, whose authored display
+   otherwise outranks the browser's default hidden treatment. */
+#uibms-builder-blocks [hidden] {
+    display: none;
+}
+#uibms-block-catalogue-search input {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+}

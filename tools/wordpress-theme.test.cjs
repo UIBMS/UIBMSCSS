@@ -466,3 +466,24 @@ assert.ok(singlePosts.includes('query_loop_block_query_vars')&&singlePosts.inclu
 assert.ok(!/wp_insert_post|update_option|wp_update_post|new WP_Query|pre_get_posts|template_include|register_block_type\(/.test(singlePosts));
 assert.ok(layoutNodes.some(n=>n.type==='atrule'&&n.name==='media'&&n.params==='print'&&n.toString().includes('body.single-post')));
 console.log('Native single-post template, reusable editorial components, related-query and print boundaries passed.');
+
+/* WP-12: exact maintained inventory, independent native styling ownership. */
+const blockCatalogue=JSON.parse(read('block-catalogue.json'));
+const inventorySource=JSON.parse(fs.readFileSync(path.join(root,'extensions/wordpress/catalogue.json'),'utf8'));
+const coverageSource=JSON.parse(fs.readFileSync(path.join(root,'extensions/wordpress/coverage.json'),'utf8'));
+assert.equal(blockCatalogue.wordpress,inventorySource.wordpress);
+assert.deepEqual(Object.keys(blockCatalogue.blocks).sort(),Object.keys(inventorySource.blocks).sort());
+assert.deepEqual(blockCatalogue.levels,coverageSource.levels);
+for(const [name,entry] of Object.entries(blockCatalogue.blocks)) {
+    assert.equal(entry.mode,inventorySource.blocks[name].mode,name);
+    assert.equal(entry.detail,inventorySource.blocks[name].detail,name);
+    assert.equal(entry.level,coverageSource.blocks[name].level,name);
+    assert.equal(entry.limits,coverageSource.blocks[name].limits,name);
+}
+assert.ok(read('functions.php').includes("'/blocks.php'"));
+const nativeBlocks=read('blocks.php');
+assert.ok(nativeBlocks.includes('WP_Block_Type_Registry::get_instance()')&&nativeBlocks.includes('get_block_categories('));
+assert.ok(nativeBlocks.includes('register_block_type_args')&&nativeBlocks.includes('WP_HTML_Tag_Processor'));
+assert.ok(!/wp_insert_post|update_option|wp_update_post|register_block_type\(/.test(nativeBlocks));
+assert.ok(!read('geometry-editor.js').includes('blocks.getSaveContent.extraProps'));
+console.log('Native block configuration catalogue and source-derived context boundaries passed.');

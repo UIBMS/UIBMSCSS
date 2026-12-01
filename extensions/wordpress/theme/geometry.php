@@ -530,6 +530,12 @@ function uibms_reference_geometry_children( $block ) {
 function uibms_reference_geometry_render_data( $block, $source, $parent ) {
     $context = $parent ? ( $parent->parsed_block['_uibms_geometry_next'] ?? null ) : null;
     $name = $block['blockName'] ?? '';
+    // The existing source excludes a locally selected shape from a shared
+    // concentric corner. Start the same geometry contract at that owner.
+    if ( 'core/group' === $name && isset( $block['attrs']['uibmsContext']['shape'] ) &&
+        isset( uibms_reference_block_context_attributes( $block['attrs']['uibmsContext'] )['data-shape'] ) ) {
+        $context = null;
+    }
     // Avoid changing parsed-block data for independent ordinary leaf blocks.
     $layout = in_array( $name, array( 'core/group', 'core/columns', 'core/column', 'core/cover', 'core/media-text' ), true );
     if ( ! $layout && null === $context ) {
@@ -603,11 +609,12 @@ function uibms_reference_geometry_native_preview() {
 function uibms_reference_geometry_editor() {
     $file = get_template_directory() . '/geometry-editor.js';
     wp_enqueue_script( 'uibms-reference-geometry', get_template_directory_uri() . '/geometry-editor.js',
-        array( 'wp-hooks', 'wp-element', 'wp-data', 'wp-block-editor' ), (string) filemtime( $file ), true );
+        array( 'wp-hooks', 'wp-element', 'wp-data', 'wp-block-editor', 'wp-components', 'wp-i18n' ), (string) filemtime( $file ), true );
     wp_add_inline_script( 'uibms-reference-geometry', 'window.UIBMSReferenceGeometryConfig=' . wp_json_encode(
         array( 'schema' => uibms_reference_geometry_schema(), 'globals' => uibms_reference_geometry_globals(),
             'colors' => uibms_reference_color_action_context( uibms_reference_color_context() ),
-            'nativePreview' => uibms_reference_geometry_native_preview() ),
+            'nativePreview' => uibms_reference_geometry_native_preview(),
+            'contextProfiles' => uibms_reference_block_context_options() ),
         JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
     ) . ';', 'before' );
 }

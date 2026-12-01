@@ -356,8 +356,18 @@
         if (rootPostContent && attributes) return null;
         return {type:'constrained'};
     }
+    // A native Group stores only selected values. The actual data-* API
+    // remains the framework's existing allowlisted contextual vocabulary.
+    function contextAttributes(context,profiles={}) {
+        const attrs={};
+        if (!recordObject(context)) return attrs;
+        for (const [axis,profile] of Object.entries(profiles)) {
+            if (typeof context[axis]==='string'&&profile.values.includes(context[axis])) attrs['data-'+axis]=context[axis];
+        }
+        return attrs;
+    }
     if (typeof module!=='undefined'&&module.exports) {
-        module.exports={length,plan,hierarchy,colorLiteral,colorValue,actionPlan,nativeContext,nativePostRail,nativePostLayout,nativePostContent};
+        module.exports={length,plan,hierarchy,colorLiteral,colorValue,actionPlan,nativeContext,nativePostRail,nativePostLayout,nativePostContent,contextAttributes};
         return;
     }
     const config=root.UIBMSReferenceGeometryConfig;
@@ -379,8 +389,13 @@
             },[props.name,props.clientId]);
             const context=useMemo(()=>nativeContext(config,record),[record]);
             const children=(blocks||[]).map(b=>({name:b.name,attrs:b.attributes}));
+            const localContext=props.name==='core/group'?contextAttributes(props.attributes?.uibmsContext,config.contextProfiles):{};
             let inherited=null;
-            for (const a of ancestors) inherited=hierarchy(a.name,a.attributes||{},(a.innerBlocks||[]).map(c=>({name:c.name,attrs:c.attributes})),context.globals,config.schema,inherited).next;
+            for (const a of ancestors) {
+                if (a.name==='core/group'&&contextAttributes(a.attributes?.uibmsContext,config.contextProfiles)['data-shape']) inherited=null;
+                inherited=hierarchy(a.name,a.attributes||{},(a.innerBlocks||[]).map(c=>({name:c.name,attrs:c.attributes})),context.globals,config.schema,inherited).next;
+            }
+            if (localContext['data-shape']) inherited=null;
             const derived=hierarchy(props.name,props.attributes||{},children,context.globals,config.schema,inherited).plan;
             if (props.name==='core/button') Object.assign(derived,actionPlan(props.attributes||{},context.colors));
             const style={...props.wrapperProps?.style};
@@ -388,13 +403,41 @@
                 const prop=key.startsWith('--')?key:key.replace(/-([a-z])/g,(_,c)=>c.toUpperCase());
                 style[prop]=value;
             }
-            return createElement(BlockListBlock,{...props,wrapperProps:{...props.wrapperProps,style}});
+            return createElement(BlockListBlock,{...props,wrapperProps:{...props.wrapperProps,...localContext,style}});
         }
         return function UIBMSGeometry(props) {
             if (!['core/button','core/group','core/columns','core/column','core/cover','core/media-text','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
             return createElement(GeometryBlock,props);
         };
     });
+    // Native editor controls only. Saved HTML remains Gutenberg's original
+    // Group serialization; all selected axes live in its block comment.
+    const profiles=config.contextProfiles||{};
+    const {InspectorControls}=root.wp.blockEditor||{};
+    const {PanelBody,SelectControl}=root.wp.components||{};
+    const translate=root.wp.i18n?.__;
+    if (InspectorControls&&PanelBody&&SelectControl&&translate&&Object.keys(profiles).length) {
+        root.wp.hooks.addFilter('editor.BlockEdit','uibms/reference-block-context',BlockEdit=>function ContextEdit(props) {
+            const block=createElement(BlockEdit,props);
+            if (props.name!=='core/group'||!props.isSelected) return block;
+            const selected=contextAttributes(props.attributes?.uibmsContext,profiles);
+            const set=(axis,value)=>{
+                const next=Object.fromEntries(Object.entries(selected).map(([key,v])=>[key.slice(5),v]));
+                if (profiles[axis].values.includes(value)) next[axis]=value;
+                else delete next[axis];
+                props.setAttributes({uibmsContext:Object.keys(next).length?next:undefined});
+            };
+            return createElement(root.wp.element.Fragment,null,block,
+                createElement(InspectorControls,null,createElement(PanelBody,{
+                    title:translate('UIBMS appearance context','uibms-reference'),initialOpen:false
+                },...Object.entries(profiles).map(([axis,profile])=>createElement(SelectControl,{
+                    key:axis,label:profile.label,value:selected['data-'+axis]||'',
+                    options:[{label:translate('Inherit','uibms-reference'),value:''},...profile.values.map(value=>({
+                        value,label:value.replace(/-/g,' ').replace(/^./,c=>c.toUpperCase())
+                    }))],onChange:value=>set(axis,value)
+                })))));
+        });
+    }
     // Keep this projection inside the existing editor-only integration.
     // Public native selectors supply the active template; local width/flow
     // choices win. The wrapper style is ephemeral, not serialized content.

@@ -5,6 +5,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/appearance.php';
+require_once __DIR__ . '/blocks.php';
 require_once __DIR__ . '/colors.php';
 require_once __DIR__ . '/geometry.php';
 require_once __DIR__ . '/sections.php';
