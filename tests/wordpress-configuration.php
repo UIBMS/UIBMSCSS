@@ -136,3 +136,14 @@ $single = uibms_reference_appearance_update( preset_form( $empty, 'shape', 'Only
 $single_id = array_key_first( $single['_presets']['shape'] );
 config_same( uibms_reference_appearance_update( config_form( $single, array('_preset_action'=>'delete:shape:'.$single_id) ), $single, $schema ), $empty, 'remove final definition returns to v1' );
 echo "WP-05 named preset validation, v2 persistence, order, stable identity, explicit zero, native palette and independent resets passed.\n";
+
+// Prove the existing native color role bridge still overrides custom
+// theme-origin definitions and handles a reset without rewriting them.
+function add_filter( ...$args ) {}
+require __DIR__ . '/../extensions/wordpress/theme/colors.php';
+config_same( uibms_reference_color_roles( $palette, array() ), array(), 'custom baseline without native overrides' );
+config_same( uibms_reference_color_roles( $palette, array('palette'=>array(
+    array('slug'=>'uibms-light-accent','color'=>'#225577'),
+    array('slug'=>'uibms-dark-accent','color'=>'#225577')
+)) ), array('--color-accent'=>'light-dark(#225577,#225577)'), 'native swatch overrides custom baseline' );
+echo "WP-05 native color precedence on custom palette passed (PHP).\n";

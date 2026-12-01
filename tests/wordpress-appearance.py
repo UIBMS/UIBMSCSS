@@ -4,6 +4,7 @@ import json
 import pathlib
 import subprocess
 from playwright.sync_api import sync_playwright, expect
+from wordpress_native import global_styles_id, read_styles, save_styles
 
 colors=json.loads((pathlib.Path(__file__).parent.parent/'extensions/wordpress/generated/uibms-reference/colors.json').read_text())
 base=os.environ["WP_BASE"]
@@ -345,6 +346,70 @@ with sync_playwright() as p:
         assert owner.evaluate(extra)==actual
         swatch=owner.evaluate("e=>getComputedStyle(e).getPropertyValue('--wp--preset--color--uibms-light-accent').trim().toLowerCase()")
         assert swatch=="#245f9e",swatch
+        # The saved input is not the geometry: measure real native controls,
+        # then a nested built-in context, including unchanged hit targets.
+        relationship="""e=>{
+            const d=e.ownerDocument;
+            const group=d.createElement('div'),action=d.createElement('button');
+            action.textContent='Preset geometry proof';
+            group.append(action);
+            e.append(group);
+            const read=()=>{const c=getComputedStyle(action),r=action.getBoundingClientRect();
+                return {radius:parseFloat(c.borderTopLeftRadius),border:parseFloat(c.borderLeftWidth),
+                    rail:parseFloat(c.paddingInlineStart),height:r.height,width:r.width,
+                    density:c.getPropertyValue('--space').trim(),
+                    shadow:c.getPropertyValue('--_uibms-shadow-scale').trim()};};
+            try {
+                const inherited=read();
+                group.dataset.shape='rounded';
+                group.dataset.density='compact';
+                const local=read();
+                return {inherited,local};
+            } finally {group.remove();}
+        }"""
+        for region in (front.locator("body"),owner):
+            measured=region.evaluate(relationship)
+            inherited=measured["inherited"]
+            local=measured["local"]
+            assert inherited["radius"]==0 and inherited["density"]=="1.2rem" and inherited["shadow"]=="0.75",measured
+            assert local["radius"]>0 and local["density"]=="0.75rem" and local["shadow"]=="0.75",measured
+            for geometry in (inherited,local):
+                assert geometry["height"]>=44 and geometry["width"]>=44 and geometry["rail"]+geometry["border"]+1>=geometry["radius"],geometry
+        # WordPress's native saved semantic swatch remains authoritative
+        # over a selected user-defined theme-origin palette.
+        page.wait_for_function("()=>!!wp?.apiFetch",timeout=90000)
+        gs=global_styles_id(page)
+        original=read_styles(page,gs)
+        active=record()
+        baseline_slots=colors["profiles"]["ocean"]["presets"]
+        slots=[dict(item) for item in baseline_slots]
+        for item in slots:
+            if item["slug"] in ("uibms-light-accent","uibms-dark-accent"):
+                item["color"]="#225577"
+            elif item["slug"] in ("uibms-light-on-accent","uibms-dark-on-accent"):
+                item["color"]="#ffffff"
+        settings_override={**original.get("settings",{}),"color":{
+            **original.get("settings",{}).get("color",{}),"palette":{
+                **original.get("settings",{}).get("color",{}).get("palette",{}),"theme":slots}}}
+        try:
+            save_styles(page,gs,original.get("styles",{}),settings_override)
+            front.reload(wait_until="networkidle")
+            assert root.evaluate(extra)["accent"]=="rgb(34, 85, 119)"
+            assert record()==active
+            page.reload(wait_until="domcontentloaded")
+            canvas=page.frame_locator('iframe[name="editor-canvas"]')
+            owner=canvas.locator(".editor-styles-wrapper")
+            expect(canvas.locator(".wp-block-button__link",has_text="Continue").first).to_be_visible(timeout=90000)
+            assert owner.evaluate(extra)["accent"]=="rgb(34, 85, 119)"
+        finally:
+            page.wait_for_function("()=>!!wp?.apiFetch",timeout=90000)
+            save_styles(page,gs,original.get("styles",{}),original.get("settings",{}))
+        front.reload(wait_until="networkidle")
+        assert root.evaluate(extra)==actual and record()==active
+        # The explicit native REST round trip may normalize its own JSON.
+        # Subsequent theme-only commands must preserve these actual bytes.
+        baseline_native=native_records()
+        print("WP-05 custom native control geometry, nested profiles and native semantic swatch precedence passed.",flush=True)
         page.goto(settings)
         page.locator("#uibms-appearance-theme").select_option("dark")
         prefix="#uibms-preset-density-"+selections["density"]

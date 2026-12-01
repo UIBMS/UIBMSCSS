@@ -101,6 +101,55 @@ with sync_playwright() as p:
         verify("versioned-rollback-read")
         install(new,"0.0.4")
         verify("versioned-reupgrade")
+        # WP-05 adds definitions without replacing the existing built-in
+        # selection. Verify saved v2 bytes through theme switch and old ZIP
+        # rollback; old versions cannot edit the new definition format.
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.locator("#uibms-presets-density > summary").press("Enter")
+        editor.locator("#uibms-preset-details-density-new > summary").press("Enter")
+        editor.locator("#uibms-preset-density-new-name").fill("Lifecycle spacing")
+        editor.locator("#uibms-preset-density-new-space").fill("1.5rem")
+        editor.locator('button[name="uibms_reference_appearance[_preset_action]"][value="create:density:new"]').press("Enter")
+        editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        v2=native_state()
+        assert all(v2[key]==saved[key] for key in ("styles","page","template")),v2
+        v2_profile=json.loads(v2["profile"])
+        assert v2_profile["_version"]==2 and v2_profile["density"]=="spacious"
+        ident=next(iter(v2_profile["_presets"]["density"]))
+        assert v2_profile["_presets"]["density"][ident]["values"]["space"]=="1.5rem"
+        saved=v2
+        verify("named-library-save")
+        wp("theme","activate",alternate)
+        front.goto(base+"/",wait_until="networkidle")
+        assert native_state()==saved
+        wp("theme","activate","uibms-reference")
+        verify("named-library-switch-back")
+        install(old,"0.0.2")
+        verify("named-library-old-zip-read")
+        install(new,"0.0.4")
+        verify("named-library-reupgrade")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.locator("#uibms-appearance-density").select_option(ident)
+        editor.locator("#submit").click()
+        editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        assigned=native_state()
+        assert json.loads(assigned["profile"])["density"]==ident
+        assert all(assigned[key]==saved[key] for key in ("styles","page","template"))
+        saved=assigned
+        verify("named-library-selected")
+        # Return to the existing built-in profile before removing the
+        # definition, so every original v1/reset assertion still runs.
+        editor.locator("#uibms-appearance-density").select_option("spacious")
+        editor.locator("#submit").click()
+        editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        editor.locator("#uibms-presets-density > summary").press("Enter")
+        editor.locator("#uibms-preset-details-density-"+ident+" > summary").press("Enter")
+        editor.locator('button[name="uibms_reference_appearance[_preset_action]"][value="delete:density:'+ident+'"]').press("Enter")
+        editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        saved=native_state()
+        assert json.loads(saved["profile"])==profile
+        assert all(saved[key]==v2[key] for key in ("styles","page","template"))
+        verify("named-library-removed")
         # Restore the profile through the native settings UI; keep native
         # Global Styles and template/page settings independent.
         editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
