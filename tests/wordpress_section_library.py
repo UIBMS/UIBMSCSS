@@ -114,13 +114,29 @@ def verify_section_library(editor,front,base,post,engine):
         load(page)
         reopen(pid)
         canvas=editor.frame_locator('iframe[name="editor-canvas"]')
+        # Native Group anchors are saved HTML identifiers, not guaranteed
+        # editor wrapper IDs. Resolve each authored anchor through the
+        # actual loaded native block record, as in WP-12 and WP-13.
+        editor.wait_for_function("""slugs=>{
+            const roots=wp.data.select('core/block-editor').getBlocks();
+            return slugs.every(slug=>roots.some(b=>b.name==='core/group'&&b.attributes.anchor==='wp14-'+slug));
+        }""",arg=list(slugs),timeout=90000)
+        ids=editor.evaluate("""slugs=>{
+            const roots=wp.data.select('core/block-editor').getBlocks();
+            return Object.fromEntries(slugs.map(slug=>[slug,roots.filter(b=>b.name==='core/group'&&b.attributes.anchor==='wp14-'+slug).map(b=>b.clientId)]));
+        }""",list(slugs))
         for slug in slugs:
-            expect(canvas.locator("#wp14-"+slug)).to_be_visible(timeout=90000)
+            assert len(ids[slug])==1,(slug,ids[slug])
+        def section_owner(scope,slug):
+            return scope.locator("#wp14-"+slug if scope is front else '[data-type="core/group"][data-block="'+ids[slug][0]+'"]')
+        for slug in slugs:
+            expect(section_owner(canvas,slug)).to_be_visible(timeout=90000)
+            expect(section_owner(front,slug)).to_be_visible(timeout=90000)
         editor.wait_for_function("""()=>{const f=document.querySelector('iframe[name="editor-canvas"]'),d=f?.contentDocument;
             return d?.readyState==='complete'&&!!d.querySelector('.editor-styles-wrapper')&&
                 !!getComputedStyle(d.querySelector('.editor-styles-wrapper')).getPropertyValue('--color-accent').trim()}""",timeout=90000)
         for scope in (front,canvas):
-            owner=scope.locator("#wp14-services-grid")
+            owner=section_owner(scope,"services-grid")
             expect(owner).to_have_attribute("data-density","spacious")
             expect(owner).to_have_attribute("data-shape","rounded")
             s=owner.locator(".card").first.evaluate("""e=>{
