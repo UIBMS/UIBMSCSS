@@ -12,9 +12,7 @@
 }
 
 #journal-header > a,
-#journal-header button,
-#journal-header nav :is(a, summary),
-#journal-drawer nav :is(a, summary) {
+#journal-header button {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--target-size);
@@ -26,64 +24,11 @@
   font-weight: 650;
 }
 
-#journal-header > nav > ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--space) * 0.5);
-}
-
-#journal-header > nav ul,
-#journal-drawer nav ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-#journal-header nav :is(a, summary),
-#journal-drawer nav :is(a, summary) {
-  padding-inline: max(calc(var(--space) * 0.75), var(--radius));
-}
-
-#journal-header nav details,
-#journal-drawer nav details {
-  padding: 0;
-  margin: 0;
-  border: 0;
-}
-
-#journal-header nav summary::-webkit-details-marker,
-#journal-drawer nav summary::-webkit-details-marker {
-  display: none;
-}
-
-#journal-header nav details > ul {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline-start: 0;
-  inline-size: max-content;
-  min-inline-size: 16ch;
-  padding: calc(var(--space) * 0.5);
-  padding-inline: max(calc(var(--space) * 0.5), calc(var(--radius) - var(--border-width)));
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
-#journal-header nav li:has(> details) {
-  position: relative;
-}
-
-#journal-header nav details[open] > summary,
-#journal-header nav a:hover,
-#journal-drawer nav a:hover {
-  background: var(--color-surface-subtle);
-  border-radius: var(--radius);
-}
+/* The shared navigation owner consumes the width assigned by the masthead. */
+#journal-header > nav { flex: 1 1 32rem; }
 
 #journal-header > #journal-menu { display: none; }
 #journal-drawer > header { justify-content: space-between; }
-#journal-drawer nav details > ul { padding-inline-start: var(--space); }
 
 #journal-main,
 #journal-footer {
@@ -134,7 +79,6 @@
   #journal-header > #journal-menu:not([hidden]) { display: inline-flex; }
   #journal-header #site-appearance { position: static; }
   #journal-header #site-appearance-panel { inset-inline-end: var(--space); }
-  #journal-header nav details > ul { position: static; inline-size: auto; min-inline-size: 0; }
 }
 
 @media (max-width: 30rem) {

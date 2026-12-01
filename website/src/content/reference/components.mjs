@@ -4,8 +4,8 @@ const group=(title,pages)=>{groups.push({title,pages});return pages;};
 group('Components',[
  doc('components','Components overview','Independently loadable HTML-first components.',[
   section('Optional architecture','<p>Components are separately loadable structural patterns, not new appearance settings. Prefer a meaningful root class and native internal elements; use contextual CSS rather than requiring dedicated classes on each child. Load only the stylesheets you need. These optional components are not part of the core bundles. Native HTML owns state wherever possible; optional controllers handle interaction and positioning where necessary. Existing legacy child hooks remain supported but are not the preferred markup.</p>',[snippet('Load individually','<link rel="stylesheet" href="engines/components/tabs.css">\n<link rel="stylesheet" href="engines/components/segmented.css">')]),
-  section('Component catalogue',table(['Component','Implementation'],[['<a href="{{base}}docs/tabs/">Tabs</a>','Native buttons, ARIA panels, optional keyboard controller.'],['<a href="{{base}}docs/segmented/">Segmented controls</a>','Native radio inputs; CSS only.'],['<a href="{{base}}docs/dropdown/">Dropdown menus</a>','Native popover with optional keyboard and viewport positioning controller.'],['<a href="{{base}}docs/tooltip/">Tooltips</a>','Native described-by relationship, delayed pointer/focus feedback.'],['<a href="{{base}}docs/drawer/">Drawers</a>','Docked native modal dialog, optional invoker fallback.'],['<a href="{{base}}docs/toast/">Toast notifications</a>','Independent notification queue and live-region announcements.'],["<a href=\"{{base}}docs/stepper/\">Stepper</a>","Ordered process navigation and optional panel switching."],["<a href=\"{{base}}docs/pagination/\">Pagination</a>","Native page links and bounded client-side page controls."],["<a href=\"{{base}}docs/chips/\">Tags and chips</a>","Descriptive labels, native selectable filters and removable items."],["<a href=\"{{base}}docs/command-palette/\">Command palette</a>","Native modal search and keyboard-driven application actions."]])),
-  section('Loading strategy','<p>All ten initial components are implemented as development candidates. Each has a separate stylesheet and only necessary optional scripts. Core distributions remain independent of this library.</p>')
+  section('Component catalogue',table(['Component','Implementation'],[['<a href="{{base}}docs/tabs/">Tabs</a>','Native buttons, ARIA panels, optional keyboard controller.'],['<a href="{{base}}docs/segmented/">Segmented controls</a>','Native radio inputs; CSS only.'],['<a href="{{base}}docs/dropdown/">Dropdown menus</a>','Native popover with optional keyboard and viewport positioning controller.'],['<a href="{{base}}docs/tooltip/">Tooltips</a>','Native described-by relationship, delayed pointer/focus feedback.'],['<a href="{{base}}docs/navigation/">Responsive navigation</a>','Native horizontal, vertical and rich mega navigation.'],['<a href="{{base}}docs/drawer/">Drawers</a>','Docked native modal dialog, optional invoker fallback.'],['<a href="{{base}}docs/toast/">Toast notifications</a>','Independent notification queue and live-region announcements.'],["<a href=\"{{base}}docs/stepper/\">Stepper</a>","Ordered process navigation and optional panel switching."],["<a href=\"{{base}}docs/pagination/\">Pagination</a>","Native page links and bounded client-side page controls."],["<a href=\"{{base}}docs/chips/\">Tags and chips</a>","Descriptive labels, native selectable filters and removable items."],["<a href=\"{{base}}docs/command-palette/\">Command palette</a>","Native modal search and keyboard-driven application actions."]])),
+  section('Loading strategy','<p>The component collection is implemented as development candidates, including the responsive navigation family. Each has a separate stylesheet and only necessary optional scripts. Core distributions remain independent of this library.</p>')
  ]),
  componentDoc('tabs','Tabs','Accessible panel navigation built from native buttons.',[
   section('Loading and activation','<p>Load tabs.css after the framework. Import the optional tabs controller. No component is bundled in core. Each button names one panel; the panel points back to its tab. The controller uses the native hidden attribute. Arrow keys, Home and End move focus; Enter or Space activates. Disabled tabs are skipped. Without scripting the authored panels remain readable.</p>',[snippet('Optional stylesheet and controller',`<link rel="stylesheet" href="engines/components/tabs.css">\n<script type="module">\n  import {mountTabs} from './engines/components/tabs.mjs';\n  const tabs = mountTabs(document);\n</script>`)]),
@@ -30,6 +30,78 @@ group('Components',[
   section('Accessible descriptions','<p>Never put essential instructions or controls solely inside a tooltip. Use visible text for essential information and a popover or dialog for interactive content. Touch does not synthesize hover; focus and native descriptions remain available. Tooltips inherit palette, shape, density and typography, but deliberately keep stable geometry under Liquid Silicone.</p>',[example('Keyboard accessible hint',"<div class=\"stack\">\n  <label>Project title <input type=\"text\" aria-describedby=\"project-title-hint\"></label>\n  <span class=\"tooltip\" id=\"project-title-hint\" role=\"tooltip\" popover=\"manual\">Use a short, recognizable title.</span>\n</div>")]),
   section('Lifecycle','<p>mountTooltips(root, {delay:300, leaveDelay:160}) configures pointer delays in milliseconds. Use one tooltip per trigger. Call refresh() after markup changes and destroy() to release timers and listeners. Requires native Popover API support.</p>')
  ]),
+ componentDoc('navigation','Responsive navigation','Three native navigation layouts sharing a single CSS foundation.',[
+  section('Native structure','<p>Load the optional navigation stylesheet after UIBMS CSS. Choose exactly one owner class: nav-horizontal, nav-vertical or nav-mega. Native lists, links and details/summary own the structure and interaction. Mark the current destination with aria-current="page". No child classes, geometry attributes or script are required to navigate.</p>',[snippet('Load once','<link rel="stylesheet" href="engines/components/navigation.css">')]),
+  section('Horizontal navigation','<p>The top-level list becomes horizontal when its available container can accommodate the layout. Native disclosures float below the navigation at comfortable widths and expand in-flow in narrow containers. Nested groups remain native, in-flow disclosures. Use the same nonempty name on sibling details only when they should be mutually exclusive.</p>',[example('Horizontal navigation',`<nav class="nav-horizontal" aria-label="Primary navigation example">
+  <ul>
+    <li><a href="{{base}}docs/introduction/" aria-current="page">Home</a></li>
+    <li>
+      <details name="horizontal-example">
+        <summary>Products</summary>
+        <ul>
+          <li><a href="{{base}}components/">Components</a></li>
+          <li><details><summary>Resources</summary><ul>
+            <li><a href="{{base}}docs/quick-start/">Quick start</a></li>
+            <li><a href="{{base}}downloads/">Downloads</a></li>
+          </ul></details></li>
+        </ul>
+      </details>
+    </li>
+    <li><a href="{{base}}demos/">Demos</a></li>
+  </ul>
+</nav>`)]),
+  section('Vertical navigation','<p>Use an ordinary labelled navigation landmark in a sidebar or drawer. Expand groups with native disclosures; the nesting level, not a background or border, determines indentation.</p>',[example('Vertical navigation',`<nav class="nav-vertical" aria-label="Workspace navigation example">
+  <ul>
+    <li><a href="{{base}}demos/admin/" aria-current="page">Dashboard</a></li>
+    <li><details open><summary>Management</summary><ul>
+      <li><a href="{{base}}demos/admin/">Projects</a></li>
+      <li><details><summary>Reference</summary><ul>
+        <li><a href="{{base}}docs/tables/">Tables</a></li>
+        <li><a href="{{base}}docs/metrics/">Metrics</a></li>
+      </ul></details></li>
+    </ul></details></li>
+    <li><a href="{{base}}components/">Components</a></li>
+  </ul>
+</nav>`)]),
+  section('Mega navigation','<p>Use the existing grid as a rich disclosure panel. Its intrinsic layout owns the number of tracks; sections, cards, media, forms and actions remain ordinary framework content. No mega-menu column or child class is necessary.</p>',[example('Mega navigation',`<nav class="nav-mega" aria-label="Product navigation example">
+  <ul>
+    <li><a href="{{base}}docs/introduction/">Home</a></li>
+    <li><details><summary>Explore products</summary>
+      <div class="grid">
+        <section>
+          <h3>Build</h3>
+          <ul><li><a href="{{base}}components/">Components</a></li><li><a href="{{base}}docs/layouts/">Layouts</a></li></ul>
+        </section>
+        <section>
+          <h3>Learn</h3>
+          <ul><li><a href="{{base}}docs/quick-start/">Quick start</a></li><li><a href="{{base}}docs/architecture/">Architecture</a></li></ul>
+        </section>
+        <article class="card">
+          <h3>Try the framework</h3>
+          <p>Explore complete applications built with native HTML.</p>
+          <a href="{{base}}demos/">See demos</a>
+        </article>
+      </div>
+    </details></li>
+    <li><a href="{{base}}downloads/">Downloads</a></li>
+  </ul>
+</nav>`)]),
+  section('Optional mobile drawer','<p>Reuse the existing Drawer component. Give a direct native button a commandfor target and keep it hidden initially. Author the navigation list exactly once. The empty labelled nav inside the dialog receives that same live list on compact layouts and returns it when there is room. Without the enhancement, the original navigation remains usable in-flow. The optional module also handles Escape, outside dismissal and responsive modal cleanup; it never calculates CSS dimensions or replaces native link behavior.</p>',[example('Single-list responsive navigation',`<nav class="nav-horizontal" aria-label="Main">
+  <button type="button" commandfor="responsive-nav" command="show-modal" aria-haspopup="dialog" hidden>Menu</button>
+  <ul>
+    <li><a href="{{base}}docs/introduction/">Home</a></li>
+    <li><a href="{{base}}components/">Components</a></li>
+  </ul>
+</nav>
+<dialog class="drawer" id="responsive-nav" aria-label="Main menu" closedby="any">
+  <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  <nav class="nav-vertical" aria-label="Main links"></nav>
+</dialog>`),snippet('Optional module',`import {mountNavigation} from './engines/components/navigation.mjs';
+const navigation = await mountNavigation(document);
+// Refresh after replacing navigation markup; destroy on unmount.
+navigation.refresh();`,'javascript')]),
+  section('Geometry and scope','<p>Rows use typography, density, shape and target-size tokens. Floating panels derive a bounded outer radius and an inner edge radius from actual token-owned padding and border. Recursive structural indentation is independent of decoration. Plain nav elements, unrelated controls, ordinary rich content, appearance profiles and explicit unlayered author CSS remain independent. Allocate a width to horizontal/mega navigation when placing it inside an intrinsic flex layout. Browsers without full native anchor positioning use a bounded logical-start dropdown; no arbitrary viewport measurement is added.</p>')
+ ],'navigation'),
  componentDoc('drawer','Drawers','Responsive docked native dialogs and bottom sheets.',[
   section('Blog masthead','<p>Compose a logo link, a labelled native navigation list and <code>&lt;details&gt;</code> dropdowns for grouped links. On narrow screens, the blog demo opens the same link groups in a drawer. <a href="{{base}}demos/blog/">Try the blog navigation</a>.</p>'),
   section('Loading','<p>Load drawer.css. Native commandfor and command="show-modal" open the dialog in supporting browsers. The small optional mountDrawers controller supports older native dialog implementations lacking invoker commands or closedby support. Import it only when the necessary native capability is missing. Forms with method="dialog" close natively. No custom focus trap or overlay manager is required. Use closedby="any" to opt in to native backdrop dismissal; the optional adapter supplies compatibility where native support is missing.</p>',[snippet('Native stylesheet and optional fallback',`<link rel="stylesheet" href="engines/components/drawer.css">

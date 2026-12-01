@@ -14,6 +14,7 @@ const optionalStyles={
   'components/tabs.css':['tabs'],
   'components/segmented.css':['segmented'],
   'components/dropdown.css':['dropdown'],
+  'components/navigation.css':['nav-horizontal','nav-vertical','nav-mega'],
   'components/tooltip.css':['tooltip'],
   'components/drawer.css':['drawer','drawer-start','drawer-bottom'],
   'components/toast.css':['toast','toasts'],

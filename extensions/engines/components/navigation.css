@@ -1,0 +1,216 @@
+/* Optional navigation family. Native links/disclosures own navigation;
+   the three public classes select layout, never decoration or application state. */
+@layer features {
+    nav:is(.nav-horizontal, .nav-vertical, .nav-mega) {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+
+        /* Only navigation lists and explicit mega-menu link groups are styled.
+           Ordinary forms, cards, buttons, images and prose keep their owners. */
+        & > :where(ul),
+        & :where(li > details > ul, li > details > .grid > section > ul) {
+            display: grid;
+            gap: calc(var(--space) * 0.25);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            min-inline-size: 0;
+
+            & > :where(li) {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                min-inline-size: 0;
+                overflow-wrap: anywhere;
+            }
+
+            & > :where(li) > :where(details) {
+                margin: 0;
+                padding: 0;
+                border: 0;
+                border-radius: 0;
+            }
+
+            & > :where(li) > :where(a),
+            & > :where(li) > :where(details) > :where(summary) {
+                /* The neutral row is an independent control. Its text rail
+                   follows its own radius and nominal accessible half-height. */
+                --_uibms-nav-row-padding: calc(var(--space) * 0.5);
+                --_uibms-nav-row-radius: min(var(--radius), max(calc(0.5lh + var(--_uibms-nav-row-padding)), calc(var(--target-size) * 0.5)));
+                box-sizing: border-box;
+                min-block-size: var(--target-size);
+                min-inline-size: min(100%, var(--target-size));
+                max-inline-size: 100%;
+                padding-block: var(--_uibms-nav-row-padding);
+                padding-block: max(var(--_uibms-nav-row-padding), calc((var(--target-size) - 1lh) * 0.5));
+                padding-inline: max(var(--_uibms-nav-row-padding), var(--_uibms-nav-row-radius));
+                border: 0;
+                border-radius: var(--_uibms-nav-row-radius);
+                background: transparent;
+                color: var(--color-text);
+                font: inherit;
+                text-decoration: none;
+                overflow-wrap: anywhere;
+
+                &:where(:focus-visible) {
+                    outline: 2px solid var(--color-focus);
+                    outline-offset: -2px;
+                }
+                @media (hover: hover) {
+                    &:where(:hover) { text-decoration: underline; }
+                }
+            }
+
+            & > :where(li) > :where(a) { display: block; }
+            & > :where(li) > :where(details) > :where(summary) {
+                /* Keep the native disclosure marker and keyboard semantics. */
+                display: list-item;
+                list-style-position: inside;
+                cursor: pointer;
+            }
+            & > :where(li) > :where(a[aria-current]:not([aria-current="false"])) {
+                background-color: var(--color-surface-subtle);
+                color: var(--color-text);
+                font-weight: 650;
+                text-decoration: underline;
+            }
+        }
+
+        /* In-flow recursive disclosures work without script at every width.
+           Their indentation belongs to the structural level, not to fill. */
+        & :where(li > details > ul, li > details > .grid) {
+            margin: 0;
+            padding-inline-start: var(--space);
+            min-inline-size: 0;
+            max-inline-size: 100%;
+        }
+        & :where(li > details > .grid) {
+            /* The existing intrinsic grid determines track count.
+               Do not restyle rich content inside the grid. */
+            padding-block: var(--space);
+        }
+        & > :where(button[commandfor][command="show-modal"]) {
+            display: none;
+        }
+    }
+
+    /* Containment is opt-in through the selected navigation class.
+       A flex/grid parent may allocate its width normally. Small containers
+       use the in-flow form, even inside a wide viewport. */
+    nav:is(.nav-horizontal, .nav-mega) {
+        position: relative;
+        container-type: inline-size;
+        container-name: uibms-navigation;
+    }
+
+    /* The existing intrinsic grid minimum is 16rem; two such tracks mark
+       the comfortable threshold for a horizontal navigation surface. */
+    @container uibms-navigation (min-width: 32rem) {
+        nav:is(.nav-horizontal, .nav-mega) > :where(ul) {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: calc(var(--space) * 0.25) calc(var(--space) * 0.5);
+        }
+
+        nav:is(.nav-horizontal, .nav-mega) > :where(ul) > :where(li) > :where(details) {
+            /* Native disclosure animations must not clip a floating panel. */
+            &::details-content {
+                overflow: visible;
+                transition: none;
+            }
+        }
+
+        /* A floating panel is a separate surface; the nav's width bounds
+           the fallback placement. Native nested disclosures stay in-flow. */
+        nav:is(.nav-horizontal, .nav-mega) > :where(ul) > :where(li) > :where(details[open]) > :where(ul, .grid) {
+            --_uibms-nav-panel-inset: var(--space);
+            --_uibms-nav-panel-radius: min(calc(var(--radius) * 2), calc(var(--radius) + var(--_uibms-nav-panel-inset) + var(--border-width)));
+            --_uibms-nav-panel-inner: max(0px, calc(var(--_uibms-nav-panel-radius) - var(--_uibms-nav-panel-inset) - var(--border-width)));
+            position: absolute;
+            z-index: 1;
+            inset-block-start: 100%;
+            inset-inline-start: 0;
+            inline-size: max-content;
+            min-inline-size: min(16ch, 100%);
+            max-inline-size: 100%;
+            max-block-size: calc(100dvh - var(--target-size) - var(--space) * 2);
+            overflow: auto;
+            overscroll-behavior: contain;
+            padding: var(--_uibms-nav-panel-inset);
+            border: var(--border-width) solid var(--color-border);
+            border-radius: var(--_uibms-nav-panel-radius);
+            background: var(--color-surface);
+            color: var(--color-text);
+            box-shadow: var(--shadow);
+        }
+
+        /* Only the first/last rows share the floating list's inset corners.
+           Preserve their own tangent rail and bound it by the actual outer
+           edge. Unrelated nested rows remain independent. */
+        nav:is(.nav-horizontal, .nav-mega) > :where(ul) > :where(li) > :where(details[open]) > :where(ul) {
+            & > :where(li) > :where(a),
+            & > :where(li > details) > :where(summary) {
+                padding-inline: max(var(--_uibms-nav-row-padding), var(--_uibms-nav-row-radius), var(--_uibms-nav-panel-inner));
+            }
+            & > :where(li:first-child) > :where(a),
+            & > :where(li:first-child > details) > :where(summary) {
+                border-start-start-radius: var(--_uibms-nav-panel-inner);
+                border-start-end-radius: var(--_uibms-nav-panel-inner);
+            }
+            & > :where(li:last-child) > :where(a),
+            & > :where(li:last-child > details) > :where(summary) {
+                border-end-start-radius: var(--_uibms-nav-panel-inner);
+                border-end-end-radius: var(--_uibms-nav-panel-inner);
+            }
+        }
+
+        nav.nav-mega > :where(ul) > :where(li) > :where(details[open]) > :where(.grid) {
+            inline-size: 100%;
+            padding-inline: max(var(--_uibms-nav-panel-inset), calc(var(--_uibms-nav-panel-radius) - var(--border-width)));
+        }
+
+        /* Share the ordinary dropdown's readable upper width. The same
+           limit bounds its anchor coordinate and the actual menu width. */
+        nav.nav-horizontal > :where(ul) > :where(li) > :where(details[open]) > :where(ul) {
+            --_uibms-nav-list-limit: min(24rem, 100%);
+            max-inline-size: var(--_uibms-nav-list-limit);
+        }
+
+        /* Anchor only the inline coordinate. Always start below the full
+           navigation row: position-area block flipping within a short nav
+           containing block can move the menu over its own sibling triggers. */
+        @supports (anchor-scope: --uibms-navigation-trigger) and (inset-inline-start: anchor(start)) {
+            nav.nav-horizontal > :where(ul) > :where(li) > :where(details) {
+                anchor-scope: --uibms-navigation-trigger;
+                & > :where(summary) { anchor-name: --uibms-navigation-trigger; }
+                & > :where(ul) {
+                    position-anchor: --uibms-navigation-trigger;
+                    inset-inline-start: clamp(0px, anchor(start, 0px), calc(100% - var(--_uibms-nav-list-limit)));
+                }
+            }
+        }
+    }
+
+    @container uibms-navigation (width < 32rem) {
+        nav:is(.nav-horizontal, .nav-mega) > :where(button[commandfor][command="show-modal"]:not([hidden])) {
+            display: inline-flex;
+        }
+    }
+    /* A sidebar's own narrow width is normal; only viewport compaction
+       activates its optional drawer launcher. App Shell owns its own rail. */
+    @media (max-width: 48rem) {
+        nav.nav-vertical > :where(button[commandfor][command="show-modal"]:not([hidden])) {
+            display: inline-flex;
+        }
+    }
+}
+@layer preferences {
+    @media (forced-colors: active) {
+        nav:is(.nav-horizontal, .nav-vertical, .nav-mega) :where(li > a[aria-current]:not([aria-current="false"])) {
+            outline: 1px solid Highlight;
+            outline-offset: -1px;
+            color: LinkText;
+        }
+    }
+}

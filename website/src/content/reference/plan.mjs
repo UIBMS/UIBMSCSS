@@ -325,6 +325,7 @@ export const plan=[
         "navigation-actions",
         "Navigation & page actions",
         [
+          "navigation",
           "dashboard-sidebar",
           "topbar",
           "page-header",
