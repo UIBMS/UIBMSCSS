@@ -533,3 +533,27 @@ for(const name of ['arch','orbit','horizon','grid']) {
 assert.ok(read('patterns/section-blog-cards.php').includes("'/post-card-classic.php'"));
 assert.ok(read('patterns/section-blog-editorial.php').includes("'/post-card-compact.php'"));
 console.log('Native section pattern inventory, shared article composition and local asset boundaries passed.');
+
+/* WP-15: native page recipes refer to actual existing section files. */
+const pageFiles=fs.readdirSync(sectionSource).filter(n=>/^page-.*\.php$/.test(n)).sort();
+assert.equal(pageFiles.length,12);
+const starterFamilies=new Set();
+for(const file of pageFiles) {
+    const source=fs.readFileSync(path.join(sectionSource,file),'utf8');
+    assert.equal(read('patterns/'+file),source,file);
+    assert.ok(source.includes('Slug: uibms-reference/'+file.replace(/\.php$/,'')));
+    assert.ok(source.includes('Block Types: core/post-content')&&source.includes('Post Types: page'));
+    assert.ok(source.includes('Categories: uibms-page-compositions, '));
+    for(const category of source.matchAll(/uibms-starters-([a-z]+)/g)) starterFamilies.add(category[1]);
+    const sections=[...source.matchAll(/'([a-z]+)' => '(section-[a-z0-9-]+)'/g)];
+    assert.ok(sections.length>=3&&new Set(sections.map(x=>x[1])).size===sections.length,file);
+    for(const match of sections) assert.ok(sectionFiles.includes(match[2]+'.php'),file+' '+match[2]);
+    assert.ok(source.includes('uibms_reference_compose_page_sections('));
+    assert.ok(!/https?:\/\/|<!-- wp:|<script\b|<style\b|wp_insert_post|update_option/.test(source),file);
+}
+assert.equal(starterFamilies.size,6);
+const pageLibrary=read('page-library.php');
+assert.ok(read('functions.php').includes("'/page-library.php'"));
+assert.ok(pageLibrary.includes('WP_Block_Patterns_Registry::get_instance()')&&pageLibrary.includes('WP_HTML_Tag_Processor'));
+assert.ok(!/wp_insert_post|update_option|wp_update_post|register_block_type\(|wp_enqueue_script|wp_enqueue_style|template_include|after_switch_theme/.test(pageLibrary));
+console.log('Native page recipes, starter family and non-mutating composition boundaries passed.');
