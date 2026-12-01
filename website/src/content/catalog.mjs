@@ -111,7 +111,7 @@ const previewGroups = [
 ];
 // Use more than one reference example where each shows a distinct control or media type.
 const previewSelections = {
-  navigation: ['Horizontal navigation', 'Vertical navigation', 'Mega navigation'],
+  navigation: ['Horizontal navigation', 'Vertical navigation', 'Mega navigation', 'Single-list responsive navigation'],
   selection: ['Selection', 'Choice controls', 'Native range'],
   'special-inputs': ['Specialized inputs', 'Local file and color'],
   media: ['Responsive image', 'Native video', 'Native audio']
