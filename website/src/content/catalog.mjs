@@ -101,7 +101,7 @@ export function canonicalReference(slug,fragment=''){
  return {slug:r.slug,fragment:fragment?(r.fragments[fragment]||fragment):r.anchor};
 }
 const previewGroups = [
-  ['Navigation and workflows', ['tabs', 'segmented', 'pagination', 'stepper', 'topbar', 'dashboard-sidebar', 'quick-actions']],
+  ['Navigation and workflows', ['navigation', 'tabs', 'segmented', 'pagination', 'stepper', 'topbar', 'dashboard-sidebar', 'quick-actions']],
   ['Cards and expandable content', ['card', 'panel', 'disclosure']],
   ['Overlays and notifications', ['dialogs', 'popovers', 'drawer', 'dropdown', 'tooltip', 'toast', 'command-palette']],
   ['Tables, metrics and charts', ['tables', 'kpi-cards', 'statistic-cards', 'indicators', 'progress-rings', 'sparklines']],
@@ -111,6 +111,7 @@ const previewGroups = [
 ];
 // Use more than one reference example where each shows a distinct control or media type.
 const previewSelections = {
+  navigation: ['Horizontal navigation', 'Vertical navigation', 'Mega navigation'],
   selection: ['Selection', 'Choice controls', 'Native range'],
   'special-inputs': ['Specialized inputs', 'Local file and color'],
   media: ['Responsive image', 'Native video', 'Native audio']
