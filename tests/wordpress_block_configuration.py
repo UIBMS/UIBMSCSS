@@ -19,8 +19,23 @@ def verify_block_configuration(editor,front,base,post,engine):
             wp.data.dispatch('core/preferences').set(scope,'welcomeGuide',false);}""")
     def api(path,method="GET",data=None):
         return editor.evaluate("([path,method,data])=>wp.apiFetch({path,method,...(data===null?{}:{data})})",[path,method,data])
+    def group_locator(scope,selector):
+        if scope is front:
+            return scope.locator(selector)
+        # Native Gutenberg owns the editing wrapper ID (block-CLIENT_ID).
+        # Resolve the authored HTML anchor through its block record instead
+        # of assuming the saved frontend DOM ID is also the editor ID.
+        assert selector.startswith("#wp12-"),selector
+        anchor=selector[1:]
+        ids=editor.evaluate("""anchor=>{
+            const flat=bs=>bs.flatMap(b=>[b,...flat(b.innerBlocks||[])]);
+            return flat(wp.data.select('core/block-editor').getBlocks())
+                .filter(b=>b.name==='core/group'&&b.attributes.anchor===anchor).map(b=>b.clientId);
+        }""",anchor)
+        assert len(ids)==1,(anchor,ids)
+        return scope.locator('[data-type="core/group"][data-block="'+ids[0]+'"]')
     def snapshot(scope,selector):
-        return scope.locator(selector).evaluate("""e=>{
+        return group_locator(scope,selector).evaluate("""e=>{
             const c=getComputedStyle(e),b=e.querySelector('.wp-block-button__link'),s=b&&getComputedStyle(b);
             return {space:c.getPropertyValue('--space').trim(),radius:c.getPropertyValue('--radius').trim(),
                 accent:c.getPropertyValue('--color-accent').trim(),family:c.getPropertyValue('--font-family').trim(),
@@ -33,7 +48,9 @@ def verify_block_configuration(editor,front,base,post,engine):
         front.goto(page["link"],wait_until="networkidle")
     def canvas():
         iframe=editor.frame_locator('iframe[name="editor-canvas"]')
-        expect(iframe.locator("#wp12-context")).to_be_visible(timeout=90000)
+        editor.wait_for_function("""()=>wp.data.select('core/block-editor').getBlocks()
+            .some(b=>b.name==='core/group'&&b.attributes.anchor==='wp12-context')""",timeout=90000)
+        expect(group_locator(iframe,"#wp12-context")).to_be_visible(timeout=90000)
         editor.wait_for_function("""()=>{const f=document.querySelector('iframe[name="editor-canvas"]'),d=f?.contentDocument;
             return d?.readyState==='complete'&&!!d.querySelector('.editor-styles-wrapper')&&
                 !!getComputedStyle(d.querySelector('.editor-styles-wrapper')).getPropertyValue('--color-accent').trim()}""",timeout=90000)
@@ -113,8 +130,8 @@ def verify_block_configuration(editor,front,base,post,engine):
             assert all(invalid[k] is None for k in ("density","shape","palette")),invalid
             assert invalid["space"]==neutral["space"] and invalid["radius"]==neutral["radius"],(invalid,neutral)
             assert snapshot(scope,"#wp12-zero")["buttonRadius"]==0
-            assert not scope.locator("#wp12-neutral").evaluate("e=>e.classList.contains('card')||e.classList.contains('panel')")
-            math=scope.locator("#wp12-math").evaluate("""e=>{
+            assert not group_locator(scope,"#wp12-neutral").evaluate("e=>e.classList.contains('card')||e.classList.contains('panel')")
+            math=group_locator(scope,"#wp12-math").evaluate("""e=>{
                 const c=getComputedStyle(e),d=e.ownerDocument,p=d.createElement('span');
                 p.style.cssText='display:block;position:absolute;visibility:hidden;padding:calc(1rem + 2px)';
                 e.append(p);const expected=parseFloat(getComputedStyle(p).paddingTop);p.remove();
@@ -161,7 +178,7 @@ def verify_block_configuration(editor,front,base,post,engine):
         expect(density).to_have_value("spacious")
         density.select_option("compact")
         expect(density).to_have_value("compact")
-        expect(editor_canvas.locator("#wp12-context")).to_have_attribute("data-density","compact")
+        expect(group_locator(editor_canvas,"#wp12-context")).to_have_attribute("data-density","compact")
         expect(front.locator("#wp12-context")).to_have_attribute("data-density","spacious")
         assert api(page_path+"?context=edit")["content"]["raw"]==raw
         editor.evaluate("async()=>{await wp.data.dispatch('core/editor').savePost()}")
