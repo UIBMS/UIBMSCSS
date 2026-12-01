@@ -536,6 +536,10 @@ IDs are stable positional identifiers in HANDOVER.md P1–P10; exact approved va
 
 [WP-05 shared controls](WP-05-CONTROLS.md) records the supplementary named preset library, input validation, native ownership, ordering, selection and reset scope. WP-04 merged in PR #56. Keep the approved baseline matrix pinned; verify new evidence before reclassification. Native template assignment and deeper block controls remain later batches. Liquid Silicone is deferred.
 
+## WP-06 follow-up
+
+[WP-06 native header and navigation contract](WP-06-HEADER.md) records the six native header parts, current assignment catalogue, visual editing destinations, shared native menu model and optional placement/mega/drawer geometry. WP-05 merged in PR #57. Preserve the historical baseline matrix; verify exact-head installed evidence before reclassification. No claim of manual device/AT proof or arbitrary rich mega-panel support.
+
 ## 8. Acceptance and next session
 
 - [x] Current main, open PR #51, root contributor rules/architecture reviewed; recursive tree contained no additional WordPress AGENTS.md.

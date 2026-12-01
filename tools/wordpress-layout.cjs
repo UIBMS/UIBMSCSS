@@ -53,6 +53,51 @@ module.exports = ({ root, src, read, serialize, theme, appearance }) => {
         { prop: 'min-inline-size', value: min[1] }
     ] });
 
+    // WP-06 maps maintained optional navigation/Drawer geometry to native
+    // WordPress markup. The native state and interaction code stay native.
+    const drawer = read(path.join(root,'extensions/engines/components/drawer.css'));
+    const navigation = read(path.join(root,'extensions/engines/components/navigation.css'));
+    const overlays = read(path.join(src,'elements/overlays.css'));
+    const sharedRule = (ast,selector) => {
+        const matches=[];
+        ast.walkRules(rule=>{if(rule.selector===selector)matches.push(rule);});
+        assert.equal(matches.length,1,'Review shared header geometry source: '+selector);
+        return matches[0];
+    };
+    const copyDecls = (rule,names) => rule.nodes.filter(n=>n.type==='decl'&&names.includes(n.prop)).map(n=>n.clone());
+    const drawerRule=sharedRule(drawer,'dialog.drawer');
+    const drawerProps=['--_uibms-drawer-padding','--_uibms-drawer-radius','--_uibms-drawer-side-radius',
+        'inline-size','min-inline-size','max-inline-size','block-size','max-block-size','padding','padding-inline-start',
+        'overflow','overscroll-behavior','overflow-wrap','border-radius','border-start-start-radius','border-end-start-radius'];
+    const projectedDrawer=copyDecls(drawerRule,drawerProps);
+    assert.deepEqual([...new Set(projectedDrawer.map(n=>n.prop))].sort(),drawerProps.slice().sort());
+    const menu='.uibms-site-header .wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open';
+    const findNative = selector => sharedRule(layout,selector);
+    findNative(menu).append(...projectedDrawer);
+    // Source-derived scrim, not a palette-specific backdrop or arbitrary
+    // second elevation. Fixed outside region is separate from the drawer.
+    const backdrop=sharedRule(overlays,':where(dialog)::backdrop');
+    const scrim=copyDecls(backdrop,['background-color']);
+    assert.equal(scrim.length,1);
+    findNative(menu+'::before').append(...scrim);
+    const rows=[];
+    navigation.walkRules(rule=>{
+        if(rule.nodes?.some(n=>n.type==='decl'&&n.prop==='--_uibms-nav-row-radius'))rows.push(rule);
+    });
+    assert.equal(rows.length,1,'Review shared navigation row geometry');
+    const rowProps=['--_uibms-nav-row-padding','--_uibms-nav-row-radius','box-sizing','min-block-size','min-inline-size','max-inline-size','padding-block','padding-inline','border','border-radius','overflow-wrap'];
+    const row=copyDecls(rows[0],rowProps);
+    assert.deepEqual([...new Set(row.map(n=>n.prop))].sort(),rowProps.slice().sort());
+    const rowSelector='.uibms-site-header .wp-block-navigation .wp-block-navigation-item > .wp-block-navigation-item__content:not(.wp-element-button)';
+    findNative(rowSelector).append(...row);
+    // The core overlay sets padding:0 at higher specificity. Keep the
+    // shared tangent rail even in that native modal state.
+    layout.append({selector:menu+' .wp-block-navigation__responsive-container-content .wp-block-navigation-item > .wp-block-navigation-item__content:not(.wp-element-button)',
+        nodes:row.filter(n=>['padding-block','padding-inline','border-radius'].includes(n.prop)).map(n=>n.clone())});
+    const mega=layout.nodes.find(n=>n.type==='rule'&&n.selector.includes('is-style-uibms-mega:not(:has(.is-menu-open))')&&n.selector.endsWith('> .wp-block-navigation__submenu-container'));
+    assert.ok(mega,'missing native mega panel');
+    mega.append({prop:'grid-template-columns',value:grid});
+
     const editor = layout.clone();
     // The iframe's native root container is the corresponding layout owner.
     // Do not impose document-height flex on an ordinary post editing canvas.
