@@ -284,7 +284,87 @@ def review_theme_customizer(browser):
     check(not errors,"no customizer runtime errors",errors)
     context.close()
 
+
+def review_navigation_demos(browser,cp):
+    # All layouts use the real, shared component and one authored menu list.
+    for variant,group,nested,destination in [
+        ("horizontal","Products","More","solutions"),
+        ("vertical","Management","Reporting","reports"),
+        ("mega","Explore products","Applications","workspace"),
+    ]:
+        route="demos/navigation-"+variant+"/"
+        cp.set_viewport_size({"width":1440,"height":920})
+        cp.goto(url+route,wait_until="load")
+        primary=cp.locator("#navigation-demo-primary")
+        launcher=primary.locator('button[commandfor]')
+        mobile=cp.locator("#navigation-demo-drawer")
+        navlist=cp.locator("#navigation-demo-list")
+        cp.wait_for_function("()=>!document.querySelector('#navigation-demo-primary > button').hidden")
+        check(primary.evaluate("(e,v)=>e.classList.contains('nav-'+v)",variant),"standalone navigation class "+variant)
+        check(cp.locator("#site-header,#site-doc-nav,iframe").count()==0,"standalone navigation has no documentation shell "+variant)
+        check(not launcher.is_visible() and navlist.is_visible(),"desktop navigation visible "+variant)
+        check(cp.locator("#site-appearance").is_visible(),"shared appearance available "+variant)
+        cp.evaluate("()=>{window.originalNavigationList=document.getElementById('navigation-demo-list')}")
+        summary=primary.locator("summary").filter(has_text=group).first
+        summary.press("Enter")
+        expect_group=summary.locator("..")
+        check(expect_group.evaluate("e=>e.open"),"native group opens "+variant)
+        if variant=="mega":
+            rich=expect_group.locator(":scope > .grid")
+            check(rich.is_visible() and rich.locator("article.card img").count()==1,"mega rich content uses existing card and media")
+            check(rich.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")>=2,"mega uses multiple intrinsic tracks")
+        child=expect_group.locator("summary").filter(has_text=nested).first
+        child.press("Enter")
+        target=expect_group.locator('a[href="#'+destination+'"]')
+        target.wait_for(state="visible")
+        target.press("Escape")
+        check(child.evaluate("e=>!e.parentElement.open && document.activeElement===e"),"nearest disclosure Escape and focus "+variant)
+        child.press("Enter")
+        target.click()
+        cp.wait_for_function("(id)=>location.hash==='#'+id && document.querySelector('#navigation-demo-list a[href=\"#'+id+'\"]').getAttribute('aria-current')==='location'",arg=destination)
+        check(cp.locator("#"+destination).is_visible(),"native destination reached "+variant)
+        # A compact owner moves the exact authored list; resizing returns it.
+        cp.set_viewport_size({"width":320,"height":844})
+        cp.locator("html").evaluate("e=>e.dir='rtl'")
+        set_profile(cp,density="spacious",shape="organic",typography="editorial")
+        launcher.wait_for(state="visible")
+        cp.wait_for_function("()=>document.querySelector('#navigation-demo-drawer nav > ul')===window.originalNavigationList")
+        check_width(cp,"standalone navigation RTL narrow "+variant)
+        launcher.click()
+        mobile.wait_for(state="visible")
+        check(mobile.evaluate("e=>e.matches(':modal')"),"native modal "+variant)
+        check(navlist.locator('a[href="#'+destination+'"][aria-current="location"]').count()==1,"current location survives move "+variant)
+        mobile.locator("summary").filter(has_text=group).first.click()
+        mobile.locator("summary").filter(has_text=nested).first.click()
+        mobile.locator('a[href="#'+destination+'"]').click()
+        mobile.wait_for(state="hidden")
+        launcher.click()
+        mobile.wait_for(state="visible")
+        cp.keyboard.press("Escape")
+        mobile.wait_for(state="hidden")
+        check(launcher.evaluate("e=>document.activeElement===e"),"native focus restoration "+variant)
+        launcher.click()
+        mobile.wait_for(state="visible")
+        cp.set_viewport_size({"width":1440,"height":920})
+        mobile.wait_for(state="hidden")
+        cp.wait_for_function("()=>document.querySelector('#navigation-demo-primary > ul')===window.originalNavigationList")
+        check(not launcher.is_visible(),"desktop lifecycle restored "+variant)
+        set_profile(cp,density="compact",shape="soft",typography="default")
+        cp.locator("html").evaluate("e=>e.removeAttribute('dir')")
+        # No script: the source list and all nested destinations stay usable.
+        static=browser.new_context(java_script_enabled=False,viewport={"width":320,"height":844},reduced_motion="reduce")
+        page=static.new_page()
+        page.goto(url+route,wait_until="load")
+        check(page.locator("#navigation-demo-list").is_visible() and not page.locator("#navigation-demo-primary > button").is_visible(),"native no-script fallback "+variant)
+        page.locator("#navigation-demo-primary summary").filter(has_text=group).first.click()
+        page.locator("#navigation-demo-primary summary").filter(has_text=nested).first.click()
+        page.locator('#navigation-demo-list a[href="#'+destination+'"]').click()
+        check(page.url.endswith("#"+destination),"no-script native destination "+variant)
+        check_width(page,"no-script compact navigation "+variant)
+        static.close()
+
 def review_standalone_demos(browser,cp):
+    review_navigation_demos(browser,cp)
     # Standalone demos use the same saved material and real physical contours.
     auth_context=browser.new_context(viewport={"width":1280,"height":900})
     auth=auth_context.new_page()
