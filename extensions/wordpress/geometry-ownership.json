@@ -41,12 +41,12 @@
       "property": "group surface",
       "source": "src/styles/surfaces.css",
       "wp": "core/group background, radius, border, layout; native children",
-      "owner": "ordinary background group with direct text children or sole eligible image",
+      "owner": "Native Group, Columns and Column layout owners; decoration independent; neutral structural wrappers transmit the nearest geometry context.",
       "units": "uniform circular geometry",
-      "derived": "existing surface rail / inner media radius",
+      "derived": "Source surface rail / structural inset / concentric inner radius; depth-local CSS context resolved on the parent.",
       "reset": "remove radius/background qualification",
-      "fallback": "layout-only, variants, custom classes, mixed children untouched",
-      "test": "text group, media frame, neutral layout group"
+      "fallback": "Unsupported or asymmetric geometry remains native; explicit spacing and radius establish local context when inputs are known; no arbitrary wrapper padding.",
+      "test": "Batch 18 candidate: uncolored and zero-border groups, transparent wrappers, nested native columns, explicit override and reset."
     },
     {
       "property": "image width and radius",

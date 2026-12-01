@@ -70,7 +70,7 @@ with sync_playwright() as p:
             front.screenshot(path="wordpress-reference-lifecycle-"+stage+".png",full_page=True)
             print("PASS",stage,s,flush=True)
         verify("baseline")
-        install(new,"0.0.3")
+        install(new,"0.0.4")
         verify("upgrade")
         alternate=next(x for x in wp("theme","list","--status=inactive","--field=name").splitlines() if x!="uibms-reference")
         wp("theme","activate",alternate)
@@ -82,7 +82,7 @@ with sync_playwright() as p:
         verify("switch-back")
         install(old,"0.0.2")
         verify("rollback")
-        install(new,"0.0.3")
+        install(new,"0.0.4")
         verify("reupgrade")
         # Restore the profile through the native settings UI; keep native
         # Global Styles and template/page settings independent.

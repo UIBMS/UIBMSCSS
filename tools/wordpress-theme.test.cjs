@@ -126,6 +126,7 @@ assert.equal(theme.styles.color.background,'var(--color-background)');
 assert.equal(theme.styles.spacing.blockGap,'var(--space)');
 assert.equal(button.border.radius,base['border-radius']);
 const geometry = JSON.parse(read('geometry.json'));
+assert.equal(geometry.surfaceRadius,typeValue(source('styles/surfaces.css'),':where(.card:not(.panel), .panel:not(.card))','--_uibms-surface-radius'));
 const expectedRail=base['padding-inline']
     .replaceAll('var(--radius)', 'var(--_uibms-wp-button-radius, var(--radius))')
     .replaceAll('var(--border-width)', 'var(--_uibms-wp-button-border, var(--border-width))');

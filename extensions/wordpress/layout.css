@@ -33,6 +33,12 @@
     padding-inline: var(--space);
     overflow-wrap: anywhere;
 }
+/* Only a locally qualified native owner receives contextual content rails.
+   Do not inherit a sibling/ancestor Media/Text rail into an independent one. */
+.wp-block-media-text[style*="--_uibms-wp-media-text-rail"] > .wp-block-media-text__content {
+    padding-inline: var(--_uibms-wp-media-text-rail);
+    padding-block: var(--_uibms-wp-media-text-block-inset);
+}
 .wp-block-media-text > .wp-block-media-text__content:where(:dir(rtl)) {
     direction: rtl;
 }
@@ -56,6 +62,9 @@
         grid-column: 1 / -1;
         grid-row: 2;
         padding-block-start: var(--space);
+    }
+    .wp-block-media-text.is-stacked-on-mobile[style*="--_uibms-wp-media-text-rail"] > .wp-block-media-text__content {
+        padding-block-start: var(--_uibms-wp-media-text-block-inset);
     }
 }
 

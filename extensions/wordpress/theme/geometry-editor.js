@@ -79,9 +79,9 @@
         if (!values||values.includes('var(--radius)')||values.includes('var(--border-width)')) return {};
         return {'--_uibms-wp-button-radius':values[0],'--_uibms-wp-button-border':values[1]};
     }
-    function textSurface(style,attrs,schema,list) {
+    function textSurface(style,attrs,schema,list,layout=false) {
         const b=border(style,false);
-        if (!b||style.spacing?.padding!=null||(!attrs.backgroundColor&&!style.color?.background&&b[1]==='0px')) return {};
+        if (!b||style.spacing?.padding!=null||(!layout&&!attrs.backgroundColor&&!style.color?.background&&b[1]==='0px')) return {};
         return {
             '--_uibms-wp-frame-radius':b[0],
             '--_uibms-wp-frame-border':b[1],
@@ -129,11 +129,11 @@
         }
         const layout=attrs.layout?.type??'default';
         if (['core/columns','core/column'].includes(name)||(name==='core/group'&&['flex','grid'].includes(layout))) {
-            return textSurface(merge(globals[name.slice(5)],local),attrs,schema,false);
+            return textSurface(merge(globals[name.slice(5)],local),attrs,schema,false,true);
         }
         if (name!=='core/group'||!['default','constrained'].includes(layout)) return {};
         const style=merge(globals.group,local), b=border(style,false);
-        if (!b||(!attrs.backgroundColor&&!style.color?.background)||!children.length) return {};
+        if (!b||!children.length) return {};
         const p=style.spacing?.padding??null;
         const inset=p===null?schema.surfaceInset:mediaInset(p);
         const frame={'--_uibms-wp-frame-radius':b[0],'--_uibms-wp-frame-border':b[1],'--_uibms-wp-frame-inset':inset};
@@ -142,11 +142,69 @@
         }
         // Layout-only native groups use the structural inset, not the text rail.
         if (p===null&&children.length&&children.every(c=>['core/group','core/columns','core/column'].includes(c.name))) return {...frame,'padding-block':inset,'padding-inline':inset};
-        if (p===null&&children.some(c=>['core/paragraph','core/heading','core/list','core/quote'].includes(c.name))) return textSurface(style,attrs,schema,false);
+        if (p===null&&children.some(c=>['core/paragraph','core/heading','core/list','core/quote'].includes(c.name))) return textSurface(style,attrs,schema,false,true);
         if (children.length!==1||inset===null||layout!=='default'||!mediaEligible(children[0],globals)) return {};
         frame['--_uibms-wp-media-radius']=schema.imageRadius;
         if (p===null) for (const side of ['top','right','bottom','left']) frame['padding-'+side]=inset;
         return frame;
+    }
+
+    // The editor resolves native block ancestry, never DOM measurements.
+    // The PHP render-data pass implements the identical top-down contract.
+    function hierarchy(name,attrs,children,globals,schema,context=null) {
+        const plan0=plan(name,attrs,children,globals,schema);
+        const layouts=['core/group','core/columns','core/column','core/cover','core/media-text'],local=attrs.style||{},mediaText=name==='core/media-text';
+        if (!layouts.includes(name)) {
+            const safe=!attrs.className&&!Object.keys(attrs.metadata?.bindings||{}).length&&
+                !Object.keys(local.border||{}).length&&local.spacing?.padding==null;
+            return {plan:plan0,next:safe?context:null};
+        }
+        if (!ordinary({...attrs,align:undefined})||!schema.surfaceRadius||
+            (name==='core/group'&&!['default','constrained','flex','grid'].includes(attrs.layout?.type??'default'))) return {plan:plan0,next:null};
+        const style=merge(globals[name.slice(5)],local);
+        let b=border(style,false);
+        const authored=style.border?.radius!=null,padding=style.spacing?.padding??null;
+        const names=children.map(c=>c.name);
+        const text=names.some(n=>['core/paragraph','core/heading','core/list','core/quote'].includes(n));
+        const structural=names.length>0&&names.every(n=>layouts.includes(n));
+        const media=children.length===1&&name==='core/group'&&(attrs.layout?.type??'default')==='default'&&mediaEligible(children[0],globals);
+        const fallback=context??{radius:schema.surfaceRadius,depth:0};
+        if (authored&&!b) return {plan:plan0,next:null};
+        if (!authored) {
+            if (Object.keys(style.border||{}).length) {
+                b=border({...style,border:{...style.border,radius:'0px'}},false);
+                if (!b) return {plan:plan0,next:null};
+            } else b=['0px','0px'];
+            if (padding===null&&b[1]==='0px'&&
+                (structural||attrs.align||(context===null&&name!=='core/column'))) return {plan:plan0,next:fallback};
+            b=[fallback.radius,b[1]];
+        }
+        if (!text&&!structural&&!media) return {plan:plan0,next:null};
+        const inset=padding===null?schema.surfaceInset:mediaInset(padding);
+        if (inset===null) return {plan:plan0,next:null};
+        const out={...plan0,'--_uibms-wp-frame-radius':b[0],'--_uibms-wp-frame-border':b[1],'--_uibms-wp-frame-inset':inset};
+        if (!authored) out['border-radius']=b[0];
+        if (padding===null) {
+            if (mediaText) {
+                out['--_uibms-wp-media-text-rail']=structural?inset:schema.groupRail;
+                out['--_uibms-wp-media-text-block-inset']=inset;
+            } else if (structural||media) {
+                for (const key of ['padding-top','padding-bottom','padding-left','padding-right','padding-block','padding-inline-start','padding-inline-end','padding-inline']) delete out[key];
+                out['padding-block']=inset;
+                out['padding-inline']=inset;
+            } else if (text&&(out['padding-top']==null||out['padding-left']==null)) {
+                out['padding-block']=inset;
+                out['padding-inline-start']=schema.groupRail;
+                out['padding-inline-end']=schema.groupRail;
+            }
+        }
+        if (media) out['--_uibms-wp-media-radius']=schema.imageRadius;
+        const depth=context?.depth??0, property='--_uibms-wp-context-radius-'+depth;
+        let formula=schema.imageRadius;
+        if (text&&!structural&&!media&&padding===null) formula=formula.replaceAll('var(--_uibms-wp-frame-inset)','max(var(--_uibms-wp-frame-inset), '+schema.groupRail+')');
+        if (mediaText&&padding!==null) formula=formula.replaceAll('var(--_uibms-wp-frame-inset)','calc(var(--_uibms-wp-frame-inset) + '+schema.surfaceInset+')');
+        out[property]=formula;
+        return {plan:out,next:{radius:'var('+property+')',depth:depth+1}};
     }
     // Native color inputs, not computed DOM colors. Keep parity with the
     // PHP adapter via shared fixtures; no browser-side color arithmetic.
@@ -216,6 +274,7 @@
         const globals={
             button:merge(element,button),group:merge(blocks['core/group']),
             columns:merge(blocks['core/columns']),column:merge(blocks['core/column']),
+            cover:merge(blocks['core/cover']),'media-text':merge(blocks['core/media-text']),
             image:merge(blocks['core/image']),video:merge(blocks['core/video']),
             outline:merge(element,button,button?.variations?.outline),
             accordion:merge(blocks['core/accordion']),list:merge(blocks['core/list']),
@@ -246,7 +305,7 @@
         return {globals,colors};
     }
     if (typeof module!=='undefined'&&module.exports) {
-        module.exports={length,plan,colorLiteral,colorValue,actionPlan,nativeContext};
+        module.exports={length,plan,hierarchy,colorLiteral,colorValue,actionPlan,nativeContext};
         return;
     }
     const config=root.UIBMSReferenceGeometryConfig;
@@ -255,17 +314,22 @@
     const {useSelect}=root.wp.data;
     root.wp.hooks.addFilter('editor.BlockListBlock','uibms/reference-geometry',BlockListBlock=>{
         function GeometryBlock(props) {
-            const {blocks,record}=useSelect(select=>{
+            const {blocks,ancestors,record}=useSelect(select=>{
                 const id=config.nativePreview?.id;
                 const core=id?select('core'):null;
+                const store=select('core/block-editor');
+                const layout=['core/group','core/columns','core/column','core/cover','core/media-text'].includes(props.name);
                 return {
-                    blocks:props.name==='core/group'?select('core/block-editor').getBlocks(props.clientId):null,
+                    blocks:layout?store.getBlocks(props.clientId):null,
+                    ancestors:layout?(store.getBlockParents(props.clientId)||[]).map(id=>store.getBlock(id)).filter(Boolean):[],
                     record:core?.getEditedEntityRecord?.('root','globalStyles',id)||null
                 };
             },[props.name,props.clientId]);
             const context=useMemo(()=>nativeContext(config,record),[record]);
             const children=(blocks||[]).map(b=>({name:b.name,attrs:b.attributes}));
-            const derived=plan(props.name,props.attributes||{},children,context.globals,config.schema);
+            let inherited=null;
+            for (const a of ancestors) inherited=hierarchy(a.name,a.attributes||{},(a.innerBlocks||[]).map(c=>({name:c.name,attrs:c.attributes})),context.globals,config.schema,inherited).next;
+            const derived=hierarchy(props.name,props.attributes||{},children,context.globals,config.schema,inherited).plan;
             if (props.name==='core/button') Object.assign(derived,actionPlan(props.attributes||{},context.colors));
             const style={...props.wrapperProps?.style};
             for (const [key,value] of Object.entries(derived)) {
@@ -275,7 +339,7 @@
             return createElement(BlockListBlock,{...props,wrapperProps:{...props.wrapperProps,style}});
         }
         return function UIBMSGeometry(props) {
-            if (!['core/button','core/group','core/columns','core/column','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
+            if (!['core/button','core/group','core/columns','core/column','core/cover','core/media-text','core/search','core/accordion','core/list'].includes(props.name)) return createElement(BlockListBlock,props);
             return createElement(GeometryBlock,props);
         };
     });

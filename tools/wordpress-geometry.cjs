@@ -54,6 +54,7 @@ module.exports = ({ src, read, theme, base }) => {
         version: 1,
         buttonRail: rail,
         buttonPadding: theme.styles.elements.button.spacing.padding,
+        surfaceRadius: decl(owner,'--_uibms-surface-radius'),
         surfaceInset: decl(owner,'--_uibms-surface-padding'),
         groupRail,
         listRail,

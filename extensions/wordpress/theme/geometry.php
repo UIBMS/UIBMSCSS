@@ -116,6 +116,8 @@ function uibms_reference_geometry_globals( $styles = null ) {
         'group'  => uibms_reference_geometry_merge( $styles['blocks']['core/group'] ?? array() ),
         'columns' => uibms_reference_geometry_merge( $styles['blocks']['core/columns'] ?? array() ),
         'column' => uibms_reference_geometry_merge( $styles['blocks']['core/column'] ?? array() ),
+        'cover' => uibms_reference_geometry_merge( $styles['blocks']['core/cover'] ?? array() ),
+        'media-text' => uibms_reference_geometry_merge( $styles['blocks']['core/media-text'] ?? array() ),
         'image'  => uibms_reference_geometry_merge( $styles['blocks']['core/image'] ?? array() ),
         'video'  => uibms_reference_geometry_merge( $styles['blocks']['core/video'] ?? array() ),
         'outline' => uibms_reference_geometry_merge( $styles['elements']['button'] ?? array(), $styles['blocks']['core/button'] ?? array(), $styles['blocks']['core/button']['variations']['outline'] ?? array() ),
@@ -209,10 +211,10 @@ function uibms_reference_geometry_local_action( $local ) {
 
 /** An authored text surface owns its own logical rail; list markers have
  * an independent inset, derived from the native list declaration. */
-function uibms_reference_geometry_text_surface( $style, $attrs, $schema, $list ) {
+function uibms_reference_geometry_text_surface( $style, $attrs, $schema, $list, $layout = false ) {
     $border = uibms_reference_geometry_border( $style, false );
     if ( null === $border || isset( $style['spacing']['padding'] ) ||
-        ( empty( $attrs['backgroundColor'] ) && empty( $style['color']['background'] ) && '0px' === $border[1] ) ) {
+        ( ! $layout && empty( $attrs['backgroundColor'] ) && empty( $style['color']['background'] ) && '0px' === $border[1] ) ) {
         return array();
     }
     return array(
@@ -313,14 +315,14 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
     if ( in_array( $name, array( 'core/columns', 'core/column' ), true ) ||
         ( 'core/group' === $name && in_array( $attrs['layout']['type'] ?? 'default', array( 'flex', 'grid' ), true ) ) ) {
         $style = uibms_reference_geometry_merge( $globals[ substr( $name, 5 ) ] ?? array(), $local );
-        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false );
+        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false, true );
     }
     if ( 'core/group' !== $name || ! in_array( $attrs['layout']['type'] ?? 'default', array( 'default', 'constrained' ), true ) ) {
         return array();
     }
     $style = uibms_reference_geometry_merge( $globals['group'] ?? array(), $local );
     $border = uibms_reference_geometry_border( $style, false );
-    if ( null === $border || ( empty( $attrs['backgroundColor'] ) && empty( $style['color']['background'] ) ) || empty( $children ) ) {
+    if ( null === $border || empty( $children ) ) {
         return array();
     }
     $padding = $style['spacing']['padding'] ?? null;
@@ -347,7 +349,7 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
         return array_merge( $frame, array( 'padding-block' => $inset, 'padding-inline' => $inset ) );
     }
     if ( null === $padding && array_intersect( array_column( $children, 'name' ), array( 'core/paragraph', 'core/heading', 'core/list', 'core/quote' ) ) ) {
-        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false );
+        return uibms_reference_geometry_text_surface( $style, $attrs, $schema, false, true );
     }
     if ( count( $children ) !== 1 || null === $inset ||
         'default' !== ( $attrs['layout']['type'] ?? 'default' ) ||
@@ -363,16 +365,127 @@ function uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $sch
     return $frame;
 }
 
-function uibms_reference_geometry_render( $content, $block ) {
-    $name = $block['blockName'] ?? '';
-    $classes = array( 'core/button' => 'wp-block-button', 'core/group' => 'wp-block-group', 'core/columns' => 'wp-block-columns', 'core/column' => 'wp-block-column', 'core/search' => 'wp-block-search', 'core/accordion' => 'wp-block-accordion', 'core/list' => 'wp-block-list' );
-    if ( ! isset( $classes[ $name ] ) || '' === $content ) {
-        return $content;
+
+/** Resolve each native layout owner's geometry against its actual ancestor.
+ * Geometry arithmetic remains in CSS. Each owner publishes its next inset
+ * radius under a depth-specific private property, so inherited values are
+ * resolved on the parent without self-referential custom-property cycles.
+ * Transparent structural wrappers forward the context unchanged.
+ */
+function uibms_reference_geometry_hierarchy( $name, $attrs, $children, $globals, $schema, $context = null ) {
+    $plan = uibms_reference_geometry_plan( $name, $attrs, $children, $globals, $schema );
+    $layouts = array( 'core/group', 'core/columns', 'core/column', 'core/cover', 'core/media-text' );
+    $media_text = 'core/media-text' === $name;
+    $local = $attrs['style'] ?? array();
+    if ( ! in_array( $name, $layouts, true ) ) {
+        // Unknown authored geometry is an independent owner, not a transparent wrapper.
+        $safe = empty( $attrs['className'] ) && empty( $attrs['metadata']['bindings'] ) &&
+            empty( $local['border'] ) && ! isset( $local['spacing']['padding'] );
+        return array( 'plan' => $plan, 'next' => $safe ? $context : null );
     }
+    $qual = $attrs;
+    unset( $qual['align'] );
+    if ( ! uibms_reference_geometry_ordinary( $qual ) || ! isset( $schema['surfaceRadius'] ) ||
+        ( 'core/group' === $name && ! in_array( $attrs['layout']['type'] ?? 'default', array( 'default', 'constrained', 'flex', 'grid' ), true ) ) ) {
+        return array( 'plan' => $plan, 'next' => null );
+    }
+    $style = uibms_reference_geometry_merge( $globals[ substr( $name, 5 ) ] ?? array(), $local );
+    $border = uibms_reference_geometry_border( $style, false );
+    $authored = isset( $style['border']['radius'] );
+    $padding = $style['spacing']['padding'] ?? null;
+    $names = array_column( $children, 'name' );
+    $text = (bool) array_intersect( $names, array( 'core/paragraph', 'core/heading', 'core/list', 'core/quote' ) );
+    $structural = ! empty( $names ) && ! array_diff( $names, $layouts );
+    $media = count( $children ) === 1 && 'core/group' === $name &&
+        'default' === ( $attrs['layout']['type'] ?? 'default' ) &&
+        uibms_reference_geometry_media_eligible( $children[0], $globals );
+    $fallback = $context ?? array( 'radius' => $schema['surfaceRadius'], 'depth' => 0 );
+    if ( $authored && null === $border ) {
+        return array( 'plan' => $plan, 'next' => null );
+    }
+    if ( ! $authored ) {
+        if ( ! empty( $style['border'] ) ) {
+            // Validate native width/style independently of the missing radius.
+            $probe = $style;
+            $probe['border']['radius'] = '0px';
+            $border = uibms_reference_geometry_border( $probe, false );
+            if ( null === $border ) {
+                return array( 'plan' => $plan, 'next' => null );
+            }
+        } else {
+            $border = array( '0px', '0px' );
+        }
+        // Unstyled structural/width wrappers do not create an inset or a shape.
+        if ( null === $padding && '0px' === $border[1] &&
+            ( $structural || ! empty( $attrs['align'] ) || ( null === $context && 'core/column' !== $name ) ) ) {
+            return array( 'plan' => $plan, 'next' => $fallback );
+        }
+        $border[0] = $fallback['radius'];
+    }
+    if ( ! $text && ! $structural && ! $media ) {
+        return array( 'plan' => $plan, 'next' => null );
+    }
+    // A native manual inset remains authoritative, even when it is zero.
+    $inset = null === $padding ? $schema['surfaceInset'] : uibms_reference_geometry_media_inset( $padding );
+    if ( null === $inset ) {
+        return array( 'plan' => $plan, 'next' => null );
+    }
+    // A media child with its own geometry remains native; do not broaden the
+    // existing media qualification by assigning it an unrelated corner.
+    $plan = array_merge( $plan, array(
+        '--_uibms-wp-frame-radius' => $border[0],
+        '--_uibms-wp-frame-border' => $border[1],
+        '--_uibms-wp-frame-inset' => $inset,
+    ) );
+    if ( ! $authored ) {
+        $plan['border-radius'] = $border[0];
+    }
+    if ( null === $padding ) {
+        if ( $media_text ) {
+            // Native Media/Text has a separate content box; do not pad the
+            // grid owner or alter the authored image track/crop.
+            $plan['--_uibms-wp-media-text-rail'] = $structural ? $inset : $schema['groupRail'];
+            $plan['--_uibms-wp-media-text-block-inset'] = $inset;
+        } elseif ( $structural || $media ) {
+            foreach ( array( 'padding-top', 'padding-bottom', 'padding-left', 'padding-right',
+                'padding-block', 'padding-inline-start', 'padding-inline-end', 'padding-inline' ) as $key ) {
+                unset( $plan[$key] );
+            }
+            $plan['padding-block'] = $inset;
+            $plan['padding-inline'] = $inset;
+        } elseif ( $text ) {
+            if ( ! isset( $plan['padding-top'], $plan['padding-left'] ) ) {
+                $plan['padding-block'] = $inset;
+                $plan['padding-inline-start'] = $schema['groupRail'];
+                $plan['padding-inline-end'] = $schema['groupRail'];
+            }
+        }
+    }
+    if ( $media ) {
+        $plan['--_uibms-wp-media-radius'] = $schema['imageRadius'];
+    }
+    $depth = $context['depth'] ?? 0;
+    $property = '--_uibms-wp-context-radius-' . $depth;
+    $formula = $schema['imageRadius'];
+    if ( $text && ! $structural && ! $media && null === $padding ) {
+        // The text rail can be wider than the block inset; use the actual
+        // largest intervening inset for the child corner.
+        $formula = str_replace( 'var(--_uibms-wp-frame-inset)', 'max(var(--_uibms-wp-frame-inset), ' . $schema['groupRail'] . ')', $formula );
+    }
+    if ( $media_text && null !== $padding ) {
+        // Manual padding belongs to the root; the existing native content
+        // density inset remains separate and must also bound descendants.
+        $formula = str_replace( 'var(--_uibms-wp-frame-inset)', 'calc(var(--_uibms-wp-frame-inset) + ' . $schema['surfaceInset'] . ')', $formula );
+    }
+    $plan[$property] = $formula;
+    return array( 'plan' => $plan, 'next' => array( 'radius' => 'var(' . $property . ')', 'depth' => $depth + 1 ) );
+}
+
+/** Read the same direct-child inputs during the top-down rendering pass. */
+function uibms_reference_geometry_children( $block ) {
     $children = array();
     foreach ( $block['innerBlocks'] ?? array() as $child ) {
         $attrs = $child['attrs'] ?? array();
-        // Source-backed media fields (caption/link) need a markup check too.
         if ( in_array( $child['blockName'] ?? '', array( 'core/image', 'core/video' ), true ) ) {
             $p = new WP_HTML_Tag_Processor( $child['innerHTML'] ?? '' );
             while ( $p->next_tag() ) {
@@ -382,9 +495,44 @@ function uibms_reference_geometry_render( $content, $block ) {
                 }
             }
         }
-        $children[] = array( 'name' => $child['blockName'], 'attrs' => $attrs );
+        $children[] = array( 'name' => $child['blockName'] ?? '', 'attrs' => $attrs );
     }
-    $plan = uibms_reference_geometry_plan( $name, $block['attrs'] ?? array(), $children, uibms_reference_geometry_globals(), uibms_reference_geometry_schema() );
+    return $children;
+}
+
+/** Private parsed-block metadata exists only for this native render pass. */
+function uibms_reference_geometry_render_data( $block, $source, $parent ) {
+    $context = $parent ? ( $parent->parsed_block['_uibms_geometry_next'] ?? null ) : null;
+    $name = $block['blockName'] ?? '';
+    // Avoid changing parsed-block data for independent ordinary leaf blocks.
+    $layout = in_array( $name, array( 'core/group', 'core/columns', 'core/column', 'core/cover', 'core/media-text' ), true );
+    if ( ! $layout && null === $context ) {
+        return $block;
+    }
+    $schema = uibms_reference_geometry_schema();
+    if ( empty( $schema['version'] ) ) {
+        return $block;
+    }
+    $result = uibms_reference_geometry_hierarchy( $block['blockName'] ?? '', $block['attrs'] ?? array(),
+        uibms_reference_geometry_children( $block ), uibms_reference_geometry_globals(), $schema, $context );
+    if ( $layout && $result['plan'] ) {
+        $block['_uibms_geometry_plan'] = $result['plan'];
+    }
+    if ( null !== $result['next'] ) {
+        $block['_uibms_geometry_next'] = $result['next'];
+    }
+    return $block;
+}
+add_filter( 'render_block_data', 'uibms_reference_geometry_render_data', 30, 3 );
+
+function uibms_reference_geometry_render( $content, $block ) {
+    $name = $block['blockName'] ?? '';
+    $classes = array( 'core/button' => 'wp-block-button', 'core/group' => 'wp-block-group', 'core/columns' => 'wp-block-columns', 'core/column' => 'wp-block-column', 'core/cover' => 'wp-block-cover', 'core/media-text' => 'wp-block-media-text', 'core/search' => 'wp-block-search', 'core/accordion' => 'wp-block-accordion', 'core/list' => 'wp-block-list' );
+    if ( ! isset( $classes[ $name ] ) || '' === $content ) {
+        return $content;
+    }
+    $plan = $block['_uibms_geometry_plan'] ?? uibms_reference_geometry_plan( $name, $block['attrs'] ?? array(),
+        uibms_reference_geometry_children( $block ), uibms_reference_geometry_globals(), uibms_reference_geometry_schema() );
     if ( 'core/button' === $name ) {
         $plan = array_merge( $plan, uibms_reference_color_action_plan( $block['attrs'] ?? array(), uibms_reference_color_action_context( uibms_reference_color_context() ) ) );
     }
