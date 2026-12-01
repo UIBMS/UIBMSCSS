@@ -74,7 +74,7 @@ function megaItems(base,model){
   return '<li><details name="navigation-demo-groups"><summary>Explore products</summary><div class="grid">'+
     group(model,'Products',['framework','studio',['Applications',['workspace']]])+
     group(model,'Resources',['guides','examples','support'])+
-    '<article class="card stack"><img src="'+asset(base,'engines/landscape.svg')+'" alt="" width="640" height="360"><small>Featured collection</small><h2>Responsive interfaces</h2><p>Bring native navigation, contextual geometry and real application layouts together.</p>'+link(model,'featured')+'</article>'+
+    '<article class="card stack"><img src="'+asset(base,'engines/landscape.svg')+'" alt="" width="900" height="800"><small>Featured collection</small><h2>Responsive interfaces</h2><p>Bring native navigation, contextual geometry and real application layouts together.</p>'+link(model,'featured')+'</article>'+
     '</div></details></li>';
 }
 
