@@ -1,0 +1,104 @@
+/* WP-04 administration layout only. Native WordPress owns chrome, controls,
+   colors, focus, typography and buttons. No frontend or editor CSS import. */
+#uibms-theme-builder {
+    container: uibms-builder / inline-size;
+}
+.uibms-builder-workspace {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 1em;
+    align-items: start;
+}
+.uibms-builder-navigation,
+.uibms-builder-controls,
+.uibms-builder-preview {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+.uibms-builder-navigation ul {
+    display: grid;
+    gap: .5em;
+    margin-block: .5em 1em;
+}
+.uibms-builder-controls section {
+    margin-block-end: 1em;
+    scroll-margin-block-start: calc(var(--wp-admin--admin-bar--height,32px) + 1em);
+}
+.uibms-builder-controls .form-table {
+    margin: 0;
+}
+.uibms-builder-controls .form-table :is(tbody,tr,th,td) {
+    display: block;
+    box-sizing: border-box;
+    inline-size: auto;
+}
+.uibms-builder-controls .form-table th {
+    padding: .5em 0;
+}
+.uibms-builder-controls .form-table td {
+    padding: 0 0 1em;
+}
+.uibms-builder-controls .form-table select {
+    display: block;
+    max-inline-size: 100%;
+    margin-block: .5em;
+}
+.uibms-builder-controls .form-table label {
+    display: block;
+}
+.uibms-builder-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5em;
+}
+.uibms-builder-preview fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75em;
+    margin-block-end: 1em;
+}
+.uibms-builder-preview fieldset legend {
+    font-weight: 600;
+    margin-block-end: .5em;
+}
+.uibms-builder-viewport {
+    overflow: auto;
+    max-inline-size: 100%;
+    background: Canvas;
+    border: 1px solid currentColor;
+}
+.uibms-builder-viewport iframe {
+    display: block;
+    box-sizing: border-box;
+    border: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 60vh;
+    block-size: max(20rem,60dvh);
+    margin-inline: auto;
+}
+.uibms-builder-preview:has(input[name="uibms-builder-device"][value="tablet"]:checked) iframe {
+    inline-size: 768px;
+}
+.uibms-builder-preview:has(input[name="uibms-builder-device"][value="phone"]:checked) iframe {
+    inline-size: 375px;
+}
+@container uibms-builder (min-width: 44rem) {
+    .uibms-builder-workspace {
+        grid-template-columns: minmax(12ch,1fr) minmax(0,4fr);
+    }
+    .uibms-builder-preview {
+        grid-column: 2;
+    }
+}
+@container uibms-builder (min-width: 60rem) {
+    .uibms-builder-workspace {
+        grid-template-columns: minmax(12ch,1fr) minmax(0,2.2fr) minmax(0,3fr);
+    }
+    .uibms-builder-preview {
+        grid-column: auto;
+        position: sticky;
+        inset-block-start: calc(var(--wp-admin--admin-bar--height,32px) + 1em);
+    }
+}

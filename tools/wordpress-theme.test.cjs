@@ -269,6 +269,19 @@ assert.equal(schema.material,undefined,'optional physical renderer is not falsel
 assert.ok(read('appearance.php').includes('Material: Default (native surfaces)'));
 assert.ok(!read('functions.php').includes('material.mjs'));
 assert.ok(read('appearance.php').includes('register_setting'));
+const builderCSS=postcss.parse(read('assets/css/uibms-builder.css'));
+builderCSS.walkRules(rule=>assert.ok(rule.selector.split(/,(?![^()]*\))/).every(s=>/^\s*(?:#uibms-theme-builder|\.uibms-builder-)/.test(s)),'admin-only selector: '+rule.selector));
+assert.ok(!read('functions.php').includes('uibms-builder'),'no frontend builder asset enqueue');
+assert.match(read('appearance.php'),/admin_enqueue_scripts/);
+assert.match(read('appearance.php'),/uibms_reference_render_appearance_record/);
+assert.match(read('appearance.php'),/wp_verify_nonce/);
+assert.match(read('appearance.php'),/DONOTCACHEPAGE/);
+assert.match(read('appearance.php'),/sandbox="allow-same-origin"/);
+assert.ok(!read('appearance.php').includes('sandbox="allow-same-origin allow-scripts"'));
+new (require('node:vm').Script)(read('assets/js/uibms-builder.js'));
+for(const file of ['assets/css/uibms-builder.css','assets/js/uibms-builder.js']) {
+    assert.equal(read(file),fs.readFileSync(path.join(root,'extensions/wordpress/theme',file),'utf8'));
+}
 console.log('Reference theme generation, token parity, editor scope, appearance schema and packaging checks passed.');
 
 /* Native page-building templates keep the ordinary templates untouched.

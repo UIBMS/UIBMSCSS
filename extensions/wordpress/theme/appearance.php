@@ -149,7 +149,11 @@ function uibms_reference_sanitize_appearance( $input ) {
 
 function uibms_reference_appearance_values() {
     // Reading never migrates or writes; migrate only on explicit save.
-    return uibms_reference_appearance_resolve( get_option( 'uibms_reference_appearance', array() ), uibms_reference_appearance_schema() );
+    $stored = get_option( 'uibms_reference_appearance', array() );
+    // Only the rendering projection may be overridden by an authorized
+    // preview request. The actual option and its write boundary stay live.
+    $render_record = apply_filters( 'uibms_reference_render_appearance_record', $stored );
+    return uibms_reference_appearance_resolve( $render_record, uibms_reference_appearance_schema() );
 }
 
 /** Only trusted generated CSS strings are emitted; option values are enum keys. */
@@ -182,11 +186,129 @@ add_action( 'add_option_uibms_reference_appearance', 'uibms_reference_appearance
 add_action( 'update_option_uibms_reference_appearance', 'uibms_reference_appearance_changed', 10, 0 );
 add_action( 'delete_option_uibms_reference_appearance', 'uibms_reference_appearance_changed', 10, 0 );
 
+/**
+ * WP-04: one native administration workspace and the real home template.
+ * A preview is an authorized POST, using the existing pure write validator,
+ * but only projecting its result into this request's theme rendering.
+ * Neither get_option() nor native Global Styles/post records are replaced.
+ */
+function uibms_reference_builder_preview() {
+    if ( is_admin() || ( ! isset( $_GET['uibms_builder_preview'] ) && ! isset( $_POST['uibms_builder_preview'] ) ) ) {
+        return;
+    }
+    if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+        define( 'DONOTCACHEPAGE', true );
+    }
+    nocache_headers();
+    $mode = $_POST['uibms_builder_preview'] ?? null;
+    $nonce = $_POST['uibms_builder_preview_nonce'] ?? null;
+    if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ||
+        ! current_user_can( 'manage_options' ) ||
+        ! is_string( $nonce ) || ! wp_verify_nonce( wp_unslash( $nonce ), 'uibms_reference_builder_preview' ) ||
+        ! in_array( $mode, array( 'draft', 'published' ), true ) ) {
+        wp_die( esc_html__( 'You are not allowed to preview these settings.' ), '', array( 'response' => 403 ) );
+    }
+    $stored = get_option( 'uibms_reference_appearance', array() );
+    if ( 'draft' === $mode ) {
+        $input = $_POST['uibms_reference_appearance'] ?? null;
+        $input = is_array( $input ) ? wp_unslash( $input ) : null;
+        $record = is_array( $input ) && '1' === ( $input['_form'] ?? null )
+            ? uibms_reference_appearance_update( $input, $stored, uibms_reference_appearance_schema() ) : null;
+        if ( null === $record ) {
+            wp_die( esc_html__( 'The preview draft is invalid or out of date. Reload the Theme Builder before trying again.' ), '', array( 'response' => 409 ) );
+        }
+        // No update_option, user meta, transient, changeset or CSS string
+        // from the request. Palette and geometry read the same resolved IDs.
+        add_filter( 'uibms_reference_render_appearance_record', static function () use ( $record ) {
+            return $record;
+        } );
+    }
+    // Core's theme_json cache group is explicitly request-local (including
+    // on supported persistent-cache implementations). Reset its in-request
+    // merged settings and resolver before rendering the selected baseline.
+    wp_clean_theme_json_cache();
+    add_filter( 'show_admin_bar', '__return_false' );
+    add_filter( 'wp_headers', static function ( $headers ) {
+        $headers = array_merge( $headers, wp_get_nocache_headers(), array(
+            'Cache-Control' => 'no-store, private, max-age=0, must-revalidate',
+            'X-Frame-Options' => 'SAMEORIGIN',
+            'X-Robots-Tag' => 'noindex, nofollow',
+            'Referrer-Policy' => 'no-referrer',
+        ) );
+        unset( $headers['Last-Modified'] );
+        return $headers;
+    }, PHP_INT_MAX );
+    add_action( 'wp_head', static function () use ( $mode ) {
+        printf( '<meta name="uibms-builder-preview" content="%s">' . "\n", esc_attr( $mode ) );
+    }, 0 );
+}
+add_action( 'after_setup_theme', 'uibms_reference_builder_preview', -100 );
+
+/** Only same-origin admin/site previews can report their real frame state. */
+function uibms_reference_builder_same_origin( $first, $second ) {
+    $origin = static function ( $url ) {
+        $parts = wp_parse_url( $url );
+        if ( ! is_array( $parts ) || empty( $parts['host'] ) ||
+            ! in_array( $parts['scheme'] ?? '', array( 'http', 'https' ), true ) ) {
+            return null;
+        }
+        return array( $parts['scheme'], strtolower( $parts['host'] ),
+            $parts['port'] ?? ( 'https' === $parts['scheme'] ? 443 : 80 ) );
+    };
+    $a = $origin( $first );
+    return null !== $a && $a === $origin( $second );
+}
+
 function uibms_reference_add_appearance_page() {
-    add_theme_page( __( 'UIBMS Appearance', 'uibms-reference' ), __( 'UIBMS Appearance', 'uibms-reference' ),
+    // Preserve the established URL, option, Settings API and capability.
+    $hook = add_theme_page( __( 'UIBMS Theme Builder', 'uibms-reference' ), __( 'UIBMS Theme Builder', 'uibms-reference' ),
         'manage_options', 'uibms-reference-appearance', 'uibms_reference_render_appearance' );
+    if ( $hook ) {
+        add_action( 'admin_enqueue_scripts', static function ( $current ) use ( $hook ) {
+            if ( $current !== $hook ) {
+                return;
+            }
+            $css = 'assets/css/uibms-builder.css';
+            $js = 'assets/js/uibms-builder.js';
+            wp_enqueue_style( 'uibms-reference-builder', get_theme_file_uri( $css ), array(), (string) filemtime( get_theme_file_path( $css ) ) );
+            wp_enqueue_script( 'uibms-reference-builder', get_theme_file_uri( $js ), array(), (string) filemtime( get_theme_file_path( $js ) ), true );
+        } );
+    }
 }
 add_action( 'admin_menu', 'uibms_reference_add_appearance_page' );
+
+/** Shared native form row: one control implementation and one record owner. */
+function uibms_reference_render_profile( $key, $profile, $record, $values ) {
+    ?>
+    <tr>
+        <th scope="row"><label for="<?php echo esc_attr( 'uibms-appearance-' . $key ); ?>"><?php echo esc_html( $profile['label'] ); ?></label></th>
+        <td>
+            <select id="<?php echo esc_attr( 'uibms-appearance-' . $key ); ?>" name="<?php echo esc_attr( 'uibms_reference_appearance[' . $key . ']' ); ?>">
+                <?php foreach ( array_keys( $profile['options'] ) as $value ) : ?>
+                    <option value="<?php echo esc_attr( $value ); ?>" <?php selected( $values[ $key ], $value ); ?>><?php echo esc_html( ucfirst( $value ) ); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <label for="<?php echo esc_attr( 'uibms-mode-' . $key ); ?>"><?php esc_html_e( 'Mode', 'uibms-reference' ); ?></label>
+            <select id="<?php echo esc_attr( 'uibms-mode-' . $key ); ?>" name="<?php echo esc_attr( 'uibms_reference_appearance[mode][' . $key . ']' ); ?>">
+                <option value="keep"><?php esc_html_e( 'Keep mode / use changed preset', 'uibms-reference' ); ?></option>
+                <option value="inherit"><?php esc_html_e( 'Inherit', 'uibms-reference' ); ?></option>
+                <option value="automatic"><?php esc_html_e( 'Automatic', 'uibms-reference' ); ?></option>
+                <option value="custom"><?php esc_html_e( 'Use selected preset', 'uibms-reference' ); ?></option>
+            </select>
+            <button type="submit" class="button" name="uibms_reference_appearance[reset_profile]" value="<?php echo esc_attr( $key ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Reset %s profile', 'uibms-reference' ), $profile['label'] ) ); ?>"><?php esc_html_e( 'Reset profile', 'uibms-reference' ); ?></button>
+            <p class="description" id="<?php echo esc_attr( 'uibms-mode-current-' . $key ); ?>"><?php
+                $mode = uibms_reference_appearance_mode( $record, $key );
+                $labels = array(
+                    'inherit' => __( 'Inherit', 'uibms-reference' ),
+                    'automatic' => __( 'Automatic', 'uibms-reference' ),
+                    'custom' => __( 'Custom (preset)', 'uibms-reference' ),
+                );
+                printf( esc_html__( 'Current mode: %1$s. Factory preset: %2$s.', 'uibms-reference' ), esc_html( $labels[ $mode ] ), esc_html( ucfirst( $profile['default'] ) ) );
+            ?></p>
+        </td>
+    </tr>
+    <?php
+}
 
 function uibms_reference_render_appearance() {
     if ( ! current_user_can( 'manage_options' ) ) {
@@ -196,58 +318,133 @@ function uibms_reference_render_appearance() {
     $schema = uibms_reference_appearance_schema();
     $record = uibms_reference_appearance_record( $stored, $schema );
     $values = uibms_reference_appearance_resolve( $stored, $schema );
+    $groups = array(
+        'appearance' => array( 'label' => __( 'Appearance', 'uibms-reference' ), 'keys' => array( 'theme', 'palette', 'density', 'shape', 'border', 'shadow', 'effects' ) ),
+        'typography' => array( 'label' => __( 'Typography', 'uibms-reference' ), 'keys' => array( 'typography' ) ),
+        'layout' => array( 'label' => __( 'Layout', 'uibms-reference' ), 'keys' => array( 'site-layout' ) ),
+    );
+    // These are actual native destinations, not yet independent builders.
+    // Keep unsaved profile form fields in this tab when editing native data.
+    $native = array(
+        __( 'Header', 'uibms-reference' ) => '/pattern',
+        __( 'Footer', 'uibms-reference' ) => '/pattern',
+        __( 'Navigation', 'uibms-reference' ) => '/navigation',
+        __( 'Page templates', 'uibms-reference' ) => '/template',
+        __( 'Blog archives', 'uibms-reference' ) => '/template',
+        __( 'Single posts', 'uibms-reference' ) => '/template',
+        __( 'Blocks', 'uibms-reference' ) => '/styles',
+        __( 'Patterns', 'uibms-reference' ) => '/pattern',
+    );
+    $site_editor = admin_url( 'site-editor.php' );
+    $can_native = current_user_can( 'edit_theme_options' );
+    $can_preview = uibms_reference_builder_same_origin( home_url( '/' ), admin_url( 'themes.php' ) );
+    $preview_url = add_query_arg( 'uibms_builder_preview', '1', home_url( '/' ) );
     ?>
-    <div class="wrap">
-        <h1><?php esc_html_e( 'UIBMS Appearance', 'uibms-reference' ); ?></h1>
-        <p><?php esc_html_e( 'These UIBMS profiles supply inherited defaults only. Use Appearance > Editor > Styles for native colors, fonts, typography, spacing, layout and individual block styles. Save profile changes here, then reload open editors. Explicit WordPress styles and local UIBMS attributes remain authoritative.', 'uibms-reference' ); ?></p>
+    <div class="wrap" id="uibms-theme-builder">
+        <h1><?php esc_html_e( 'UIBMS Theme Builder', 'uibms-reference' ); ?></h1>
+        <p><?php esc_html_e( 'Configure the inherited theme baseline here. Native WordPress styles, templates, patterns and content retain their own editing and saving workflows.', 'uibms-reference' ); ?></p>
         <?php settings_errors( 'uibms_reference_appearance' ); ?>
-        <p><?php esc_html_e( 'Material: Default (native surfaces). The optional physical Material Engine is not loaded by this reference theme. Native typography, colors and geometry do not depend on it.', 'uibms-reference' ); ?></p>
-        <p><a class="button button-primary" href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php esc_html_e( 'Open Site Editor', 'uibms-reference' ); ?></a></p>
-        <?php if ( null === $record ) : ?>
-            <p><?php esc_html_e( 'This configuration was saved by an unsupported theme version. It is preserved; install a compatible version to edit it.', 'uibms-reference' ); ?></p>
-        <?php else : ?>
-        <form method="post" action="options.php">
-            <?php settings_fields( 'uibms_reference_appearance' ); ?>
-            <input type="hidden" name="uibms_reference_appearance[_form]" value="1">
-            <input type="hidden" name="uibms_reference_appearance[_revision]" value="<?php echo esc_attr( uibms_reference_appearance_revision( $stored ) ); ?>">
-            <table class="form-table" role="presentation">
-                <?php foreach ( $schema as $key => $profile ) : ?>
-                    <tr>
-                        <th scope="row"><label for="<?php echo esc_attr( 'uibms-appearance-' . $key ); ?>"><?php echo esc_html( $profile['label'] ); ?></label></th>
-                        <td>
-                            <select id="<?php echo esc_attr( 'uibms-appearance-' . $key ); ?>" name="<?php echo esc_attr( 'uibms_reference_appearance[' . $key . ']' ); ?>">
-                                <?php foreach ( array_keys( $profile['options'] ) as $value ) : ?>
-                                    <option value="<?php echo esc_attr( $value ); ?>" <?php selected( $values[ $key ], $value ); ?>><?php echo esc_html( ucfirst( $value ) ); ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                            <label for="<?php echo esc_attr( 'uibms-mode-' . $key ); ?>"><?php esc_html_e( 'Mode', 'uibms-reference' ); ?></label>
-                            <select id="<?php echo esc_attr( 'uibms-mode-' . $key ); ?>" name="<?php echo esc_attr( 'uibms_reference_appearance[mode][' . $key . ']' ); ?>">
-                                <option value="keep"><?php esc_html_e( 'Keep mode / use changed preset', 'uibms-reference' ); ?></option>
-                                <option value="inherit"><?php esc_html_e( 'Inherit', 'uibms-reference' ); ?></option>
-                                <option value="automatic"><?php esc_html_e( 'Automatic', 'uibms-reference' ); ?></option>
-                                <option value="custom"><?php esc_html_e( 'Use selected preset', 'uibms-reference' ); ?></option>
-                            </select>
-                            <button type="submit" class="button" name="uibms_reference_appearance[reset_profile]" value="<?php echo esc_attr( $key ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Reset %s profile', 'uibms-reference' ), $profile['label'] ) ); ?>"><?php esc_html_e( 'Reset profile', 'uibms-reference' ); ?></button>
-                            <p class="description" id="<?php echo esc_attr( 'uibms-mode-current-' . $key ); ?>"><?php
-                                $mode = uibms_reference_appearance_mode( $record, $key );
-                                $labels = array(
-                                    'inherit' => __( 'Inherit', 'uibms-reference' ),
-                                    'automatic' => __( 'Automatic', 'uibms-reference' ),
-                                    'custom' => __( 'Custom (preset)', 'uibms-reference' ),
-                                );
-                                printf( esc_html__( 'Current mode: %1$s. Factory preset: %2$s.', 'uibms-reference' ), esc_html( $labels[ $mode ] ), esc_html( ucfirst( $profile['default'] ) ) );
-                            ?></p>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </table>
-            <?php submit_button(); ?>
-            <button type="submit" class="button" name="uibms_reference_appearance[reset]" value="1"><?php esc_html_e( 'Restore defaults', 'uibms-reference' ); ?></button>
-            <a class="button" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'View website', 'uibms-reference' ); ?></a>
-        </form>
-        <p><?php esc_html_e( 'Inherit removes the profile selection; Automatic follows the current factory profile; Use selected preset pins a supported profile, even when it matches the factory default. Changing a preset with Keep mode selects that preset. Reset removes only the chosen profile. Native Global Styles remain independent.', 'uibms-reference' ); ?></p>
-        <?php endif; ?>
-        <p><?php esc_html_e( 'The typography and palette profiles supply inherited defaults; they do not replace WordPress font and color editing. Use Appearance > Editor > Styles > Typography for body, headings, captions and block-level font settings; use the native Font Library to manage fonts. Explicit Global Styles and block settings take priority. Reset an individual WordPress setting to return to the profile baseline. Use Styles > Colors > Edit palette to customize the native Light and Dark semantic color slots. The native palette editor saves the edited theme palette as a whole; reset its theme colors to restore the current UIBMS palette. Additional custom swatches and individual styles remain WordPress-owned. Choose readable foreground/background pairs and review the native contrast warnings. The optional Liquid Silicone engine and experimental documentation palettes are not included in this reference theme.', 'uibms-reference' ); ?></p>
+        <div class="uibms-builder-workspace">
+            <nav class="uibms-builder-navigation" aria-label="<?php esc_attr_e( 'Theme Builder sections', 'uibms-reference' ); ?>">
+                <h2><?php esc_html_e( 'Configuration', 'uibms-reference' ); ?></h2>
+                <ul>
+                    <li><a href="#uibms-builder-overview"><?php esc_html_e( 'Overview', 'uibms-reference' ); ?></a></li>
+                    <?php foreach ( $groups as $group => $definition ) : ?>
+                        <li><a href="#uibms-builder-<?php echo esc_attr( $group ); ?>"><?php echo esc_html( $definition['label'] ); ?></a></li>
+                    <?php endforeach; ?>
+                </ul>
+                <?php if ( $can_native ) : ?>
+                    <h2><?php esc_html_e( 'Native Site Editor', 'uibms-reference' ); ?></h2>
+                    <p class="description"><?php esc_html_e( 'Opens in a separate tab. Dedicated builders follow in later batches.', 'uibms-reference' ); ?></p>
+                    <ul>
+                        <?php foreach ( $native as $label => $route ) : ?>
+                            <li><a target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', $route, $site_editor ) ); ?>"><?php echo esc_html( $label ); ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+                <h2><?php esc_html_e( 'Later batches', 'uibms-reference' ); ?></h2>
+                <p><?php esc_html_e( 'Website starters, custom preset definitions, history, import and export.', 'uibms-reference' ); ?></p>
+                <a href="#uibms-builder-system"><?php esc_html_e( 'System', 'uibms-reference' ); ?></a>
+            </nav>
+            <div class="uibms-builder-controls">
+                <section id="uibms-builder-overview" aria-labelledby="uibms-builder-overview-title">
+                    <h2 id="uibms-builder-overview-title"><?php esc_html_e( 'Overview', 'uibms-reference' ); ?></h2>
+                    <p><?php esc_html_e( 'Changes to the controls are an unpublished draft until you publish. Preview draft shows the actual homepage rendered with those profile choices and the existing saved native WordPress settings.', 'uibms-reference' ); ?></p>
+                    <p><?php esc_html_e( 'Material: Default (native surfaces). No additional material engine is required.', 'uibms-reference' ); ?></p>
+                    <?php if ( $can_native ) : ?>
+                        <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( $site_editor ); ?>"><?php esc_html_e( 'Open Site Editor', 'uibms-reference' ); ?></a></p>
+                    <?php endif; ?>
+                </section>
+                <?php if ( null === $record ) : ?>
+                    <p><?php esc_html_e( 'This configuration was saved by an unsupported theme version. It is preserved; install a compatible version to edit it.', 'uibms-reference' ); ?></p>
+                <?php else : ?>
+                    <form id="uibms-builder-form" method="post" action="options.php">
+                        <?php settings_fields( 'uibms_reference_appearance' ); ?>
+                        <input type="hidden" name="uibms_reference_appearance[_form]" value="1">
+                        <input type="hidden" name="uibms_reference_appearance[_revision]" value="<?php echo esc_attr( uibms_reference_appearance_revision( $stored ) ); ?>">
+                        <?php if ( $can_preview ) : ?>
+                            <?php wp_nonce_field( 'uibms_reference_builder_preview', 'uibms_builder_preview_nonce', false ); ?>
+                        <?php endif; ?>
+                        <div class="uibms-builder-actions">
+                            <?php if ( $can_preview ) : ?>
+                                <button type="submit" class="button" id="uibms-builder-preview-draft" name="uibms_builder_preview" value="draft" formaction="<?php echo esc_url( $preview_url ); ?>" formtarget="uibms-builder-preview"><?php esc_html_e( 'Preview draft', 'uibms-reference' ); ?></button>
+                            <?php endif; ?>
+                            <?php submit_button( __( 'Publish settings', 'uibms-reference' ), 'primary', 'submit', false ); ?>
+                            <button type="reset" class="button"><?php esc_html_e( 'Discard draft', 'uibms-reference' ); ?></button>
+                        </div>
+                        <p role="status" id="uibms-builder-draft-status" data-clean="<?php esc_attr_e( 'No unpublished profile changes.', 'uibms-reference' ); ?>" data-dirty="<?php esc_attr_e( 'Unpublished profile changes. Preview or publish when ready.', 'uibms-reference' ); ?>"><?php esc_html_e( 'No unpublished profile changes.', 'uibms-reference' ); ?></p>
+                        <?php foreach ( $groups as $group => $definition ) : ?>
+                            <section id="uibms-builder-<?php echo esc_attr( $group ); ?>" aria-labelledby="uibms-builder-<?php echo esc_attr( $group ); ?>-title">
+                                <h2 id="uibms-builder-<?php echo esc_attr( $group ); ?>-title"><?php echo esc_html( $definition['label'] ); ?></h2>
+                                <?php if ( $can_native && in_array( $group, array( 'appearance', 'typography', 'layout' ), true ) ) : ?>
+                                    <p><a target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', '/styles', $site_editor ) ); ?>"><?php esc_html_e( 'Edit native Global Styles', 'uibms-reference' ); ?></a></p>
+                                <?php endif; ?>
+                                <table class="form-table" role="presentation">
+                                    <?php foreach ( $definition['keys'] as $key ) : ?>
+                                        <?php if ( isset( $schema[ $key ] ) ) { uibms_reference_render_profile( $key, $schema[ $key ], $record, $values ); } ?>
+                                    <?php endforeach; ?>
+                                </table>
+                            </section>
+                        <?php endforeach; ?>
+                        <p><?php esc_html_e( 'Inherit removes the profile selection; Automatic follows the factory profile; Use selected preset pins a supported profile. Changing a preset with Keep mode selects that preset. Reset profile and Restore defaults publish only the corresponding supplementary reset, not unrelated draft edits. Native Global Styles are not reset.', 'uibms-reference' ); ?></p>
+                        <button type="submit" class="button" name="uibms_reference_appearance[reset]" value="1"><?php esc_html_e( 'Restore defaults', 'uibms-reference' ); ?></button>
+                    </form>
+                <?php endif; ?>
+                <section id="uibms-builder-system" aria-labelledby="uibms-builder-system-title">
+                    <h2 id="uibms-builder-system-title"><?php esc_html_e( 'System', 'uibms-reference' ); ?></h2>
+                    <p><?php esc_html_e( 'Configuration schema: 1. Native WordPress block theme. No mandatory plugin or external font request by default.', 'uibms-reference' ); ?></p>
+                    <p><?php esc_html_e( 'Native Styles owns custom colors, typography, fonts and layout dimensions. Header and footer are native template parts; archives and posts are native templates. Each native editor has its own Save action. Reload this workspace after saving there.', 'uibms-reference' ); ?></p>
+                    <p><?php esc_html_e( 'The native palette editor saves the edited theme palette as a whole; reset its theme colors to restore the current UIBMS palette. Additional custom swatches and individual styles remain WordPress-owned. Review the native contrast warnings.', 'uibms-reference' ); ?></p>
+                </section>
+            </div>
+            <section class="uibms-builder-preview" aria-labelledby="uibms-builder-preview-title">
+                <h2 id="uibms-builder-preview-title"><?php esc_html_e( 'Website preview', 'uibms-reference' ); ?></h2>
+                <?php if ( $can_preview ) : ?>
+                    <fieldset>
+                        <legend><?php esc_html_e( 'Preview viewport', 'uibms-reference' ); ?></legend>
+                        <label><input type="radio" name="uibms-builder-device" value="desktop" checked> <?php esc_html_e( 'Desktop (available width)', 'uibms-reference' ); ?></label>
+                        <label><input type="radio" name="uibms-builder-device" value="tablet"> <?php esc_html_e( 'Tablet (768px)', 'uibms-reference' ); ?></label>
+                        <label><input type="radio" name="uibms-builder-device" value="phone"> <?php esc_html_e( 'Phone (375px)', 'uibms-reference' ); ?></label>
+                    </fieldset>
+                    <?php if ( null !== $record ) : ?>
+                        <p><button type="submit" form="uibms-builder-form" class="button" id="uibms-builder-preview-published" name="uibms_builder_preview" value="published" formaction="<?php echo esc_url( $preview_url ); ?>" formtarget="uibms-builder-preview"><?php esc_html_e( 'Preview published', 'uibms-reference' ); ?></button></p>
+                    <?php endif; ?>
+                    <p id="uibms-builder-preview-status" role="status"
+                       data-draft="<?php esc_attr_e( 'Draft preview — not published.', 'uibms-reference' ); ?>"
+                       data-stale="<?php esc_attr_e( 'Draft preview is out of date. Choose Preview draft again.', 'uibms-reference' ); ?>"
+                       data-published="<?php esc_attr_e( 'Published homepage preview.', 'uibms-reference' ); ?>"
+                       data-other="<?php esc_attr_e( 'Published page or preview unavailable. Choose a preview action to refresh.', 'uibms-reference' ); ?>"
+                       data-loading="<?php esc_attr_e( 'Loading website preview…', 'uibms-reference' ); ?>"><?php esc_html_e( 'Published homepage preview.', 'uibms-reference' ); ?></p>
+                    <div class="uibms-builder-viewport">
+                        <iframe id="uibms-builder-preview-frame" name="uibms-builder-preview" title="<?php esc_attr_e( 'Visual website preview', 'uibms-reference' ); ?>" src="<?php echo esc_url( home_url( '/' ) ); ?>" loading="lazy" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+                    </div>
+                    <p class="description"><?php esc_html_e( 'Visual preview only: scripts and form submissions are disabled in this frame. Fixed viewport sizes may scroll horizontally inside the preview. Navigating links can leave the draft preview. Use the actual website or Site Editor for interactive testing.', 'uibms-reference' ); ?></p>
+                <?php else : ?>
+                    <p><?php esc_html_e( 'Embedded preview requires the website and administration to share an origin. Use the website and native Site Editor links instead.', 'uibms-reference' ); ?></p>
+                <?php endif; ?>
+                <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'View website', 'uibms-reference' ); ?></a></p>
+            </section>
+        </div>
     </div>
     <?php
 }

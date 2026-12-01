@@ -172,5 +172,104 @@ with sync_playwright() as p:
         assert front.locator("html").evaluate(STYLE)["--space"]=="0.75rem"
         print("Appearance settings: eight persisted profile choices, matching canvas/public defaults, local override, reset and admin isolation passed.")
         print("WP-01 installed configuration: sparse persistence, automatic and explicit defaults, removal, invalid input and stale form rejection passed.",flush=True)
+        # WP-04: one actual native settings workspace and real homepage,
+        # not a reconstructed mock. Draft input and preview requests do not
+        # modify the supplementary option or any native authored records.
+        def native_records():
+            return wp("post","list","--post_type=wp_global_styles,wp_template,wp_template_part,wp_navigation,wp_block,page","--post_status=publish","--fields=ID,post_content","--orderby=ID","--order=ASC","--format=json")
+        page.goto(settings)
+        expect(page.get_by_role("heading",name="UIBMS Theme Builder",exact=True)).to_be_visible()
+        expect(page.get_by_role("navigation",name="Theme Builder sections")).to_be_visible()
+        expect(page.locator("form#uibms-builder-form")).to_have_count(1)
+        assert page.locator('link[id="uibms-reference-builder-css"]').count()==1
+        assert page.locator('script[id="uibms-reference-builder-js"]').count()==1
+        assert not page.locator("body").evaluate("e=>!!getComputedStyle(e).getPropertyValue('--color-accent').trim()")
+        native_before=native_records()
+        stored=record()
+        published_before=root.evaluate(STYLE)
+        frame=page.frame_locator("#uibms-builder-preview-frame")
+        frame_node=page.locator("#uibms-builder-preview-frame")
+        expect(frame_node).to_have_attribute("sandbox","allow-same-origin")
+        draft=page.locator("#uibms-builder-preview-draft")
+        preview_url=draft.get_attribute("formaction")
+        draft_nonce=page.locator('input[name="uibms_builder_preview_nonce"]').input_value()
+        revision=page.locator('input[name="uibms_reference_appearance[_revision]"]').input_value()
+        assert draft_nonce
+        def preview(button,kind):
+            with page.expect_response(lambda r:r.request.method=="POST" and "uibms_builder_preview=1" in r.url) as received:
+                button.click()
+            response=received.value
+            assert response.status==200,response.status
+            headers=response.headers
+            assert "no-store" in headers.get("cache-control",""),headers
+            assert "noindex" in headers.get("x-robots-tag",""),headers
+            assert headers.get("x-frame-options","").upper()=="SAMEORIGIN",headers
+            expect(frame.locator('meta[name="uibms-builder-preview"][content="'+kind+'"]')).to_have_count(1,timeout=90000)
+            expect(frame.locator(".wp-site-blocks")).to_be_visible(timeout=90000)
+            page.wait_for_function("""kind=>{
+                const d=document.getElementById('uibms-builder-preview-frame').contentDocument;
+                return d?.readyState==='complete'&&d.querySelector('meta[name="uibms-builder-preview"]')?.content===kind;
+            }""",arg=kind,timeout=90000)
+            return frame.locator("html").evaluate(STYLE)
+        page.locator("#uibms-appearance-density").select_option("spacious")
+        page.locator("#uibms-appearance-shape").select_option("organic")
+        page.locator("#uibms-appearance-theme").select_option("dark")
+        page.locator("#uibms-appearance-palette").select_option("ocean")
+        page.locator("#uibms-appearance-typography").select_option("editorial")
+        expect(page.locator("#uibms-builder-draft-status")).to_contain_text("Unpublished")
+        draft_style=preview(draft,"draft")
+        assert draft_style["--space"]=="1.5rem" and draft_style["--radius"]=="1rem" and draft_style["colorScheme"]=="dark" and "Georgia" in draft_style["--font-family"],draft_style
+        expect(page.locator("#uibms-builder-preview-status")).to_contain_text("not published")
+        expect(frame.locator(".wp-block-button__link",has_text="Continue").first).to_be_visible(timeout=90000)
+        for device,width in (("tablet",768),("phone",375)):
+            page.locator('input[name="uibms-builder-device"][value="'+device+'"]').check()
+            page.wait_for_function("""width=>Math.abs(document.getElementById('uibms-builder-preview-frame').getBoundingClientRect().width-width)<1""",arg=width)
+            assert frame.locator("html").evaluate("e=>e.ownerDocument.defaultView.innerWidth")==width
+            assert frame.locator("html").evaluate("e=>e.scrollWidth<=e.clientWidth+2"),device
+        page.locator('input[name="uibms-builder-device"][value="desktop"]').check()
+        assert record()==stored and native_records()==native_before
+        front.reload(wait_until="networkidle")
+        assert root.evaluate(STYLE)==published_before
+        assert not front.locator('meta[name="uibms-builder-preview"]').count()
+        assert not front.locator('link[id="uibms-reference-builder-css"]').count()
+        assert not front.locator('script[id="uibms-reference-builder-js"]').count()
+        # A draft record, even from an authorized administrator, is validated
+        # and tied to the same live revision. No partial preview or write.
+        request_form={"uibms_builder_preview":"draft","uibms_builder_preview_nonce":draft_nonce,
+                      "uibms_reference_appearance[_form]":"1","uibms_reference_appearance[_revision]":revision,
+                      "uibms_reference_appearance[density]":"spacious"}
+        assert public.request.post(preview_url,form=request_form).status==403
+        assert editor.request.get(preview_url).status==403
+        assert editor.request.post(preview_url,form={**request_form,"uibms_builder_preview_nonce":"invalid"}).status==403
+        assert editor.request.post(preview_url,form={**request_form,"uibms_reference_appearance[_revision]":"stale"}).status==409
+        assert editor.request.post(preview_url,form={**request_form,"uibms_reference_appearance[density]":"invalid"}).status==409
+        assert record()==stored and native_records()==native_before
+        assert preview(page.locator("#uibms-builder-preview-published"),"published")==published_before
+        expect(page.locator("#uibms-appearance-density")).to_have_value("spacious")
+        page.get_by_role("button",name="Discard draft",exact=True).click()
+        expect(page.locator("#uibms-appearance-density")).to_have_value("compact")
+        expect(page.locator("#uibms-builder-draft-status")).to_contain_text("No unpublished")
+        assert record()==stored and native_records()==native_before
+        # The same draft is now explicitly published through native options.php.
+        for key,value in {"density":"spacious","shape":"organic","theme":"dark","palette":"ocean","typography":"editorial"}.items():
+            page.locator("#uibms-appearance-"+key).select_option(value)
+        draft_style=preview(page.locator("#uibms-builder-preview-draft"),"draft")
+        page.locator("#submit").click()
+        page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        front.reload(wait_until="networkidle")
+        assert root.evaluate(STYLE)==draft_style
+        assert native_records()==native_before
+        assert record()["density"]=="spacious"
+        expect(page.locator("#uibms-appearance-shape")).to_have_value("organic")
+        page.screenshot(path="wordpress-reference-builder-desktop.png",full_page=True)
+        page.set_viewport_size({"width":390,"height":844})
+        page.locator('input[name="uibms-builder-device"][value="phone"]').check()
+        assert page.evaluate("()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2"),"builder overflow"
+        page.screenshot(path="wordpress-reference-builder-phone.png",full_page=True)
+        page.set_viewport_size({"width":1280,"height":900})
+        page.locator("button[name='uibms_reference_appearance[reset]']").click()
+        page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        assert record()=={"_version":1} and native_records()==native_before
+        print("WP-04 real draft and published homepage, viewport selection, validation, no writes, discard, native publish/reopen/reset and scoped assets passed.",flush=True)
     finally:
         browser.close()
