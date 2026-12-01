@@ -293,7 +293,7 @@ def check_menu_pose(page,button,closed,label):
     check(svg.count()==1 and svg.locator(":scope > line").count()==2,"shared two-stroke SVG "+label)
     check(svg.get_attribute("aria-hidden")=="true","decorative SVG retains button name "+label)
     svg.evaluate("""e=>{if(!e.getBoundingClientRect().width)throw Error('Empty menu icon')}""")
-    svg.locator("line").first.wait_for(state="visible")
+    svg.wait_for(state="visible")
     page.wait_for_function("""([selector,close])=>{
       const host=document.querySelector(selector);
       const lines=host?.querySelectorAll('svg.menu-icon > line');
