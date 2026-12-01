@@ -364,7 +364,11 @@ def review_navigation_demos(browser,cp):
         static.close()
 
 def review_standalone_demos(browser,cp):
-    review_navigation_demos(browser,cp)
+    navigation_context=browser.new_context(viewport={"width":1440,"height":920},reduced_motion="reduce")
+    try:
+        review_navigation_demos(browser,navigation_context.new_page())
+    finally:
+        navigation_context.close()
     # Standalone demos use the same saved material and real physical contours.
     auth_context=browser.new_context(viewport={"width":1280,"height":900})
     auth=auth_context.new_page()
