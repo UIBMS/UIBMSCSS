@@ -1,7 +1,8 @@
-import {mountNavigation} from '../engines/components/navigation.mjs';
-import {setupDemoAppearance} from './appearance-engines.js';
-
 const revision=new URL(import.meta.url).search;
+const [{mountNavigation},{setupDemoAppearance}]=await Promise.all([
+    import('../engines/components/navigation.mjs'+revision),
+    import('./appearance-engines.js'+revision)
+]);
 // Appearance is shared with the documentation and the other full-page demos.
 setupDemoAppearance(revision);
 await mountNavigation(document);
