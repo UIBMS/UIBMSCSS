@@ -540,6 +540,10 @@ IDs are stable positional identifiers in HANDOVER.md P1–P10; exact approved va
 
 [WP-06 native header and navigation contract](WP-06-HEADER.md) records the six native header parts, current assignment catalogue, visual editing destinations, shared native menu model and optional placement/mega/drawer geometry. WP-05 merged in PR #57. Preserve the historical baseline matrix; verify exact-head installed evidence before reclassification. No claim of manual device/AT proof or arbitrary rich mega-panel support.
 
+## WP-07 follow-up
+
+[WP-07 native footer contract](WP-07-FOOTER.md) records the three native footer parts, shared native assignment catalogue, editable copyright, intrinsic layout, empty rows and short-page flow. WP-06 merged in PR #58. Verify exact-head evidence before reclassification; historical baseline remains pinned.
+
 ## 8. Acceptance and next session
 
 - [x] Current main, open PR #51, root contributor rules/architecture reviewed; recursive tree contained no additional WordPress AGENTS.md.

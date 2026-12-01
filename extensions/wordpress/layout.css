@@ -301,3 +301,16 @@
         outline-offset: -1px;
     }
 }
+
+/* WP-07: native footer Groups own rows, native Columns own track sizing.
+   The same native wide rail, density and shell flow apply. Do not add a
+   fixed footer or a new column algorithm. Explicit author styling wins.
+   Empty native structural rows collapse only on the public rendering;
+   keep empty editor blocks selectable so authors can add content. */
+:where(.uibms-site-footer) {
+    padding-block: var(--space);
+    min-inline-size: 0;
+}
+:where(.uibms-site-footer) > :where(.wp-block-group, .wp-block-columns):not(.block-editor-block-list__block, [style], .has-background):not(:has(> *)):empty {
+    display: none;
+}

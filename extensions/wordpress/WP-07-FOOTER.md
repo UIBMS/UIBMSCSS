@@ -1,0 +1,13 @@
+# WP-07 — Native Footer Builder
+
+Owner-authorized after WP-06 merge [PR #58](https://github.com/UIBMS/UIBMSCSS/pull/58). Scope: HANDOVER.md P4, current native owners, shared CSS geometry. No Animation Studio, Liquid Silicone, core CSS, dependencies or public release changes.
+
+## Native template parts and assignments
+
+Appearance > UIBMS Theme Builder > Footer lists native footer parts (including user-created parts), current saved assignments and actual visual Site Editor destinations. The default stable footer slug remains `footer`: full website container, native 80rem wide rail, two editable rows, site identity (native logo/title) and editable generic copyright. Navigation is optional; the default does not manufacture links or contacts. Centered and Columns are two additional starting compositions, with native Navigation and the Columns block respectively. Create custom native parts in Patterns, edit rows/columns/compatible blocks in Site Editor, assign via native Template Part Replace and Save. No secondary assignment record, copied block schema, fake subscription form or mandatory branding. Existing customized native parts/templates remain untouched; canvas stays footerless.
+
+The sole new footer structural class identifies the existing outer Group. It owns density-derived vertical spacing; native local padding, layout, gap, colors and geometry retain authority. Native equal-width Columns reuse the existing source-derived intrinsic grid minimum and wrap; explicit proportions and native no-stack opt-out retain their owner. Existing shell flex geometry keeps a short-page footer at the bottom in normal flow. Empty unstyled structural rows collapse on the public rendering; editor blocks remain selectable and authored decoration/padding is preserved. Default has no border, shadow or fixed placement. No new JavaScript or geometry runtime.
+
+## Evidence
+
+Explicit package inventory includes three footer parts and footer catalogue PHP. Static tests verify the source/package, stable names, full/wide alignment, default content and native-only read path. Installed cross-engine tests use actual native assignments and parse validity, native wide rails, narrow RTL and responsive columns, custom footer and editable copyright, genuinely empty versus intentionally padded rows, short-page normal flow, real Site Editor canvas and restoration of saved records. This is a candidate until both exact-head gates pass. Automated assignment uses native REST, not the actual Replace-button UI. Real Safari/device/assistive-technology and arbitrary user colors/content are not certified. WP-08 requires separate authorization.
