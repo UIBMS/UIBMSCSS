@@ -123,21 +123,102 @@ with sync_playwright() as p:
         front.reload(wait_until="networkidle")
         full(front.locator("#native-width-proof"),"native toolbar full alignment")
         print("PASS real native Group wide/full toolbar and saved full-bleed output",flush=True)
+        def insertion_state():
+            # Read-only diagnostics from public native stores. Never repair
+            # the block tree by inserting/moving a failed UI insertion.
+            return editor.evaluate("""()=>{
+                const be=wp.data.select('core/block-editor');
+                const flat=(blocks,parent='')=>blocks.flatMap(b=>[
+                    {id:b.clientId,name:b.name,parent,align:b.attributes?.align,
+                     anchor:b.attributes?.anchor,content:String(b.attributes?.content||'').slice(0,160)},
+                    ...flat(b.innerBlocks||[],b.clientId)
+                ]);
+                const active=document.activeElement;
+                return {selected:be.getSelectedBlockClientId(),
+                    point:be.getBlockInsertionPoint(),
+                    roots:be.getBlocks().map(b=>b.clientId),
+                    blocks:flat(be.getBlocks()),
+                    notices:(wp.data.select('core/notices')?.getNotices?.()||[]).map(n=>({status:n.status,content:n.content})),
+                    focus:{tag:active?.tagName,label:active?.getAttribute('aria-label')},
+                    options:[...document.querySelectorAll('.editor-inserter-sidebar [role="option"]')].map(e=>({label:e.getAttribute('aria-label')||e.textContent?.trim(),disabled:e.getAttribute('aria-disabled')}))
+                };
+            }""")
         def insert(title,marker):
-            select_root("Section insertion anchor.")
             toggle=editor.locator(".editor-document-tools__inserter-toggle")
-            if toggle.get_attribute("aria-expanded")!="true":
+            sidebar=editor.locator(".editor-inserter-sidebar")
+            search=sidebar.locator(".block-editor-inserter__search input")
+            stage="close previous inserter"
+            try:
+                # Close and observe the previous UI before choosing a new
+                # anchor. A focused inner block or stale insertion cue must
+                # not silently redirect the next insertion into a Group.
+                if toggle.get_attribute("aria-expanded")=="true":
+                    toggle.click()
+                expect(search).to_be_hidden(timeout=30000)
+                stage="focus native root paragraph"
+                anchor_id=editor.evaluate("""()=>{
+                    const b=wp.data.select('core/block-editor').getBlocks().find(b=>
+                        b.name==='core/paragraph'&&String(b.attributes.content).includes('Section insertion anchor.'));
+                    if(!b)throw Error('Missing native root paragraph');
+                    return b.clientId;
+                }""")
+                anchor=canvas.locator('[data-block="'+anchor_id+'"]')
+                expect(anchor).to_be_visible(timeout=30000)
+                # Select using real canvas focus, not just a store dispatch.
+                anchor.click(timeout=30000)
+                editor.wait_for_function("""id=>{
+                    const be=wp.data.select('core/block-editor'),point=be.getBlockInsertionPoint();
+                    return be.getSelectedBlockClientId()===id &&
+                        be.getBlockRootClientId(id)==='' &&
+                        !point.rootClientId && point.index===be.getBlockIndex(id)+1 &&
+                        be.canInsertBlockType('core/group','');
+                }""",arg=anchor_id,timeout=30000)
+                before=insertion_state()
+                stage="open native inserter and settle search"
                 toggle.click()
-            editor.locator(".block-editor-inserter__search input").fill(title)
-            # Gutenberg 6.9 uses an accessible option in the inserter listbox,
-            # even though its underlying DOM element is a button.
-            editor.get_by_role("option",name=title,exact=True).first.click(timeout=30000)
-            editor.wait_for_function("""marker=>wp.data.select('core/block-editor').getBlocks().some(b=>
-                b.name==='core/group'&&JSON.stringify(b.innerBlocks).includes(marker))""",arg=marker,timeout=30000)
-            if toggle.get_attribute("aria-expanded")=="true":
-                toggle.click()
-            return editor.evaluate("""marker=>wp.data.select('core/block-editor').getBlocks().find(b=>
-                b.name==='core/group'&&JSON.stringify(b.innerBlocks).includes(marker)).clientId""",marker)
+                expect(toggle).to_have_attribute("aria-expanded","true",timeout=30000)
+                expect(search).to_be_visible(timeout=30000)
+                search.fill(title)
+                expect(search).to_have_value(title,timeout=30000)
+                # Search results and hover preview use native asynchronous
+                # rendering. Complete the hover separately before the click,
+                # then resolve the exact accessible option again.
+                option=sidebar.get_by_role("option",name=title,exact=True)
+                expect(option).to_have_count(1,timeout=30000)
+                expect(option).to_be_visible(timeout=30000)
+                expect(option).to_be_enabled(timeout=30000)
+                option.hover(timeout=30000)
+                expect(option).to_have_count(1,timeout=30000)
+                expect(option).to_be_enabled(timeout=30000)
+                stage="verify root insertion context"
+                editor.wait_for_function("""id=>{
+                    const be=wp.data.select('core/block-editor'),point=be.getBlockInsertionPoint();
+                    return be.getSelectedBlockClientId()===id &&
+                        !point.rootClientId && be.canInsertBlockType('core/group','');
+                }""",arg=anchor_id,timeout=30000)
+                stage="click actual native variation"
+                print("INSERT before",title, insertion_state(),flush=True)
+                option.click(timeout=30000)
+                stage="verify newly inserted root block"
+                editor.wait_for_function("""([marker,previous])=>wp.data.select('core/block-editor').getBlocks().some(b=>
+                    !previous.includes(b.clientId)&&b.name==='core/group'&&JSON.stringify(b.innerBlocks).includes(marker))""",
+                    arg=[marker,before["roots"]],timeout=30000)
+                inserted=editor.evaluate("""([marker,previous])=>wp.data.select('core/block-editor').getBlocks().filter(b=>
+                    !previous.includes(b.clientId)&&b.name==='core/group'&&JSON.stringify(b.innerBlocks).includes(marker)).map(b=>b.clientId)""",
+                    [marker,before["roots"]])
+                assert len(inserted)==1,(title,inserted,insertion_state())
+                print("PASS native variation inserted",title,inserted[0],engine,flush=True)
+                if toggle.get_attribute("aria-expanded")=="true":
+                    toggle.click()
+                expect(search).to_be_hidden(timeout=30000)
+                return inserted[0]
+            except Exception:
+                print("FAIL native variation",title,"stage",stage,engine,flush=True)
+                try:
+                    print("INSERT failure state",insertion_state(),flush=True)
+                except Exception as diagnostic_error:
+                    print("Unable to read insertion diagnostic state:",diagnostic_error,flush=True)
+                raise
         section_id=insert("UIBMS Section","Section heading")
         container_id=insert("UIBMS Full-width Container","Add your full-width content here.")
         # Put measurable authored content into the inserted native Groups;

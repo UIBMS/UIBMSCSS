@@ -207,7 +207,14 @@ function uibms_reference_color_css( $editor ) {
     $root = $editor ? '.editor-styles-wrapper:not(.editor-styles-wrapper .editor-styles-wrapper)' : ':root';
     $css = '';
     if ( $roles ) {
-        $css = '@layer configuration{:where(' . $root . ':not([data-palette])){';
+        // Only a supported explicit palette opts out of this site baseline.
+        // Unknown attributes keep inheritance, matching the source profiles.
+        $selectors = array();
+        foreach ( array_keys( uibms_reference_appearance_schema()['palette']['options'] ?? array() ) as $value ) {
+            $selectors[] = '[data-palette="' . $value . '"]';
+        }
+        $guard = $selectors ? ':not(' . implode( ',', $selectors ) . ')' : '';
+        $css = '@layer configuration{:where(' . $root . $guard . '){';
         foreach ( $roles as $property => $value ) {
             $css .= $property . ':' . $value . ';';
         }

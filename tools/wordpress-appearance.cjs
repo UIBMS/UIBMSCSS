@@ -7,21 +7,34 @@ const assert = require('node:assert/strict');
 module.exports = ({ root, src, read }) => {
     const { profiles } = require(path.join(root, 'website/src/lib/config.mjs'));
     const schema = {};
+    const contextFiles = new Set();
+    const coreImports = new Set(read(path.join(src,'uibms.css')).nodes.filter(n=>n.type==='atrule'&&n.name==='import').map(n=>n.params.match(/^url\("([a-z0-9/-]+\.css)"\)$/)?.[1]).filter(Boolean));
     for (const profile of profiles) {
         const { key, label, default: initial } = profile;
         // Material needs its separate engine; experimental documentation
         // palettes aren't shipped by the core/optional source catalogue.
         if (key === 'material') continue;
         const options = {};
-        for (const value of profile.values) {
-            let file = 'profiles/' + key + '.css';
+        // Derive the supported vocabulary once. Excluded experimental values
+        // are unknown to this package, and must inherit rather than suppress
+        // the saved root selection.
+        function sourceFile(value) {
             if (key === 'palette') {
                 const palette = value === 'default' ? 'natural' : value;
-                if (!['natural','ocean','gold','forest','bordeaux','slate','royal','terracotta'].includes(palette)) continue;
-                file = 'palettes/' + palette + '.css';
-            } else if (key === 'effects' && ['minimal','fluid','dynamic'].includes(value)) {
-                file = 'profiles/effects-' + value + '.css';
+                if (!['natural','ocean','gold','forest','bordeaux','slate','royal','terracotta'].includes(palette)) return null;
+                return 'palettes/' + palette + '.css';
             }
+            if (key === 'effects' && ['minimal','fluid','dynamic'].includes(value)) return 'profiles/effects-' + value + '.css';
+            return 'profiles/' + key + '.css';
+        }
+        const accepted = profile.values.filter(value => sourceFile(value) !== null);
+        const explicit = accepted.map(value => '[data-' + key + '="' + value + '"]').join(',');
+        for (const value of accepted) {
+            const file = sourceFile(value);
+            // The core packager already emits the maintained optional
+            // extensions and their scoped counterparts. Reuse them at
+            // theme build time so an authored local context also works.
+            if (!coreImports.has(file)) contextFiles.add(file);
             const ast = read(path.join(src, file));
             const condition = '[data-' + key + '="' + value + '"]';
             function matches(rule) {
@@ -29,7 +42,7 @@ module.exports = ({ root, src, read }) => {
                 return rule.selector.includes(condition);
             }
             function render(rootSelector) {
-                const target = ':where(' + rootSelector + ':not([data-' + key + ']))';
+                const target = ':where(' + rootSelector + ':not(' + explicit + '))';
                 let rules = 0;
                 function visit(node, selected = false) {
                     if (node.type === 'comment') return '';
@@ -61,5 +74,5 @@ module.exports = ({ root, src, read }) => {
         assert.ok(!Object.hasOwn(options, 'automatic') && !['_version','_form','_revision','mode','reset','reset_profile'].includes(key), key + ': reserved configuration record identifier');
         schema[key] = { label, default: initial, options };
     }
-    return schema;
+    return { schema, contextFiles:[...contextFiles] };
 };

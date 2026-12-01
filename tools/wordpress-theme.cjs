@@ -82,7 +82,7 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
         preview + ' > a.page-numbers:not([href]) { text-decoration: ' + pageLink['text-decoration'] + '; }';
 
     require('./wordpress-typography.cjs')({ src, read, theme });
-    const appearance = require('./wordpress-appearance.cjs')({ root, src, read });
+    const {schema:appearance,contextFiles} = require('./wordpress-appearance.cjs')({ root, src, read });
     const colors = require('./wordpress-colors.cjs')({ src, read, theme, appearance });
     const geometry = require('./wordpress-geometry.cjs')({ src, read, theme, base });
     require('./wordpress-search.cjs')({ src, read, theme });
@@ -112,8 +112,16 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     fs.writeFileSync(path.join(assets, 'uibms.wordpress.min.css'), adapter);
     fs.writeFileSync(path.join(assets, 'uibms.editor.min.css'), editorBundle(editorCore));
     fs.writeFileSync(path.join(assets, 'uibms.wordpress.editor.min.css'), editorBundle(editorAdapter));
-    fs.writeFileSync(path.join(assets, 'uibms.wordpress.layout.min.css'), layout.frontend);
-    fs.writeFileSync(path.join(assets, 'uibms.wordpress.layout.editor.min.css'), layout.editor);
+    // Keep the 25-file candidate boundary and existing network requests.
+    // These are already generated from maintained sources by tools/build.cjs.
+    // Use the identical scoped extension compiler, not a second selector
+    // transform. Explicit local attributes activate these optional rules.
+    const contexts = contextFiles.map(file => {
+        const name = path.join(root,'dist','extensions',file.replace(/\.css$/,''));
+        return {frontend:serialize(read(name+'.min.css'),true),editor:editorBundle(read(name+'.scoped.min.css'))};
+    });
+    fs.writeFileSync(path.join(assets, 'uibms.wordpress.layout.min.css'), layout.frontend + contexts.map(c=>c.frontend).join(''));
+    fs.writeFileSync(path.join(assets, 'uibms.wordpress.layout.editor.min.css'), layout.editor + contexts.map(c=>c.editor).join(''));
     fs.writeFileSync(path.join(destination, 'colors.json'), JSON.stringify(colors, null, 2) + '\n');
     fs.writeFileSync(path.join(destination, 'appearance.json'), JSON.stringify(appearance, null, 2) + '\n');
     fs.copyFileSync(path.join(root, 'LICENSE'), path.join(destination, 'LICENSE'));

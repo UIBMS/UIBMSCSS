@@ -7,6 +7,11 @@ async (postId) => {
         ...Array.from({length:6},(_,i)=>b('heading',{level:i+1,content:'Typography heading '+(i+1)})),
         b('heading',{level:2,content:'Local H2 override',fontFamily:'uibms-mono',style:{typography:{fontSize:'26px',fontWeight:'700',lineHeight:'1.4'}},textAlign:'center'}),
         b('paragraph',{content:'Fixed preset text.',fontSize:'uibms-text'}),
+        b('paragraph',{content:'Inline <code>inline monospace sample</code> text.'}),
+        b('code',{content:'default code sample'}),
+        b('preformatted',{content:'preformatted sample'}),
+        b('code',{content:'authored code sample',fontFamily:'uibms-serif',style:{typography:{fontSize:'21px',lineHeight:'1.4'}}}),
+        b('paragraph',{content:'Independent H3 size preset.',fontSize:'uibms-heading-3'}),
         b('paragraph',{content:'Fluid preset text.',fontSize:'uibms-fluid-heading'}),
         b('image',{url:location.origin+'/uibms-geometry-test.svg',alt:'Typography fixture image',caption:'Native image caption.'}),
         b('buttons',{},[

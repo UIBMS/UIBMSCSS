@@ -54,7 +54,9 @@
     "typography": {
       "fontFamily": "var(--font-family)",
       "fontSize": "var(--font-size)",
-      "lineHeight": "var(--line-height)"
+      "lineHeight": "var(--line-height)",
+      "fontWeight": "400",
+      "letterSpacing": "normal"
     },
     "spacing": {
       "padding": {

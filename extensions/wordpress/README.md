@@ -16,6 +16,10 @@ See [WP-01 configuration contract](WP-01-CONFIGURATION.md) for the versioned sin
 
 [WP-02 layout contract](WP-02-LAYOUT.md) records the approved permanent WordPress-specific interpretation of CLS-004, native layout ownership, independent content/wide/site widths, shell modes and verification requirements. Read it alongside the root architecture and handover before future WordPress work. No new public class is needed for this batch.
 
+## WP-03 — Typography and appearance
+
+[WP-03 typography and appearance contract](WP-03-APPEARANCE.md) records the native font and typography defaults, existing profile ownership, optional contextual CSS coverage, and the outstanding physical material integration. WP-04 is separate. All source-derived geometry and the standalone distribution remain independent.
+
 ## Historical development phases
 
 See the [GEO-002 customization roadmap (batches 9–16)](ROADMAP.md).
