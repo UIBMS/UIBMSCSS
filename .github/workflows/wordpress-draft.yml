@@ -19,13 +19,14 @@ concurrency:
 jobs:
   scope:
     name: Classify validation impact
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       core: ${{ steps.scope.outputs.core }}
       site_suite: ${{ steps.scope.outputs.site_suite }}
       site_browsers: ${{ steps.scope.outputs.site_browsers }}
       wordpress: ${{ steps.scope.outputs.wordpress }}
+      wordpress_suite: ${{ steps.scope.outputs.wordpress_suite }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,7 +45,7 @@ jobs:
     name: Build and verify WordPress candidate package
     needs: scope
     if: needs.scope.outputs.wordpress == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -118,41 +119,38 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Retain the existing per-engine check names, but verify the actual
+  # adapter execution from the shared installed runner rather than installing
+  # the same browser and OS dependencies on three additional runners.
   wordpress:
     name: WordPress draft (${{ matrix.browser }})
-    needs: [scope, package]
+    needs: [scope, reference-theme]
     if: needs.scope.outputs.wordpress == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: wordpress-validated-build
-          path: extensions/wordpress/generated
-      - name: Verify shared build identity
-        working-directory: extensions/wordpress/generated
+          name: wordpress-adapter-evidence-${{ matrix.browser }}
+          path: ${{ runner.temp }}/wordpress-adapter-evidence
+      - name: Verify actual adapter execution for this commit and engine
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+          TEST_BROWSER: ${{ matrix.browser }}
         run: |
-          test "$(cat build-commit.txt)" = "$(git rev-parse HEAD)"
-          sha256sum -c artifact-sha256.txt
-      - uses: ./.github/actions/setup-test-browser
-        with:
-          browser: ${{ matrix.browser }}
-      - name: Verify native component parity and scope
-        run: python tests/wordpress.py --browser ${{ matrix.browser }}
+          printf '%s\n%s\n' "$EXPECTED_COMMIT" "$TEST_BROWSER" > "$RUNNER_TEMP/expected-adapter.txt"
+          diff -u "$RUNNER_TEMP/expected-adapter.txt" "$RUNNER_TEMP/wordpress-adapter-evidence/wordpress-adapter-evidence.txt"
 
   reference-theme:
     name: WordPress 6.9 installed (${{ matrix.browser }}, PHP ${{ matrix.php }})
     needs: [scope, package]
     if: needs.scope.outputs.wordpress == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -215,6 +213,23 @@ jobs:
         run: |
           test "$(cat build-commit.txt)" = "$(git rev-parse HEAD)"
           sha256sum -c artifact-sha256.txt
+      - uses: ./.github/actions/setup-test-browser
+        with:
+          browser: ${{ matrix.browser }}
+      - name: Verify native component parity and scope
+        env:
+          TEST_BROWSER: ${{ matrix.browser }}
+        run: |
+          python tests/wordpress.py --browser "$TEST_BROWSER"
+          printf '%s\n%s\n' "$(git rev-parse HEAD)" "$TEST_BROWSER" > "$RUNNER_TEMP/wordpress-adapter-evidence.txt"
+      - name: Preserve exact adapter execution evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordpress-adapter-evidence-${{ matrix.browser }}
+          path: ${{ runner.temp }}/wordpress-adapter-evidence.txt
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
       - name: Configure isolated test directory
         run: echo "WP_ROOT=$RUNNER_TEMP/uibms-wp" >> "$GITHUB_ENV"
       - name: Install isolated WordPress test site
@@ -277,11 +292,14 @@ jobs:
           done
           cat "$RUNNER_TEMP/wordpress-http.log"
           exit 1
-      - uses: ./.github/actions/setup-test-browser
-        with:
-          browser: ${{ matrix.browser }}
+      - name: Focused native structure regression
+        if: matrix.full && needs.scope.outputs.wordpress_suite == 'focused'
+        run: |
+          python tests/wordpress-theme.py
+          python tests/wordpress-layout.py
+          python tests/wordpress-site-editor.py
       - name: Full installed WordPress regression
-        if: matrix.full
+        if: matrix.full && needs.scope.outputs.wordpress_suite == 'full'
         run: |
           python tests/wordpress-theme.py
           python tests/wordpress-appearance.py
@@ -304,21 +322,21 @@ jobs:
           WP_TEST_BROWSER: ${{ matrix.browser }}
         run: python tests/wordpress-geometry-hierarchy.py
       - name: Fetch validated Batch 16 baseline for upgrade and rollback
-        if: matrix.full
+        if: matrix.full && needs.scope.outputs.wordpress_suite == 'full'
         uses: actions/checkout@v4
         with:
           ref: fe157b75f92d04992bbdef0f1df16cb203ba5ed2
           path: baseline
           persist-credentials: false
       - name: Build baseline ZIP
-        if: matrix.full
+        if: matrix.full && needs.scope.outputs.wordpress_suite == 'full'
         run: |
           test "$(git -C baseline rev-parse HEAD)" = fe157b75f92d04992bbdef0f1df16cb203ba5ed2
           npm --prefix baseline/tools install --no-audit --no-fund
           npm --prefix baseline/tools run build:wordpress
           (cd baseline/extensions/wordpress/generated && zip -X -qr uibms-reference.zip uibms-reference)
       - name: Verify native ZIP upgrade, theme switch and rollback
-        if: matrix.full
+        if: matrix.full && needs.scope.outputs.wordpress_suite == 'full'
         env:
           WP_TEST_BROWSER: chromium
           WP_BASELINE_ZIP: ${{ github.workspace }}/baseline/extensions/wordpress/generated/uibms-reference.zip
@@ -339,7 +357,7 @@ jobs:
     name: UIBMS WordPress validation gate
     if: ${{ always() }}
     needs: [scope, package, wordpress, reference-theme]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -352,6 +370,7 @@ jobs:
         env:
           CI_CORE: ${{ needs.scope.outputs.core }}
           CI_WORDPRESS: ${{ needs.scope.outputs.wordpress }}
+          CI_WORDPRESS_SUITE: ${{ needs.scope.outputs.wordpress_suite }}
           CI_SITE_SUITE: ${{ needs.scope.outputs.site_suite }}
           CI_RESULTS: ${{ toJSON(needs) }}
         run: node .github/scripts/ci-scope.mjs gate wordpress
