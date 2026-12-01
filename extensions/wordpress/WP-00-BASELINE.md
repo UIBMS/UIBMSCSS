@@ -520,6 +520,10 @@ IDs are stable positional identifiers in HANDOVER.md P1–P10; exact approved va
 
 [WP-01 configuration contract](WP-01-CONFIGURATION.md) records the approach and required proof for native ownership/mode/persistence of P1-16 and P10-06–10. The matrix remains the pinned WP-00 source assessment, not a live completion count. Reclassify only with exact-head passing evidence and retain future-batch gaps.
 
+## WP-02 follow-up
+
+[WP-02 layout contract](WP-02-LAYOUT.md) records the permanent approved WordPress class interpretation, native layout owners and tests for P1-01–17. The matrix remains a pinned historical WP-00 baseline; the generated pre-WP-02 wide width was 72rem (derived from the independent container), not absent in the generated theme. WP-01 merged in PR #53. WP-02 candidate evidence must be verified before classifying new requirements as complete.
+
 ## 8. Acceptance and next session
 
 - [x] Current main, open PR #51, root contributor rules/architecture reviewed; recursive tree contained no additional WordPress AGENTS.md.

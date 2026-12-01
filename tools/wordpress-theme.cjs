@@ -86,7 +86,7 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     const colors = require('./wordpress-colors.cjs')({ src, read, theme, appearance });
     const geometry = require('./wordpress-geometry.cjs')({ src, read, theme, base });
     require('./wordpress-search.cjs')({ src, read, theme });
-    const layout = require('./wordpress-layout.cjs')({ root, src, read, serialize, theme });
+    const layout = require('./wordpress-layout.cjs')({ root, src, read, serialize, theme, appearance });
     require('./wordpress-components.cjs')({ src, read, theme, geometry });
 
     // Match the native core scoping implementation exactly, with WordPress's

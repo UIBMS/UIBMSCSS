@@ -1,6 +1,54 @@
 /* Native layout safeguards for the optional reference theme only.
    WordPress owns layout classes, widths, padding, margins, gap and alignment.
-   No universal grid, new HTML class, computed measurement or breakpoint scale. */
+   No universal grid, new HTML class, JS measurement or breakpoint scale. */
+
+/* WP-02: native Global Styles own content/wide inputs. Resolve font-relative
+   lengths at the site typography owner, not independently on H1 and P.
+   Typed, inherited private inputs retain percentage math. On browsers without
+   registration, native variable substitution remains the ordinary fallback. */
+@property --_uibms-wp-content-rail {
+    syntax: "<length-percentage> | none | min-content | max-content | fit-content";
+    inherits: true;
+    initial-value: none;
+}
+@property --_uibms-wp-wide-rail {
+    syntax: "<length-percentage> | none | min-content | max-content | fit-content";
+    inherits: true;
+    initial-value: none;
+}
+:where(body) {
+    --_uibms-wp-content-rail: var(--wp--style--global--content-size);
+    --_uibms-wp-wide-rail: var(--wp--style--global--wide-size);
+}
+
+/* The existing native root is the website shell. No new wrapper, utility
+   class, viewport-negative margin, forced background, border or shadow.
+   Its children retain native padding-aware alignment and block layout. */
+:where(.wp-site-blocks) {
+    --wp--style--global--content-size: var(--_uibms-wp-content-rail);
+    --wp--style--global--wide-size: var(--_uibms-wp-wide-rail);
+    box-sizing: border-box;
+    max-inline-size: min(var(--_uibms-wp-shell-max, 100%), max(0px, calc(100% - 2 * var(--_uibms-wp-shell-gap, 0px))));
+    margin-inline: auto;
+    margin-block: var(--_uibms-wp-shell-gap, 0px);
+}
+
+/* Preserve the native flow on arbitrary roots without a main landmark or
+   with intentional top-level floats. A normal site has an expanding main;
+   the footer is never fixed. A long document grows beyond the minimum. */
+:where(.wp-site-blocks:has(> main):not(:has(> .alignleft, > .alignright))) {
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(100vh - var(--_uibms-wp-admin-offset, 0px) - 2 * var(--_uibms-wp-shell-gap, 0px));
+    min-block-size: calc(100svh - var(--_uibms-wp-admin-offset, 0px) - 2 * var(--_uibms-wp-shell-gap, 0px));
+}
+:where(.wp-site-blocks:has(> main):not(:has(> .alignleft, > .alignright))) > :where(main) {
+    flex: 1 0 auto;
+    min-inline-size: 0;
+}
+:where(body.admin-bar) {
+    --_uibms-wp-admin-offset: var(--wp-admin--admin-bar--height, 0px);
+}
 
 /* A flex/grid item must be able to shrink to its owning track. Do not
    constrain full-bleed blocks, explicit floats or the native menu overlay. */

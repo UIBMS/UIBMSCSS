@@ -50,9 +50,13 @@ assert.equal(theme.settings.typography.lineHeight,true);
 assert.equal(theme.styles.typography.fontSize,'var(--font-size)');
 assert.equal(theme.styles.typography.fontFamily,'var(--font-family)');
 assert.equal(theme.styles.typography.lineHeight,'var(--line-height)');
-assert.equal(theme.settings.layout.contentSize, '42rem');
+assert.equal(theme.settings.layout.contentSize, '70ch');
+assert.equal(theme.settings.layout.wideSize, '80rem');
+assert.equal(theme.settings.custom.uibms.siteWidth, '90rem');
+assert.ok(theme.settings.spacing.units.includes('ch'));
 const patterns = source('layouts/patterns.css');
-assert.equal(theme.settings.layout.wideSize,typeValue(patterns,':where(.container)','max-inline-size'));
+// The independent core container width is not used as the theme's wide rail.
+assert.equal(theme.settings.layout.wideSize,JSON.parse(fs.readFileSync(path.join(root,'extensions/wordpress/theme/theme.base.json'),'utf8')).settings.layout.wideSize);
 assert.equal(theme.styles.spacing.padding.left,typeValue(patterns,':where(.container)','padding-inline'));
 assert.equal(theme.styles.spacing.padding.right,typeValue(patterns,':where(.container)','padding-inline'));
 assert.equal(theme.styles.spacing.blockGap,typeValue(patterns,'&:where(.stack:not(.grid, .flex, .cluster, .sidebar, .split))','gap'));
@@ -64,10 +68,25 @@ const layoutEditorCSS=postcss.parse(read('assets/css/uibms.wordpress.layout.edit
 const normalize=ast=>ast.toString().replace(/\s+/g,'');
 const layoutNodes=layoutCSS.nodes.filter(n=>n.type!=='comment');
 const editorNodes=layoutEditorCSS.nodes.filter(n=>n.type!=='comment');
-assert.equal(editorNodes.length,1);
-assert.equal(editorNodes[0].name,'scope');
-assert.ok(editorNodes[0].params.includes('.editor-styles-wrapper'));
-assert.deepEqual(layoutNodes.map(normalize),editorNodes[0].nodes.map(normalize));
+const properties=layoutNodes.filter(n=>n.type==='atrule'&&n.name==='property');
+assert.equal(properties.length,2);
+assert.deepEqual(properties.map(n=>n.params),['--_uibms-wp-content-rail','--_uibms-wp-wide-rail']);
+assert.deepEqual(editorNodes.slice(0,2).map(normalize),properties.map(normalize));
+assert.equal(editorNodes.length,3);
+const editorScope=editorNodes[2];
+assert.equal(editorScope.name,'scope');
+assert.ok(editorScope.params.includes('.editor-styles-wrapper'));
+const expectedLayout=layoutNodes.filter(n=>!properties.includes(n)).filter(n=>n.selector!==':where(body.admin-bar)').map(n=>{
+    const c=n.clone();
+    if(c.selector===':where(body)')c.selector=':scope';
+    else if(c.selector===':where(.wp-site-blocks)')c.selector=':where(.wp-site-blocks, .is-root-container)';
+    return normalize(c);
+});
+assert.deepEqual(expectedLayout,editorScope.nodes.map(normalize));
+const shell=layoutNodes.find(n=>n.selector===':where(.wp-site-blocks)');
+assert.ok(shell.nodes.some(n=>n.prop==='max-inline-size'&&n.value.includes('--_uibms-wp-shell-max')&&n.value.includes('--_uibms-wp-shell-gap')));
+assert.ok(layoutCSS.toString().includes('100svh'));
+assert.ok(!layoutCSS.toString().includes('100vw'));
 const columnMinimum=typeValue(patterns,'&:where(.grid:not(.flex, .stack, .cluster, .sidebar, .split))','grid-template-columns').match(/min\(100%, [0-9.]+rem\)/)[0].replace(/\s+/g,'');
 let minFound=0,wrapFound=0;
 layoutCSS.walkDecls(d=>{
@@ -167,7 +186,17 @@ assert.ok(!fs.existsSync(path.join(dir,'theme.base.json')));
 assert.match(read('functions.php'),/enqueue_block_assets/);
 const schema = JSON.parse(read('appearance.json'));
 const {profiles} = require(path.join(root,'website/src/lib/config.mjs'));
-assert.equal(Object.keys(schema).length,8);
+assert.equal(Object.keys(schema).length,9);
+const siteLayout=schema['site-layout'];
+assert.equal(siteLayout.default,'fluid');
+assert.deepEqual(Object.keys(siteLayout.options),['fluid','contained','boxed']);
+assert.ok(siteLayout.options.contained.frontend.includes('var(--wp--custom--uibms--site-width, 100%)'));
+assert.ok(siteLayout.options.boxed.frontend.includes('--_uibms-wp-shell-gap:var(--space)'));
+for(const option of Object.values(siteLayout.options)) {
+    assert.ok(option.frontend.startsWith('@layer configuration{:where(:root)'));
+    assert.ok(option.editor.includes('.editor-styles-wrapper'));
+    for(const mode of ['frontend','editor']) postcss.parse(option[mode]).walkDecls(d=>assert.ok(['--_uibms-wp-shell-max','--_uibms-wp-shell-gap'].includes(d.prop)&&!d.important));
+}
 for (const profile of profiles.filter(p=>p.key!=='material')) {
     const entry = schema[profile.key];
     assert.equal(entry.default, profile.default);
