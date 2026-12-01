@@ -1,5 +1,11 @@
 # UIBMS WordPress theme — customization roadmap
 
+## Active roadmap — 2026-12-01
+
+The owner approved all ten phases on 2026-12-01. [HANDOVER.md](HANDOVER.md) §5 is the complete approved specification; §7 contains the active WP-00–WP-19 dependency-driven sequence. [WP-00-BASELINE.md](WP-00-BASELINE.md) is the traceable baseline and gap/evidence register. The existing roadmap below is preserved as the historical legacy Batches 9–16 plan; Batches 17–18 and native Sections v0.0.3/recursive geometry v0.0.4 are accounted for in the WP-00 audit. Do not restart Batch 9, treat earlier pending statements as current, or change functional code before owner authorization of WP-01 following WP-00 validation. Root AGENTS.md and ARCHITECTURE.md remain authoritative. No production publication, generated artifact promotion, mandatory plugin or Animation Studio dependency authorized.
+
+## Historical roadmap (legacy Batches 9–16)
+
 **Status:** proposed implementation plan for batches 9–16; no runtime changes in this document.  
 **Recorded:** 2026-11-30.  
 **Baseline:** [WordPress integration PR #36](https://github.com/UIBMS/UIBMSCSS/pull/36), tested implementation commit `8ae064da18aaaff551060b8fb26735bd6e69894e`.  
@@ -388,7 +394,7 @@ WordPress references:
 - [Global settings and styles specification](https://developer.wordpress.org/block-editor/how-to-guides/themes/global-settings-and-styles/)
 - [WordPress 6.9 theme.json schema](https://schemas.wp.org/wp/6.9/theme.json)
 
-**Current action:** Batch 16 candidate verification, after the merged
+**Historical next action at the time of this plan:** Batch 16 candidate verification, after the merged
 Batch 9–15 increments. Track exact-revision evidence and open cases in
 [ACCEPTANCE.md](ACCEPTANCE.md) and [coverage.json](coverage.json). No
 website publication or change to the Animation Studio editing interface
