@@ -58,6 +58,7 @@ module.exports = ({ root, src, read }) => {
             };
         }
         assert.ok(options[initial], key + ': missing default');
+        assert.ok(!Object.hasOwn(options, 'automatic') && !['_version','_form','_revision','mode','reset','reset_profile'].includes(key), key + ': reserved configuration record identifier');
         schema[key] = { label, default: initial, options };
     }
     return schema;

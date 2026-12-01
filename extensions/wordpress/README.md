@@ -8,6 +8,10 @@ a CSS-only adapter, not a WordPress plugin or a new Gutenberg block library.
 
 [Engineering Handover](HANDOVER.md) is the authoritative approved theme product specification (ten phases, 245 defaults); [WP-00 baseline audit](WP-00-BASELINE.md) maps each requirement to source evidence and the proposed closure batch. The active sequence is WP-00–WP-19 in HANDOVER.md §7. Historical Batches 1–18 are retained below as existing history, not restarted or renumbered. WP-00 is documentation-only; verify its exact PR head CI before merging. WP-01 requires owner authorization. Current source candidate v0.0.4, WordPress 6.9, PHP 8.3; see [ACCEPTANCE.md](ACCEPTANCE.md). The extension remains experimental; no public promotion until separate release approval. Core UIBMSCSS and Animation Studio remain independent.
 
+## WP-01 — Configuration foundation
+
+See [WP-01 configuration contract](WP-01-CONFIGURATION.md) for the versioned single-option representation, native ownership, mode distinction, explicit migration, validation and rollback limits. WP-02 remains a separate batch. Existing factory appearance and theme geometry are unchanged.
+
 ## Historical development phases
 
 See the [GEO-002 customization roadmap (batches 9–16)](ROADMAP.md).
