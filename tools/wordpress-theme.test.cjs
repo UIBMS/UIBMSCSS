@@ -450,7 +450,7 @@ for(const name of ['single','uibms-post-text']){
     assert.equal(markup.includes('wp:post-featured-image'),name==='single');
     assert.ok(!markup.includes('single-post-related'));
 }
-assert.ok(read('templates/single.html').includes('<!-- wp:post-featured-image {"align":"wide","sizeSlug":"full"} /-->'));
+assert.ok(read('templates/single.html').includes('<!-- wp:post-featured-image {"align":"wide","sizeSlug":"full","scale":"contain"} /-->'));
 for(const name of ['single-post-heading','single-post-discussion']){
     const file='patterns/'+name+'.php';
     assert.equal(read(file),fs.readFileSync(path.join(root,'extensions/wordpress/theme',file),'utf8'));

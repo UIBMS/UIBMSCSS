@@ -82,7 +82,7 @@ def verify_single_posts(editor,front,base,post,engine):
         image=front.locator(ARTICLE+" > .wp-block-post-featured-image img")
         expect(image).to_have_attribute("alt","WP11 original ratio image")
         actual=image.evaluate("""e=>{const r=e.getBoundingClientRect();return {ratio:r.width/r.height,fit:getComputedStyle(e).objectFit,loaded:e.complete&&e.naturalWidth>0}}""")
-        assert actual["loaded"] and abs(actual["ratio"]-4/3)<0.04 and actual["fit"]!="cover",actual
+        assert actual["loaded"] and abs(actual["ratio"]-4/3)<0.04 and actual["fit"]=="contain",actual
         # Native content, wide and full rails remain independent.
         prose=bounds(front.locator(ARTICLE+" .wp-block-post-content > p").first)
         wide=bounds(front.locator("#wp11-wide"))
