@@ -1,6 +1,7 @@
 <?php
 /** Site-level UIBMS appearance settings. CSS is generated at build time. */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/presets.php';
 
 function uibms_reference_appearance_schema() {
     static $schema = null;
@@ -24,14 +25,23 @@ function uibms_reference_appearance_schema() {
 function uibms_reference_appearance_record( $raw, $schema ) {
     $raw = is_array( $raw ) ? $raw : array();
     $versioned = array_key_exists( '_version', $raw );
-    if ( $versioned && 1 !== $raw['_version'] ) {
+    if ( $versioned && ! in_array( $raw['_version'], array( 1, 2 ), true ) ) {
         return null;
     }
-    $record = array( '_version' => 1 );
+    $library = array();
+    if ( 2 === ( $raw['_version'] ?? null ) ) {
+        $library = uibms_reference_preset_library( $raw['_presets'] ?? null, $schema );
+        if ( null === $library || array_diff( array_keys( $raw ), array_merge( array_keys( $schema ), array( '_version', '_presets' ) ) ) ) {
+            return null;
+        }
+    }
+    $record = uibms_reference_preset_pack( array( '_version' => 1 ), $library );
     foreach ( $schema as $key => $profile ) {
         $value = $raw[ $key ] ?? null;
-        if ( is_string( $value ) && ( isset( $profile['options'][ $value ] ) || ( $versioned && 'automatic' === $value ) ) ) {
+        if ( is_string( $value ) && ( uibms_reference_preset_exists( $record, $key, $value, $profile ) || ( $versioned && 'automatic' === $value ) ) ) {
             $record[ $key ] = $value;
+        } elseif ( 2 === ( $raw['_version'] ?? null ) && array_key_exists( $key, $raw ) ) {
+            return null;
         }
     }
     return $record;
@@ -42,7 +52,7 @@ function uibms_reference_appearance_resolve( $raw, $schema ) {
     $values = array();
     foreach ( $schema as $key => $profile ) {
         $value = $record[ $key ] ?? null;
-        $values[ $key ] = is_string( $value ) && isset( $profile['options'][ $value ] )
+        $values[ $key ] = uibms_reference_preset_exists( $record, $key, $value, $profile )
             ? $value : $profile['default'];
     }
     return $values;
@@ -69,16 +79,21 @@ function uibms_reference_appearance_update( $input, $stored, $schema ) {
         return null;
     }
     if ( array_key_exists( '_form', $input ) ) {
-        $allowed = array_merge( array_keys( $schema ), array( '_form', '_revision', 'mode', 'reset', 'reset_profile' ) );
+        $allowed = array_merge( array_keys( $schema ), array( '_form', '_revision', 'mode', 'reset', 'reset_profile', '_preset_fields', '_preset_action' ) );
         if ( '1' !== $input['_form'] || array_diff( array_keys( $input ), $allowed ) ||
             ! is_string( $input['_revision'] ?? null ) ||
             ! hash_equals( uibms_reference_appearance_revision( $stored ), $input['_revision'] ) ) {
             return null;
         }
+        // Library commands and resets publish only the named operation.
+        if ( array_key_exists( '_preset_action', $input ) ) {
+            return array_key_exists( 'reset', $input ) || array_key_exists( 'reset_profile', $input )
+                ? null : uibms_reference_preset_command( $input, $record, $schema );
+        }
         // Reset is a distinct command; ignore unrelated posted selections.
         if ( array_key_exists( 'reset', $input ) ) {
             return '1' === $input['reset'] && ! array_key_exists( 'reset_profile', $input )
-                ? array( '_version' => 1 ) : null;
+                ? uibms_reference_preset_pack( array( '_version' => 1 ), $record['_presets'] ?? array() ) : null;
         }
         if ( array_key_exists( 'reset_profile', $input ) ) {
             $key = $input['reset_profile'];
@@ -100,7 +115,7 @@ function uibms_reference_appearance_update( $input, $stored, $schema ) {
             }
             $has_value = array_key_exists( $key, $input );
             $value = $has_value ? $input[ $key ] : $current[ $key ];
-            if ( ! is_string( $value ) || ! isset( $profile['options'][ $value ] ) ) {
+            if ( ! uibms_reference_preset_exists( $record, $key, $value, $profile ) ) {
                 return null;
             }
             if ( 'inherit' === $mode ) {
@@ -117,6 +132,9 @@ function uibms_reference_appearance_update( $input, $stored, $schema ) {
     // Legacy flat enum writes and canonical v1 records use the same option.
     // Unknown keys cannot smuggle native colors, dimensions or CSS into it.
     $versioned = array_key_exists( '_version', $input );
+    if ( 2 === ( $input['_version'] ?? null ) ) {
+        return uibms_reference_appearance_record( $input, $schema );
+    }
     if ( ( $versioned && 1 !== $input['_version'] ) ||
         array_diff( array_keys( $input ), array_merge( array_keys( $schema ), array( '_version' ) ) ) ) {
         return null;
@@ -147,21 +165,36 @@ function uibms_reference_sanitize_appearance( $input ) {
     return $result;
 }
 
-function uibms_reference_appearance_values() {
+function uibms_reference_render_record() {
     // Reading never migrates or writes; migrate only on explicit save.
     $stored = get_option( 'uibms_reference_appearance', array() );
     // Only the rendering projection may be overridden by an authorized
     // preview request. The actual option and its write boundary stay live.
     $render_record = apply_filters( 'uibms_reference_render_appearance_record', $stored );
-    return uibms_reference_appearance_resolve( $render_record, uibms_reference_appearance_schema() );
+    return uibms_reference_appearance_record( $render_record, uibms_reference_appearance_schema() ) ?? array();
 }
 
-/** Only trusted generated CSS strings are emitted; option values are enum keys. */
+function uibms_reference_appearance_values() {
+    return uibms_reference_appearance_resolve( uibms_reference_render_record(), uibms_reference_appearance_schema() );
+}
+
+/** Only trusted generated rules and validated allowlisted token values. */
 function uibms_reference_appearance_css( $editor ) {
     $schema = uibms_reference_appearance_schema();
     $css = '';
-    foreach ( uibms_reference_appearance_values() as $key => $value ) {
-        $css .= $schema[ $key ]['options'][ $value ][ $editor ? 'editor' : 'frontend' ];
+    $record = uibms_reference_render_record();
+    foreach ( uibms_reference_appearance_resolve( $record, $schema ) as $key => $value ) {
+        $definition = $record['_presets'][ $key ][ $value ] ?? null;
+        if ( $definition ) {
+            // Append to the maintained factory profile, retaining ordinary
+            // contextual overrides and later preference layers.
+            $base = 'palette' === $key ? $definition['values']['base'] : $schema[ $key ]['default'];
+            $css .= $schema[ $key ]['options'][ $base ][ $editor ? 'editor' : 'frontend' ];
+            $css .= uibms_reference_preset_css( $key, $definition, $schema[ $key ], $editor,
+                'palette' === $key ? uibms_reference_color_schema() : array() );
+        } else {
+            $css .= $schema[ $key ]['options'][ $value ][ $editor ? 'editor' : 'frontend' ];
+        }
     }
     return $css;
 }
@@ -212,7 +245,7 @@ function uibms_reference_builder_preview() {
     if ( 'draft' === $mode ) {
         $input = $_POST['uibms_reference_appearance'] ?? null;
         $input = is_array( $input ) ? wp_unslash( $input ) : null;
-        $record = is_array( $input ) && '1' === ( $input['_form'] ?? null )
+        $record = is_array( $input ) && ! isset( $input['_preset_action'] ) && '1' === ( $input['_form'] ?? null )
             ? uibms_reference_appearance_update( $input, $stored, uibms_reference_appearance_schema() ) : null;
         if ( null === $record ) {
             wp_die( esc_html__( 'The preview draft is invalid or out of date. Reload the Theme Builder before trying again.' ), '', array( 'response' => 409 ) );
@@ -287,6 +320,9 @@ function uibms_reference_render_profile( $key, $profile, $record, $values ) {
                 <?php foreach ( array_keys( $profile['options'] ) as $value ) : ?>
                     <option value="<?php echo esc_attr( $value ); ?>" <?php selected( $values[ $key ], $value ); ?>><?php echo esc_html( ucfirst( $value ) ); ?></option>
                 <?php endforeach; ?>
+                <?php foreach ( $record['_presets'][ $key ] ?? array() as $id => $entry ) : ?>
+                    <option value="<?php echo esc_attr( $id ); ?>" <?php selected( $values[ $key ], $id ); ?>><?php echo esc_html( $entry['name'] ); ?></option>
+                <?php endforeach; ?>
             </select>
             <label for="<?php echo esc_attr( 'uibms-mode-' . $key ); ?>"><?php esc_html_e( 'Mode', 'uibms-reference' ); ?></label>
             <select id="<?php echo esc_attr( 'uibms-mode-' . $key ); ?>" name="<?php echo esc_attr( 'uibms_reference_appearance[mode][' . $key . ']' ); ?>">
@@ -305,6 +341,7 @@ function uibms_reference_render_profile( $key, $profile, $record, $values ) {
                 );
                 printf( esc_html__( 'Current mode: %1$s. Factory preset: %2$s.', 'uibms-reference' ), esc_html( $labels[ $mode ] ), esc_html( ucfirst( $profile['default'] ) ) );
             ?></p>
+            <?php uibms_reference_render_preset_library( $key, $profile, $record ); ?>
         </td>
     </tr>
     <?php
@@ -363,7 +400,7 @@ function uibms_reference_render_appearance() {
                     </ul>
                 <?php endif; ?>
                 <h2><?php esc_html_e( 'Later batches', 'uibms-reference' ); ?></h2>
-                <p><?php esc_html_e( 'Website starters, custom preset definitions, history, import and export.', 'uibms-reference' ); ?></p>
+                <p><?php esc_html_e( 'Website starters, history, import and export.', 'uibms-reference' ); ?></p>
                 <a href="#uibms-builder-system"><?php esc_html_e( 'System', 'uibms-reference' ); ?></a>
             </nav>
             <div class="uibms-builder-controls">
@@ -406,14 +443,14 @@ function uibms_reference_render_appearance() {
                                 </table>
                             </section>
                         <?php endforeach; ?>
-                        <p><?php esc_html_e( 'Inherit removes the profile selection; Automatic follows the factory profile; Use selected preset pins a supported profile. Changing a preset with Keep mode selects that preset. Reset profile and Restore defaults publish only the corresponding supplementary reset, not unrelated draft edits. Native Global Styles are not reset.', 'uibms-reference' ); ?></p>
+                        <p><?php esc_html_e( 'Inherit removes the profile selection; Automatic follows the factory profile; Use selected preset pins a supported profile. Changing a preset with Keep mode selects that preset. Reset profile and Restore defaults publish only the corresponding supplementary reset, not unrelated draft edits. Native Global Styles and saved preset definitions are not reset.', 'uibms-reference' ); ?></p>
                         <button type="submit" class="button" name="uibms_reference_appearance[reset]" value="1"><?php esc_html_e( 'Restore defaults', 'uibms-reference' ); ?></button>
                     </form>
                 <?php endif; ?>
                 <section id="uibms-builder-system" aria-labelledby="uibms-builder-system-title">
                     <h2 id="uibms-builder-system-title"><?php esc_html_e( 'System', 'uibms-reference' ); ?></h2>
-                    <p><?php esc_html_e( 'Configuration schema: 1. Native WordPress block theme. No mandatory plugin or external font request by default.', 'uibms-reference' ); ?></p>
-                    <p><?php esc_html_e( 'Native Styles owns custom colors, typography, fonts and layout dimensions. Header and footer are native template parts; archives and posts are native templates. Each native editor has its own Save action. Reload this workspace after saving there.', 'uibms-reference' ); ?></p>
+                    <p><?php esc_html_e( 'Configuration schemas: 1 (built-in profiles) and 2 (named presets). Native WordPress block theme. No mandatory plugin or external font request by default.', 'uibms-reference' ); ?></p>
+                    <p><?php esc_html_e( 'Native Styles owns authored colors, typography, fonts, spacing and layout dimensions. Header and footer are native template parts; archives and posts are native templates. Each native editor has its own Save action. Reload this workspace after saving there.', 'uibms-reference' ); ?></p>
                     <p><?php esc_html_e( 'The native palette editor saves the edited theme palette as a whole; reset its theme colors to restore the current UIBMS palette. Additional custom swatches and individual styles remain WordPress-owned. Review the native contrast warnings.', 'uibms-reference' ); ?></p>
                 </section>
             </div>

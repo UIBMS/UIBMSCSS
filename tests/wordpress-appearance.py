@@ -271,5 +271,114 @@ with sync_playwright() as p:
         page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
         assert record()=={"_version":1} and native_records()==native_before
         print("WP-04 real draft and published homepage, viewport selection, validation, no writes, discard, native publish/reopen/reset and scoped assets passed.",flush=True)
+        # WP-05: real native named-preset management and keyboard-native
+        # order controls, draft application and the real native editor.
+        def open_preset(axis,ident):
+            for selector in ("#uibms-presets-"+axis,"#uibms-preset-details-"+axis+"-"+ident):
+                details=page.locator(selector)
+                if details.get_attribute("open") is None:
+                    details.locator(":scope > summary").press("Enter")
+                expect(details).to_have_attribute("open","")
+        def preset_command(action,axis,ident):
+            open_preset(axis,ident)
+            button=page.locator('button[name="uibms_reference_appearance[_preset_action]"][value="'+action+':'+axis+':'+ident+'"]')
+            button.press("Enter")
+            page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        def create(axis,name,values):
+            prefix="#uibms-preset-"+axis+"-new"
+            open_preset(axis,"new")
+            page.locator(prefix+"-name").fill(name)
+            for key,value in values.items():
+                field=page.locator(prefix+"-"+key)
+                if field.evaluate("e=>e.tagName")=="SELECT":
+                    field.select_option(value)
+                else:
+                    field.fill(value)
+            preset_command("create",axis,"new")
+            library=record()["_presets"][axis]
+            return next(k for k,v in library.items() if v["name"]==name)
+        baseline_native=native_records()
+        selections={}
+        for axis,name,values in (
+            ("density","Roomy studio",{"space":"1.2rem"}),
+            ("shape","Square studio",{"radius":"0"}),
+            ("border","Studio borders",{"intensity":"65","subtle":"20"}),
+            ("shadow","Studio shadows",{"scale":"0.75"}),
+            ("palette","Studio blue",{"base":"ocean","uibms-light-accent":"#245f9e","uibms-light-on-accent":"#ffffff","uibms-dark-accent":"#245f9e","uibms-dark-on-accent":"#ffffff"})
+        ):
+            selections[axis]=create(axis,name,values)
+            assert axis not in record(),"creation must not publish assignment"
+        assert record()["_version"]==2
+        second=create("density","Second density",{"space":"20px"})
+        preset_command("up","density",second)
+        expect(page.locator("#uibms-appearance-density option[value^='custom-']").first).to_have_attribute("value",second)
+        assert record()["_presets"]["shape"][selections["shape"]]["values"]["radius"]=="0px"
+        for axis,ident in selections.items():
+            page.locator("#uibms-appearance-"+axis).select_option(ident)
+        before=record()
+        draft=page.locator("#uibms-builder-preview-draft")
+        frame=page.frame_locator("#uibms-builder-preview-frame")
+        s=preview(draft,"draft")
+        assert s["--space"]=="1.2rem" and s["--radius"]=="0px" and s["--border-intensity"]=="65%",s
+        extra="""e=>{const c=getComputedStyle(e);const d=e.ownerDocument;
+            const sample=d.createElement('span');sample.style.color='var(--color-accent)';e.append(sample);
+            const accent=getComputedStyle(sample).color;sample.remove();
+            return {shadow:c.getPropertyValue('--_uibms-shadow-scale').trim(),accent};}"""
+        actual=frame.locator("html").evaluate(extra)
+        assert actual=={"shadow":"0.75","accent":"rgb(36, 95, 158)"},actual
+        assert record()==before and native_records()==baseline_native
+        front.reload(wait_until="networkidle")
+        assert root.evaluate(STYLE)["--space"]=="0.75rem"
+        page.locator("#submit").click()
+        page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        front.reload(wait_until="networkidle")
+        assert root.evaluate(STYLE)==s and root.evaluate(extra)==actual
+        for axis,ident in selections.items():
+            expect(page.locator("#uibms-appearance-"+axis)).to_have_value(ident)
+        assert native_records()==baseline_native
+        page.goto(base+"/wp-admin/post.php?post="+post+"&action=edit",wait_until="domcontentloaded")
+        canvas=page.frame_locator('iframe[name="editor-canvas"]')
+        owner=canvas.locator(".editor-styles-wrapper")
+        expect(owner).to_be_visible(timeout=90000)
+        expect(canvas.locator(".wp-block-button__link",has_text="Continue").first).to_be_visible(timeout=90000)
+        assert owner.evaluate(STYLE)==s,(owner.evaluate(STYLE),s)
+        assert owner.evaluate(extra)==actual
+        swatch=owner.evaluate("e=>getComputedStyle(e).getPropertyValue('--wp--preset--color--uibms-light-accent').trim().toLowerCase()")
+        assert swatch=="#245f9e",swatch
+        page.goto(settings)
+        page.locator("#uibms-appearance-theme").select_option("dark")
+        prefix="#uibms-preset-density-"+selections["density"]
+        open_preset("density",selections["density"])
+        page.locator(prefix+"-name").fill("Renamed studio")
+        page.locator(prefix+"-space").fill("1.4rem")
+        preset_command("edit","density",selections["density"])
+        assert record()["density"]==selections["density"] and "theme" not in record()
+        assert record()["_presets"]["density"][selections["density"]]["name"]=="Renamed studio"
+        front.reload(wait_until="networkidle")
+        assert root.evaluate(STYLE)["--space"]=="1.4rem"
+        nonce=page.locator('input[name="_wpnonce"]').input_value()
+        rev=page.locator('input[name="uibms_reference_appearance[_revision]"]').input_value()
+        live=record()
+        forged={"option_page":"uibms_reference_appearance","action":"update","_wpnonce":nonce,
+                "uibms_reference_appearance[_form]":"1","uibms_reference_appearance[_revision]":rev,
+                "uibms_reference_appearance[_preset_action]":"create:shape:new",
+                "uibms_reference_appearance[_preset_fields][shape][new][name]":"Unsafe",
+                "uibms_reference_appearance[_preset_fields][shape][new][values][radius]":"0px;}body{display:none"}
+        assert editor.request.post(base+"/wp-admin/options.php",form=forged).status<400
+        assert record()==live
+        page.goto(settings)
+        preset_command("delete","density",selections["density"])
+        assert "density" not in record() and record()["shape"]==selections["shape"]
+        page.locator("button[name='uibms_reference_appearance[reset]']").click()
+        page.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
+        assert set(record())=={"_version","_presets"} and record()["_version"]==2
+        assert native_records()==baseline_native
+        for axis,ident in [("density",second)]+[(k,v) for k,v in selections.items() if k!="density"]:
+            preset_command("delete",axis,ident)
+        assert record()=={"_version":1}
+        front.reload(wait_until="networkidle")
+        assert root.evaluate(STYLE)==published_before
+        assert native_records()==baseline_native
+        print("WP-05 actual named presets, native picker, editor/public draft parity, order, stable edit, invalid rejection, assignment and library-preserving reset passed.",flush=True)
     finally:
         browser.close()

@@ -532,6 +532,10 @@ IDs are stable positional identifiers in HANDOVER.md P1–P10; exact approved va
 
 [WP-04 builder shell contract](WP-04-BUILDER.md) covers the initial P10 workspace, visual draft preview, native owners, explicit publication and security. WP-03 merged in PR #55. Liquid Silicone is owner-deferred; no material engine requirement in the current theme work. Keep the approved historical matrix pinned; verify new acceptance through exact-head CI before reclassification. Richer controls and history/import/export remain later batches.
 
+## WP-05 follow-up
+
+[WP-05 shared controls](WP-05-CONTROLS.md) records the supplementary named preset library, input validation, native ownership, ordering, selection and reset scope. WP-04 merged in PR #56. Keep the approved baseline matrix pinned; verify new evidence before reclassification. Native template assignment and deeper block controls remain later batches. Liquid Silicone is deferred.
+
 ## 8. Acceptance and next session
 
 - [x] Current main, open PR #51, root contributor rules/architecture reviewed; recursive tree contained no additional WordPress AGENTS.md.

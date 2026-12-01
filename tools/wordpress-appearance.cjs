@@ -74,5 +74,15 @@ module.exports = ({ root, src, read }) => {
         assert.ok(!Object.hasOwn(options, 'automatic') && !['_version','_form','_revision','mode','reset','reset_profile'].includes(key), key + ': reserved configuration record identifier');
         schema[key] = { label, default: initial, options };
     }
+    // WP-05: bounded independent inputs, not geometry formulas or CSS text.
+    const length = (label,token,initial,rem,px) => ({label,kind:'length',token,default:initial,maximum:{rem,px}});
+    const number = (label,token,initial,maximum,suffix='') => ({label,kind:'number',token,default:initial,maximum,suffix});
+    schema.density.customFields = {space:length('Base spacing','--space','1rem',3,48)};
+    schema.shape.customFields = {radius:length('Outer radius','--radius','0.5rem',4,64)};
+    schema.border.customFields = {
+        intensity:number('Border intensity (%)','--border-intensity','50',100,'%'),
+        subtle:number('Subtle border intensity (%)','--border-subtle-intensity','22',100,'%')
+    };
+    schema.shadow.customFields = {scale:number('Shadow scale','--_uibms-shadow-scale','1',3)};
     return { schema, contextFiles:[...contextFiles] };
 };
