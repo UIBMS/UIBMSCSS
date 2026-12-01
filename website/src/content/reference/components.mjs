@@ -86,9 +86,7 @@ group('Components',[
     <li><a href="{{base}}downloads/">Downloads</a></li>
   </ul>
 </nav>`)]),
-  section('Optional mobile drawer','<p>Reuse the existing Drawer component. Give a direct native button a commandfor target and keep it hidden initially. Author the navigation list exactly once. The empty labelled nav inside the dialog receives that same live list on compact layouts and returns it when there is room. Without the enhancement, the original navigation remains usable in-flow. The optional module also handles Escape, outside dismissal and responsive modal cleanup; it never calculates CSS dimensions or replaces native link behavior.</p>',[snippet('Single-list responsive navigation',`<link rel="stylesheet" href="engines/components/navigation.css">
-<link rel="stylesheet" href="engines/components/drawer.css">
-<nav class="nav-horizontal" aria-label="Main">
+  section('Optional mobile drawer','<p>Reuse the existing Drawer component. Give a direct native button a commandfor target and keep it hidden initially. Author the navigation list exactly once. The empty labelled nav inside the dialog receives that same live list on compact layouts and returns it when there is room. Without the enhancement, the original navigation remains usable in-flow. The optional module also handles Escape, outside dismissal and responsive modal cleanup; it never calculates CSS dimensions or replaces native link behavior.</p>',[example('Single-list responsive navigation',`<nav class="nav-horizontal" aria-label="Main">
   <button type="button" commandfor="responsive-nav" command="show-modal" aria-haspopup="dialog" hidden>Menu</button>
   <ul>
     <li><a href="{{base}}docs/introduction/">Home</a></li>
