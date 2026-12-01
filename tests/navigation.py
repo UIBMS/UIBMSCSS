@@ -171,13 +171,32 @@ try:
             page.locator("#products > summary").press("Escape")
             expect(page.locator("#products")).not_to_have_attribute("open","")
             expect(page.locator("#products > summary")).to_be_focused()
-            open_group(page,"#products")
-            open_group(page,"#company")
+            # Pointer hit testing must remain possible while the adjacent
+            # dropdown is open; keyboard activation alone misses overlap.
+            page.locator("#products > summary").click()
+            expect(page.locator("#products")).to_have_attribute("open","")
+            assert page.locator("#products-panel").evaluate("e=>e.getBoundingClientRect().top>=e.closest('nav').getBoundingClientRect().bottom-1")
+            page.locator("#company > summary").click()
             expect(page.locator("#products")).not_to_have_attribute("open","")
             expect(page.locator("#company")).to_have_attribute("open","")
             page.locator("#destination").click()
             expect(page.locator("#company")).not_to_have_attribute("open","")
             expect(page.locator("#reports")).to_have_attribute("open","")
+            # Align a long dropdown to the trailing edge in both directions.
+            # Its logical anchor and max width must share a single bound.
+            page.locator("#primary-list").evaluate("e=>e.style.justifyContent='flex-end'")
+            page.locator("#last-product").evaluate("e=>e.textContent='A long navigation destination with enough words to reach the readable menu width'")
+            for direction in ("ltr","rtl"):
+                page.locator("#primary").evaluate("(e,d)=>e.dir=d",direction)
+                page.locator("#products > summary").click()
+                expect(page.locator("#products-panel")).to_be_visible()
+                fits(page,"#products-panel")
+                assert page.locator("#products-panel").evaluate("""e=>{const r=e.getBoundingClientRect(),n=e.closest('nav').getBoundingClientRect();return r.left>=n.left-1&&r.right<=n.right+1&&r.top>=n.bottom-1}""")
+                page.locator("#company > summary").click()
+                expect(page.locator("#products")).not_to_have_attribute("open","")
+                page.locator("#company > summary").click()
+            page.locator("#primary").evaluate("e=>e.removeAttribute('dir')")
+            page.locator("#primary-list").evaluate("e=>e.style.removeProperty('justify-content')")
             # Explicit author styling wins over the low-specificity layer.
             page.locator("#home-link").evaluate("e=>{e.style.paddingInline='7px';e.style.borderRadius='3px'}")
             near(style(page,"#home-link")["radius"],3,"author radius")
