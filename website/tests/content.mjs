@@ -9,7 +9,7 @@ import {renderHtml,slugify} from '../src/lib/render.mjs';
 import {codeBlock} from '../src/lib/code.mjs';
 import {assertPreferredMarkup,assertPreferredScript,assertDocumentReferences,requiredStyles} from './semantic.mjs';
 const allowedClasses=new Set(framework.classes);
-const componentClasses=new Set(["tabs","segmented","dropdown","tooltip","drawer","drawer-start","drawer-bottom","toasts","toast","stepper","stepper-vertical","stepper-panel","pagination","tags","tag","chips","chip","command-palette","command-results"]);
+const componentClasses=new Set(["nav-horizontal","nav-vertical","nav-mega","tabs","segmented","dropdown","tooltip","drawer","drawer-start","drawer-bottom","toasts","toast","stepper","stepper-vertical","stepper-panel","pagination","tags","tag","chips","chip","command-palette","command-results"]);
 const dashboardClasses=new Set(["app-shell","app-shell-grid","dashboard-topbar","dashboard-sidebar","dashboard-workspace","sidebar-toggle","sidebar-drawer-toggle","dashboard-nav-drawer","sidebar-nav","sidebar-icon","sidebar-label","topbar-brand","topbar-actions","dashboard-page-header","page-heading","page-actions","dashboard-breadcrumb","split-workspace","split-workspace-grid","split-pane","split-handle","dashboard-view","metric-card","metric-label","metric-value","metric-change","metric-context","widget-grid","sparkline","sparkline-plot","sparkline-values","progress-ring","quick-actions"]);
 const attrs=new Set([...profiles.map(p=>'data-'+p.key),'data-uibms',...framework.effectAttributes,...framework.localAttributes]);
 assert.deepEqual(framework.localAttributes,['data-variant']);
@@ -75,10 +75,10 @@ function assertCoverage(slug){
  }
  if(target.anchor)assert(guide.componentShowcase&&target.anchor==='using-components'||guide.topics?.some(t=>t.anchor===target.anchor),'Missing topic anchor '+slug);
 }
-assert.equal(sourcePages.length,93);
+assert.equal(sourcePages.length,94);
 for(const p of sourcePages)assertCoverage(p.slug);
 for(const cls of allowedClasses)assertCoverage('docs/'+cls);
-for(const cls of ['tabs','segmented','dropdown','tooltip','drawer','toast','stepper','pagination','chips','command-palette'])assertCoverage('docs/'+cls);
+for(const cls of ['navigation','tabs','segmented','dropdown','tooltip','drawer','toast','stepper','pagination','chips','command-palette'])assertCoverage('docs/'+cls);
 for(const p of profiles){assertCoverage('docs/'+p.key);const examples=sourcePages.find(d=>d.slug==='docs/'+p.key).sections.flatMap(s=>s.examples).filter(e=>e.html);assert(examples.some(e=>!e.html.includes('data-'+p.key+'=')),`Missing inherited example for ${p.key}`);}
 for(const attr of framework.effectAttributes)assertCoverage('docs/'+(attr==='data-effect'?'materials':attr.slice(5)));
 for(const p of legacyPages){
@@ -118,7 +118,7 @@ for(const {source,examples} of showcaseTopics){
  const reference=source.sections.flatMap(section=>section.examples);
  assert(examples.length && examples.every(example=>reference.includes(example)&&example.html&&!example.frame),source.slug);
 }
-for(const slug of ['buttons','text-inputs','card','panel','dialogs','tabs','drawer','stepper','pagination','app-shell']){
+for(const slug of ['navigation','buttons','text-inputs','card','panel','dialogs','tabs','drawer','stepper','pagination','app-shell']){
  assert(showcaseTopics.some(topic=>topic.source.slug==='docs/'+slug),'gallery missing '+slug);
 }
 for(const [title,slug] of [
