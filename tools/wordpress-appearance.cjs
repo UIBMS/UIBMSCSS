@@ -74,5 +74,25 @@ module.exports = ({ root, src, read }) => {
         assert.ok(!Object.hasOwn(options, 'automatic') && !['_version','_form','_revision','mode','reset','reset_profile'].includes(key), key + ': reserved configuration record identifier');
         schema[key] = { label, default: initial, options };
     }
+    // WP-05: bounded independent inputs, not geometry formulas or CSS text.
+    // The creation form starts from the maintained "default" profile,
+    // rather than copying the framework's numerical inputs a second time.
+    const postcss = require('postcss');
+    const initialValue = (axis,token,suffix='') => {
+        const values = [];
+        postcss.parse(schema[axis].options.default.frontend).walkDecls(token,decl=>values.push(decl.value));
+        assert.equal(values.length,1,'Review default input: '+axis+' '+token);
+        assert.ok(values[0].endsWith(suffix));
+        return suffix ? values[0].slice(0,-suffix.length) : values[0];
+    };
+    const length = (axis,label,token,rem,px) => ({label,kind:'length',token,default:initialValue(axis,token),maximum:{rem,px}});
+    const number = (axis,label,token,maximum,suffix='') => ({label,kind:'number',token,default:initialValue(axis,token,suffix),maximum,suffix});
+    schema.density.customFields = {space:length('density','Base spacing','--space',3,48)};
+    schema.shape.customFields = {radius:length('shape','Outer radius','--radius',4,64)};
+    schema.border.customFields = {
+        intensity:number('border','Border intensity (%)','--border-intensity',100,'%'),
+        subtle:number('border','Subtle border intensity (%)','--border-subtle-intensity',100,'%')
+    };
+    schema.shadow.customFields = {scale:number('shadow','Shadow scale','--_uibms-shadow-scale',3)};
     return { schema, contextFiles:[...contextFiles] };
 };

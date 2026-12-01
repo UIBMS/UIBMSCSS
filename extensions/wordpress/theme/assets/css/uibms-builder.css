@@ -102,3 +102,25 @@
         inset-block-start: calc(var(--wp-admin--admin-bar--height,32px) + 1em);
     }
 }
+
+/* Native details, fieldsets and inputs provide keyboard-accessible preset
+   management without a bespoke draggable widget or new geometry system. */
+.uibms-builder-controls details {
+    margin-block: .75em;
+    min-inline-size: 0;
+}
+.uibms-builder-controls details > summary {
+    cursor: pointer;
+}
+.uibms-builder-controls details fieldset {
+    min-inline-size: 0;
+    margin-block: 1em;
+}
+.uibms-builder-controls details input[type="text"] {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 24em;
+}
+.uibms-builder-controls details legend {
+    font-weight: 600;
+}

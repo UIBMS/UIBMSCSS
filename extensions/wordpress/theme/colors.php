@@ -16,7 +16,12 @@ function uibms_reference_color_schema() {
 
 function uibms_reference_color_profile() {
     $schema = uibms_reference_color_schema();
-    $palette = uibms_reference_appearance_values()['palette'] ?? 'default';
+    $record = uibms_reference_render_record();
+    $palette = uibms_reference_appearance_resolve( $record, uibms_reference_appearance_schema() )['palette'] ?? 'default';
+    $custom = $record['_presets']['palette'][ $palette ] ?? null;
+    if ( $custom ) {
+        return uibms_reference_custom_palette( $custom, $schema );
+    }
     return $schema['profiles'][ $palette ] ?? $schema['profiles']['default'] ?? array();
 }
 

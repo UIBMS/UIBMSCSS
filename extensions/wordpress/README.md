@@ -24,6 +24,10 @@ See [WP-01 configuration contract](WP-01-CONFIGURATION.md) for the versioned sin
 
 [WP-04 builder shell contract](WP-04-BUILDER.md) records the native administration workspace, same-request validated visual homepage preview, draft/publish boundaries and outstanding shared controls. Liquid Silicone is owner-deferred for the WordPress theme. No independent engine changes. The former UIBMS Appearance menu is now UIBMS Theme Builder; its existing URL and option remain.
 
+## WP-05 — Shared configuration controls
+
+[WP-05 controls and preset contract](WP-05-CONTROLS.md) documents named supplementary density/shape/border/shadow/palette presets, native ownership, validation, ordering, selection and reset boundaries. The existing Theme Builder form and option are reused. Liquid Silicone remains deferred.
+
 ## Historical development phases
 
 See the [GEO-002 customization roadmap (batches 9–16)](ROADMAP.md).

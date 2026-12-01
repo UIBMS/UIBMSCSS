@@ -58,3 +58,92 @@ config_same( uibms_reference_appearance_update( config_form( array( '_version' =
 config_same( uibms_reference_appearance_resolve( array( '_version' => 99, 'density' => 'spacious' ), $schema ), $defaults, 'unknown version safe baseline' );
 config_same( uibms_reference_appearance_record( array( 'density' => 0, 'styles' => array(), 'palette' => 'ocean' ), $schema ), array( '_version' => 1, 'palette' => 'ocean' ), 'malformed historical values ignored' );
 echo "WP-01 configuration: version, modes, same-default pin, stale/invalid input, migration, reset and owner isolation passed.\n";
+
+// WP-05: all preset definitions share the same strict v2 record owner.
+function preset_form( $stored, $axis, $name, $values ) {
+    return config_form( $stored, array( '_preset_action' => 'create:' . $axis . ':new',
+        '_preset_fields' => array( $axis => array( 'new' => array( 'name' => $name, 'values' => $values ) ) ) ) );
+}
+$library = $empty;
+$defs = array(
+    'density' => array( 'space' => '1.20rem' ),
+    'shape' => array( 'radius' => '0' ),
+    'border' => array( 'intensity' => '65', 'subtle' => '20.5' ),
+    'shadow' => array( 'scale' => '0.75' ),
+    'palette' => array( 'base' => 'ocean', 'uibms-light-accent' => '#245F9E', 'uibms-light-on-accent' => '#FFFFFF' )
+);
+$ids = array();
+foreach ( $defs as $axis => $values ) {
+    $library = uibms_reference_appearance_update( preset_form( $library, $axis, 'My ' . $axis, $values ), $library, $schema );
+    if ( ! is_array( $library ) ) throw new RuntimeException( 'Cannot create ' . $axis );
+    $ids[ $axis ] = array_key_first( $library['_presets'][ $axis ] );
+}
+config_same( $library['_version'], 2, 'new library schema' );
+config_same( uibms_reference_appearance_resolve( $library, $schema ), $defaults, 'new definitions are not automatically selected' );
+config_same( $library['_presets']['density'][ $ids['density'] ]['values']['space'], '1.2rem', 'canonical relative length' );
+config_same( $library['_presets']['shape'][ $ids['shape'] ]['values']['radius'], '0px', 'explicit length zero' );
+config_same( $library['_presets']['palette'][ $ids['palette'] ]['values']['uibms-light-accent'], '#245f9e', 'native color literal' );
+config_same( uibms_reference_appearance_update( $library, $library, $schema ), $library, 'canonical double sanitation v2' );
+$selected = uibms_reference_appearance_update( config_form( $library, $ids ), $library, $schema );
+foreach ( $ids as $axis => $id ) {
+    config_same( uibms_reference_appearance_resolve( $selected, $schema )[ $axis ], $id, 'named selection' );
+}
+$shapeCSS = uibms_reference_preset_css( 'shape', $selected['_presets']['shape'][ $ids['shape'] ], $schema['shape'], false, array() );
+if ( ! str_contains( $shapeCSS, '--radius:0px;' ) || ! str_contains( $shapeCSS, '[data-shape="sharp"]' ) ) throw new RuntimeException( 'contextual zero projection' );
+$colorSchema = json_decode( file_get_contents( __DIR__ . '/../extensions/wordpress/generated/uibms-reference/colors.json' ), true, 512, JSON_THROW_ON_ERROR );
+$palette = uibms_reference_custom_palette( $selected['_presets']['palette'][ $ids['palette'] ], $colorSchema );
+config_same( $palette['expressions']['accent'], 'light-dark(#245f9e,' . array_column( $colorSchema['profiles']['ocean']['presets'], 'color', 'slug' )['uibms-dark-accent'] . ')', 'custom theme-origin palette' );
+config_same( array_column( $palette['presets'], 'color', 'slug' )['uibms-light-accent'], '#245f9e', 'native picker matches custom baseline' );
+$more = uibms_reference_appearance_update( preset_form( $selected, 'density', 'Another density', array( 'space' => '20px' ) ), $selected, $schema );
+$second = array_key_last( $more['_presets']['density'] );
+$moved = uibms_reference_appearance_update( config_form( $more, array( '_preset_action' => 'up:density:' . $second ) ), $more, $schema );
+config_same( array_key_first( $moved['_presets']['density'] ), $second, 'keyboard-order command' );
+config_same( $moved['density'], $ids['density'], 'order does not change assignment' );
+$edit = config_form( $moved, array( '_preset_action' => 'edit:density:' . $ids['density'],
+    '_preset_fields' => array( 'density' => array( $ids['density'] => array( 'name' => 'Renamed density', 'values' => array( 'space' => '1.4rem' ) ) ) ),
+    'theme' => 'dark' ) );
+$edited = uibms_reference_appearance_update( $edit, $moved, $schema );
+config_same( $edited['_presets']['density'][ $ids['density'] ]['name'], 'Renamed density', 'stable id on rename' );
+config_same( $edited['density'], $ids['density'], 'edit preserves selected id' );
+config_same( array_key_exists( 'theme', $edited ), false, 'library command ignores unrelated draft' );
+$reset = uibms_reference_appearance_update( config_form( $edited, array( 'reset' => '1' ) ), $edited, $schema );
+config_same( $reset, array( '_version' => 2, '_presets' => $edited['_presets'] ), 'reset selections preserves library' );
+$deleted = uibms_reference_appearance_update( config_form( $edited, array( '_preset_action' => 'delete:density:' . $ids['density'] ) ), $edited, $schema );
+config_same( array_key_exists( 'density', $deleted ), false, 'delete selected returns to inherit' );
+config_same( $deleted['shape'], $ids['shape'], 'independent selection remains' );
+foreach ( array(
+    array('density',array('space'=>'1rem; color:red')),
+    array('density',array('space'=>'calc(1rem + 1px)')),
+    array('density',array('space'=>'-1rem')),
+    array('density',array('space'=>'999px')),
+    array('shape',array('radius'=>'3em')),
+    array('shadow',array('scale'=>'1e2')),
+    array('border',array('intensity'=>'20','subtle'=>'30')),
+    array('palette',array('base'=>'ocean','uibms-light-accent'=>'url(https://example.invalid)')),
+    array('palette',array('base'=>'unknown')),
+    array('palette',array('base'=>'ocean','unexpected'=>'#ffffff')),
+    array('effects',array('scale'=>'1'))
+) as $invalid ) {
+    config_same( uibms_reference_appearance_update( preset_form( $library, $invalid[0], 'Invalid', $invalid[1] ), $library, $schema ), null, 'invalid custom definition' );
+}
+config_same( uibms_reference_appearance_update( preset_form( $library, 'density', 'My density', array('space'=>'1rem') ), $library, $schema ), null, 'duplicate preset name' );
+config_same( uibms_reference_appearance_update( config_form( $library, array('density'=>'custom-0000000000000000') ), $library, $schema ), null, 'unknown named preset' );
+$damaged = $library;
+$damaged['_presets']['density'][$ids['density']]['values']['space'] = '99rem';
+config_same( uibms_reference_appearance_record( $damaged, $schema ), null, 'damaged v2 fails closed' );
+config_same( uibms_reference_appearance_update( config_form( $damaged, array('reset'=>'1') ), $damaged, $schema ), null, 'damaged record is preserved' );
+$single = uibms_reference_appearance_update( preset_form( $empty, 'shape', 'Only shape', array('radius'=>'0px') ), $empty, $schema );
+$single_id = array_key_first( $single['_presets']['shape'] );
+config_same( uibms_reference_appearance_update( config_form( $single, array('_preset_action'=>'delete:shape:'.$single_id) ), $single, $schema ), $empty, 'remove final definition returns to v1' );
+echo "WP-05 named preset validation, v2 persistence, order, stable identity, explicit zero, native palette and independent resets passed.\n";
+
+// Prove the existing native color role bridge still overrides custom
+// theme-origin definitions and handles a reset without rewriting them.
+function add_filter( ...$args ) {}
+require __DIR__ . '/../extensions/wordpress/theme/colors.php';
+config_same( uibms_reference_color_roles( $palette, array() ), array(), 'custom baseline without native overrides' );
+config_same( uibms_reference_color_roles( $palette, array('palette'=>array(
+    array('slug'=>'uibms-light-accent','color'=>'#225577'),
+    array('slug'=>'uibms-dark-accent','color'=>'#225577')
+)) ), array('--color-accent'=>'light-dark(#225577,#225577)'), 'native swatch overrides custom baseline' );
+echo "WP-05 native color precedence on custom palette passed (PHP).\n";

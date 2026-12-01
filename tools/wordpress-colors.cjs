@@ -90,6 +90,11 @@ module.exports = ({ src, read, theme, appearance }) => {
         }
         profiles[palette]={presets,expressions};
     }
+    // Custom palettes copy the existing native swatch catalogue.
+    appearance.palette.customFields = {
+        base:{label:'Copy native palette',kind:'choice',choices:Object.keys(profiles),default:appearance.palette.default},
+        ...Object.fromEntries(profiles[appearance.palette.default].presets.map(p=>[p.slug,{label:p.name,kind:'color',default:''}]))
+    };
     theme.settings.color.palette=profiles[appearance.palette.default].presets;
     theme.settings.color.customGradient=true;
     const button=theme.styles.elements.button;

@@ -8,7 +8,7 @@
     const previewStatus = document.getElementById('uibms-builder-preview-status');
     if (!form || !draftStatus) return;
     const snapshot = () => JSON.stringify([...new FormData(form)].filter(([name]) =>
-        name.startsWith('uibms_reference_appearance[')));
+        name.startsWith('uibms_reference_appearance[') && !name.startsWith('uibms_reference_appearance[_preset_fields]')));
     const initial = snapshot();
     let previewDraft = null;
     let loading = false;
