@@ -7,10 +7,12 @@ import zipfile
 archive=pathlib.Path(sys.argv[1])
 root=archive.parent/"uibms-reference"
 required={"style.css","functions.php","appearance.php","appearance.json","colors.php","colors.json",
-    "geometry.php","geometry-editor.js","geometry.json","theme.json","LICENSE","sections.php","presets.php","headers.php","footers.php",
+    "geometry.php","geometry-editor.js","geometry.json","theme.json","LICENSE","sections.php","presets.php","headers.php","footers.php","templates.php",
     "assets/css/uibms-builder.css","assets/js/uibms-builder.js",
     "templates/index.html","templates/page.html","templates/single.html","templates/uibms-sections.html","templates/uibms-canvas.html","parts/header.html","parts/footer.html",
     "parts/header-centered.html","parts/header-split.html","parts/header-multilevel.html","parts/header-vertical.html","parts/header-minimal.html","parts/footer-centered.html","parts/footer-columns.html",
+    "templates/uibms-full-width.html","templates/uibms-sidebar-start.html","templates/uibms-sidebar-end.html","templates/uibms-sidebar-dual.html",
+    "templates/home.html","templates/archive.html","templates/search.html","templates/404.html",
     *{"assets/css/"+x for x in ("uibms.min.css","uibms.wordpress.min.css","uibms.editor.min.css",
        "uibms.wordpress.editor.min.css","uibms.wordpress.layout.min.css","uibms.wordpress.layout.editor.min.css")}}
 with zipfile.ZipFile(archive) as z:

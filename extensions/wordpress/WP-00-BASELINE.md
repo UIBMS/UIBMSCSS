@@ -544,6 +544,10 @@ IDs are stable positional identifiers in HANDOVER.md P1–P10; exact approved va
 
 [WP-07 native footer contract](WP-07-FOOTER.md) records the three native footer parts, shared native assignment catalogue, editable copyright, intrinsic layout, empty rows and short-page flow. WP-06 merged in PR #58. Verify exact-head evidence before reclassification; historical baseline remains pinned.
 
+## WP-08 follow-up
+
+[WP-08 native page template contract](WP-08-TEMPLATES.md) records the current native layouts, read-only catalogue, individual assignments, native Reading and template hierarchy. WP-07 merged in PR #59. Preserve historical requirement classifications; candidate evidence is verified separately.
+
 ## 8. Acceptance and next session
 
 - [x] Current main, open PR #51, root contributor rules/architecture reviewed; recursive tree contained no additional WordPress AGENTS.md.
