@@ -4,11 +4,16 @@
 <!-- wp:heading {"level":1} -->
 <h1 class="wp-block-heading">Latest posts</h1>
 <!-- /wp:heading -->
-<!-- wp:query {"query":{"inherit":true}} -->
-<div class="wp-block-query">
-<!-- wp:post-template -->
+<!-- wp:query {"align":"wide","query":{"inherit":true}} -->
+<div class="wp-block-query alignwide">
+<!-- wp:post-template {"layout":{"type":"grid","minimumColumnWidth":"24rem"}} -->
 <!-- wp:pattern {"slug":"uibms-reference/post-card-classic"} /-->
 <!-- /wp:post-template -->
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>No matching posts were found.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results -->
 <!-- wp:query-pagination -->
 <!-- wp:query-pagination-previous /-->
 <!-- wp:query-pagination-numbers /-->

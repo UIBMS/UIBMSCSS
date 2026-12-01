@@ -416,3 +416,24 @@ assert.ok(read('functions.php').includes("'/post-cards.php'"));
 assert.ok(read('post-cards.php').includes('WP_Block_Patterns_Registry::get_instance()'));
 assert.ok(!/wp_insert_post|update_option|wp_update_post|WP_Query|register_block_type\(/.test(read('post-cards.php')));
 console.log('Native Post Card patterns and unchanged inherited query ownership passed.');
+
+/* WP-10: native independent archive collection inputs, same inherited query. */
+for(const name of ['index','home','archive','search']){
+    const markup=read('templates/'+name+'.html');
+    assert.equal((markup.match(/<!-- wp:query /g)||[]).length,1,name);
+    assert.ok(markup.includes('"align":"wide","query":{"inherit":true}'),name);
+    assert.ok(markup.includes('"type":"grid","minimumColumnWidth":"24rem"'),name);
+    for(const block of ['query-no-results','query-pagination-previous','query-pagination-numbers','query-pagination-next'])assert.ok(markup.includes('<!-- wp:'+block),name+' '+block);
+    assert.ok(!markup.includes('wp:search '),name+' optional filters off by default');
+}
+assert.ok(read('templates/archive.html').includes('<!-- wp:term-description {"align":"wide"} /-->'));
+assert.ok(read('functions.php').includes("'/archives.php'"));
+const archives=read('archives.php');
+assert.ok(archives.includes('WP_Block_Patterns_Registry::get_instance()')&&archives.includes('get_block_templates('));
+assert.ok(archives.includes('register_block_pattern(')&&archives.includes('register_block_style('));
+assert.ok(!/wp_insert_post|update_option|wp_update_post|new WP_Query|pre_get_posts|template_include|register_block_type\(/.test(archives));
+const archiveContainer=layoutNodes.find(n=>n.type==='atrule'&&n.name==='container'&&n.params.startsWith('uibms-archive-card '));
+assert.ok(archiveContainer,'archive container derived in maintained layout');
+const archiveGrid=typeValue(sidebarSource,'&:where(.grid:not(.flex, .stack, .cluster, .sidebar, .split))','grid-template-columns');
+assert.equal(archiveContainer.params,'uibms-archive-card (min-width: calc(2 * '+archiveGrid.match(/[0-9.]+rem/)[0]+'))');
+console.log('Native archive ownership, optional patterns, intrinsic grid and shared horizontal relationship passed.');

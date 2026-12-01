@@ -314,3 +314,38 @@
 :where(.uibms-site-footer) > :where(.wp-block-group, .wp-block-columns):not(.block-editor-block-list__block, [style], .has-background):not(:has(> *)):empty {
     display: none;
 }
+
+/* WP-10: the native grid owns columns, gap, author dimensions and order.
+   A featured or magazine style spans a lead result already in that grid.
+   Do not add a result, reorder DOM, change the query or create extra tracks. */
+:where(.wp-block-post-template:is(.is-style-uibms-archive-featured,.is-style-uibms-archive-magazine).is-layout-grid) > :where(li.wp-block-post:first-child) {
+    grid-column: 1 / -1;
+}
+
+/* Qualify only the native WP-09 flow card with an opt-in collection style.
+   A missing image, narrow card or explicitly authored other layout retains
+   normal native flow. No additional content wrapper or measured JS. */
+:where(.wp-block-post-template:is(.is-style-uibms-archive-horizontal,.is-style-uibms-archive-alternating)) > :where(li.wp-block-post) > :where(article.card.is-layout-flow),
+:where(.wp-block-post-template.is-style-uibms-archive-magazine.is-layout-grid) > :where(li.wp-block-post:first-child) > :where(article.card.is-layout-flow) {
+    display: flow-root;
+    container-type: inline-size;
+    container-name: uibms-archive-card;
+}
+
+/* The packager replaces this placeholder with twice the shared intrinsic
+   grid minimum. This rule is emitted only in the optional WP layout bundle. */
+@container uibms-archive-card (min-width: 0px) {
+    :where(.wp-block-post-template:is(.is-style-uibms-archive-horizontal,.is-style-uibms-archive-alternating)) > :where(li.wp-block-post) > :where(article.card.is-layout-flow) > :where(figure.wp-block-post-featured-image:first-child:not(.alignleft,.alignright,.aligncenter,.alignwide,.alignfull,[style*="width:"])) ,
+    :where(.wp-block-post-template.is-style-uibms-archive-magazine.is-layout-grid) > :where(li.wp-block-post:first-child) > :where(article.card.is-layout-flow) > :where(figure.wp-block-post-featured-image:first-child:not(.alignleft,.alignright,.aligncenter,.alignwide,.alignfull,[style*="width:"])) {
+        float: inline-start;
+        inline-size: calc((100% - var(--space)) / 2);
+        margin-inline-end: var(--space);
+    }
+    /* Gutenberg renders an extra hidden preview for its active repeated
+       item. Count only visible native list items to retain visual parity. */
+    :where(.wp-block-post-template.is-style-uibms-archive-alternating) > :where(li.wp-block-post:nth-child(even of :not([hidden],[style*="display: none"]))) > :where(article.card.is-layout-flow) > :where(figure.wp-block-post-featured-image:first-child:not(.alignleft,.alignright,.aligncenter,.alignwide,.alignfull,[style*="width:"])) {
+        float: inline-end;
+        margin-inline-start: var(--space);
+        margin-inline-end: 0;
+    }
+}
