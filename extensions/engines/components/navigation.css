@@ -170,17 +170,23 @@
             padding-inline: max(var(--_uibms-nav-panel-inset), calc(var(--_uibms-nav-panel-radius) - var(--border-width)));
         }
 
-        /* Use native trigger anchoring when the complete capability exists.
-           Otherwise the bounded logical-start fallback above remains usable. */
-        @supports (anchor-scope: --uibms-navigation-trigger) and (position-area: block-end span-inline-end) and (position-try-fallbacks: flip-inline) {
+        /* Share the ordinary dropdown's readable upper width. The same
+           limit bounds its anchor coordinate and the actual menu width. */
+        nav.nav-horizontal > :where(ul) > :where(li) > :where(details[open]) > :where(ul) {
+            --_uibms-nav-list-limit: min(24rem, 100%);
+            max-inline-size: var(--_uibms-nav-list-limit);
+        }
+
+        /* Anchor only the inline coordinate. Always start below the full
+           navigation row: position-area block flipping within a short nav
+           containing block can move the menu over its own sibling triggers. */
+        @supports (anchor-scope: --uibms-navigation-trigger) and (inset-inline-start: anchor(start)) {
             nav.nav-horizontal > :where(ul) > :where(li) > :where(details) {
                 anchor-scope: --uibms-navigation-trigger;
                 & > :where(summary) { anchor-name: --uibms-navigation-trigger; }
                 & > :where(ul) {
                     position-anchor: --uibms-navigation-trigger;
-                    inset: auto;
-                    position-area: block-end span-inline-end;
-                    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+                    inset-inline-start: clamp(0px, anchor(start, 0px), calc(100% - var(--_uibms-nav-list-limit)));
                 }
             }
         }
