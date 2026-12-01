@@ -155,6 +155,16 @@ for(const base of ['/','/UIBMSCSS/']){
 assert.equal(new Set(allPages.map(p=>p.slug)).size,allPages.length);
 assert(topLinks.some(([name,slug])=>name==='Demos'&&slug==='demos'));
 const gallery=pages.find(p=>p.slug==='demos');assert(gallery);
+for(const variant of ['horizontal','vertical','mega']){
+ const demo=demos.find(d=>d.slug==='demos/navigation-'+variant);assert(demo,'Missing complete navigation demo '+variant);
+ assert.equal(demo.entry,'navigation-demo');
+ const html=renderHtml(demo,'/UIBMSCSS/');
+ assert(html.includes('class="nav-'+variant+'" id="navigation-demo-primary"'));
+ assert.equal((html.match(/id="navigation-demo-list"/g)||[]).length,1,'One authored list '+variant);
+ assert(html.includes('commandfor="navigation-demo-drawer"')&&html.includes('class="drawer" id="navigation-demo-drawer"'));
+ assert(html.includes('id="site-appearance"'));
+ if(variant==='mega')assert(html.includes('Explore products</summary><div class="grid">')&&html.includes('Featured collection'));
+}
 for(const demo of demos){
  assert(demo.standalone&&demo.slug.startsWith('demos/')&&demo.features.length);
  assert(canonicalPages.has(canonicalReference(demo.documentation).slug));

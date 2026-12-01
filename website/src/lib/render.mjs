@@ -1,4 +1,5 @@
 import {renderBlogDemo} from '../content/blog-demo.mjs';
+import {renderNavigationDemo} from '../content/navigation-demos.mjs';
 import {renderTableDemo} from '../content/table-demo.mjs';
 import {renderAuthDemo} from '../content/auth-demos.mjs';
 import {menuIcon} from './menu-icon.mjs';
@@ -10,7 +11,7 @@ import { codeBlock } from './code.mjs';
 import { framework } from './contract.mjs';
 import { renderAdminDemo } from '../content/demos.mjs';
 import { customizerPage, renderThemeCustomizer } from '../content/theme-customizer.mjs';
-const demoRenderers={'theme-customizer':renderThemeCustomizer,'admin-demo':renderAdminDemo,'auth-demo':(base,page)=>renderAuthDemo(base,page,appearance(base,true)),'table-demo':base=>renderTableDemo(base,appearance(base,true)),'blog-demo':(base,page)=>renderBlogDemo(base,appearance(base,true),page)};
+const demoRenderers={'theme-customizer':renderThemeCustomizer,'admin-demo':renderAdminDemo,'auth-demo':(base,page)=>renderAuthDemo(base,page,appearance(base,true)),'table-demo':base=>renderTableDemo(base,appearance(base,true)),'blog-demo':(base,page)=>renderBlogDemo(base,appearance(base,true),page),'navigation-demo':(base,page)=>renderNavigationDemo(base,page,appearance(base,true))};
 
 const frameworkAsset=(base,name)=>asset(base,'framework/'+name)+'?v='+manifest.files[name].sha256;
 const revision=encodeURIComponent(process.env.GITHUB_SHA||manifest.files['uibms.full.min.css'].sha256);
