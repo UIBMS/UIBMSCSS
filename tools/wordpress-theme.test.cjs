@@ -378,9 +378,14 @@ assert.ok(read('templates.php').includes("get_block_templates( array(), 'wp_temp
 assert.ok(!/wp_insert_post|update_option|wp_update_post|template_include/.test(read('templates.php')));
 assert.ok(read('functions.php').includes("'/templates.php'"));
 const sidebarSource=source('layouts/patterns.css');
-const sidebarPattern=sidebarSource.nodes[0].nodes[0].nodes.find(n=>n.selector==='&:where(.sidebar:not(.grid, .flex, .stack, .cluster, .split))');
-assert.ok(sidebarPattern);
-const projectedRegion=layoutNodes.find(n=>n.selector.includes('.uibms-page-regions.is-layout-flex')&&n.selector.endsWith(':where(:not(aside))'));
-const projectedAside=layoutNodes.find(n=>n.selector.includes('.uibms-page-regions.is-layout-flex')&&n.selector.endsWith(':where(aside)'));
+const sidebarPatterns=[];
+sidebarSource.walkRules(rule=>{
+    if(rule.selector==='&:where(.sidebar:not(.grid, .flex, .stack, .cluster, .split))') sidebarPatterns.push(rule);
+});
+assert.equal(sidebarPatterns.length,1,'one maintained Sidebar geometry owner');
+const sidebarPattern=sidebarPatterns[0];
+const projectedRegion=layoutNodes.find(n=>n.type==='rule'&&n.selector.includes('.uibms-page-regions.is-layout-flex')&&n.selector.endsWith(':where(:not(aside))'));
+const projectedAside=layoutNodes.find(n=>n.type==='rule'&&n.selector.includes('.uibms-page-regions.is-layout-flex')&&n.selector.endsWith(':where(aside)'));
+assert.ok(projectedRegion&&projectedAside,'native semantic Sidebar geometry projections');
 assert.equal(projectedRegion.nodes.find(n=>n.prop==='flex').value,sidebarPattern.nodes.find(n=>n.selector==='& > *').nodes.find(n=>n.prop==='flex').value);
 assert.equal(projectedAside.nodes.find(n=>n.prop==='flex').value,sidebarPattern.nodes.find(n=>n.selector==='& > :where(:first-child)').nodes.find(n=>n.prop==='flex').value);
