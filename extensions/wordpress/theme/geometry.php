@@ -532,8 +532,8 @@ function uibms_reference_geometry_render_data( $block, $source, $parent ) {
     $name = $block['blockName'] ?? '';
     // The existing source excludes a locally selected shape from a shared
     // concentric corner. Start the same geometry contract at that owner.
-    if ( 'core/group' === $name && isset( $block['attrs']['uibmsContext']['shape'] ) &&
-        isset( uibms_reference_block_context_attributes( $block['attrs']['uibmsContext'] )['data-shape'] ) ) {
+    if ( isset( uibms_reference_block_context_classes()[ $name ] ) &&
+        isset( uibms_reference_block_context_attributes( $block['attrs']['uibmsContext'] ?? null )['data-shape'] ) ) {
         $context = null;
     }
     // Avoid changing parsed-block data for independent ordinary leaf blocks.
@@ -614,7 +614,8 @@ function uibms_reference_geometry_editor() {
         array( 'schema' => uibms_reference_geometry_schema(), 'globals' => uibms_reference_geometry_globals(),
             'colors' => uibms_reference_color_action_context( uibms_reference_color_context() ),
             'nativePreview' => uibms_reference_geometry_native_preview(),
-            'contextProfiles' => uibms_reference_block_context_options() ),
+            'contextProfiles' => uibms_reference_block_context_options(),
+            'contextBlocks' => array_keys( uibms_reference_block_context_classes() ) ),
         JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
     ) . ';', 'before' );
 }
