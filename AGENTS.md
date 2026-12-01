@@ -12,7 +12,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing any framework,
 - Keep outer elevation independent of geometry, focus and material edge lighting (TOK-011). Reuse the contextual `--shadow` token and `data-shadow` profile; do not create per-component shadow scales or make flat panels elevated by default.
 - Prefer CSS to JavaScript for appearance and layout. Optional JS may own dynamic data, accessibility behavior, interaction or genuinely necessary measured geometry.
 - Change maintained source, not generated bundles by hand. Rebuild with the existing packager; keep the manifest synchronized. Reuse the documentation catalogue and Component Showcase instead of copying component implementations.
-- Add meaningful regression tests for new relationships (including density, shape, typography, direction, scoped adoption and narrow containers). Run the repository validation workflow and inspect every job before merging. Distinguish confirmed checks from unverified devices or accessibility claims.
+- Add meaningful regression tests for new relationships (including density, shape, typography, direction, scoped adoption and narrow containers). Follow CI-001: automatic conservative impact selection; inspect selected exact-head jobs and both validation gates before merging. Never waive a selected check, weaken an assertion or use old-head evidence. Unknown/shared/CI changes and manual/scheduled/release validation select the full existing matrix. Distinguish confirmed checks from deliberately unselected checks and unverified devices or accessibility claims.
 
 For detailed engineering contracts and rationale, see [GEO-002](docs/ARCHITECTURE.md#geo-002--mathematically-derived-contextual-geometry).
 

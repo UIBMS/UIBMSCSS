@@ -4,6 +4,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
   release:
     types: [published]
 
@@ -12,17 +14,38 @@ permissions:
 
 concurrency:
   group: validate-uibmscss-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    name: Reproduce distributions and build documentation
+  scope:
+    name: Classify validation impact
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     outputs:
       core: ${{ steps.scope.outputs.core }}
       site_suite: ${{ steps.scope.outputs.site_suite }}
       site_browsers: ${{ steps.scope.outputs.site_browsers }}
+      wordpress: ${{ steps.scope.outputs.wordpress }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify impact selection and gate fixtures
+        run: node --test .github/scripts/ci-scope.test.mjs
+      - name: Select regression suites
+        id: scope
+        run: node .github/scripts/ci-scope.mjs
+
+  build:
+    name: Reproduce distributions and build documentation
+    needs: scope
+    if: needs.scope.outputs.core == 'true' || needs.scope.outputs.site_suite != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       SITE_BASE: /UIBMSCSS/
       SITE_PUBLIC: '1'
@@ -30,53 +53,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 2
-      - name: Select regression suites
-        id: scope
-        shell: bash
-        run: |
-          core=false
-          site_suite=none
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            # Checkout tests the merge commit. Its first parent is the base
-            # for this exact merge. Check both paths of any renamed file.
-            git diff --name-only --no-renames -z HEAD^1 HEAD > "$RUNNER_TEMP/uibms-changes"
-            while IFS= read -r -d '' path; do
-              case "$path" in
-                README.md|LICENSE|AGENTS.md|docs/*.md|website/README.md|website/review/*)
-                  ;;
-                website/public/assets/auth-demo.*|website/public/assets/blog-demo.*|website/public/assets/table-demo.*|website/src/content/auth-demos.mjs|website/src/content/blog-demo.mjs|website/src/content/table-demo.mjs)
-                  if [[ "$site_suite" == none ]]; then site_suite=standalone; fi
-                  ;;
-                website/*)
-                  site_suite=full
-                  ;;
-                *)
-                  core=true
-                  site_suite=full
-                  ;;
-              esac
-            done < "$RUNNER_TEMP/uibms-changes"
-          else
-            core=true
-            site_suite=full
-          fi
-          site_browsers='["chromium"]'
-          if [[ "$site_suite" == full ]]; then site_browsers='["chromium","webkit"]'; fi
-          {
-            echo "core=$core"
-            echo "site_suite=$site_suite"
-            echo "site_browsers=$site_browsers"
-          } >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-${{ runner.arch }}-node22-npm-${{ hashFiles('tools/package.json', 'tools/package-lock.json', 'website/package.json', 'website/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-node22-npm-
       - name: Install distribution tooling
-        if: steps.scope.outputs.core == 'true'
+        if: needs.scope.outputs.core == 'true'
         working-directory: tools
         run: npm install --no-audit --no-fund
       - name: Reproduce committed CSS
-        if: steps.scope.outputs.core == 'true'
+        if: needs.scope.outputs.core == 'true'
         run: |
           npm --prefix tools run build
           # Report readable source-equivalent differences instead of dumping
@@ -107,7 +99,7 @@ jobs:
         working-directory: website
         run: node tools/check-build.mjs
       - name: Preserve generated website for integration checks
-        if: steps.scope.outputs.site_suite != 'none'
+        if: needs.scope.outputs.site_suite != 'none'
         uses: actions/upload-artifact@v4
         with:
           name: validated-website
@@ -118,8 +110,8 @@ jobs:
 
   core:
     name: Core CSS and table regression (${{ matrix.browser }})
-    needs: build
-    if: needs.build.outputs.core == 'true'
+    needs: [scope, build]
+    if: needs.scope.outputs.core == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -130,13 +122,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: ./.github/actions/setup-test-browser
         with:
-          python-version: '3.12'
-      - name: Install test browser
-        run: |
-          python -m pip install playwright
-          python -m playwright install --with-deps ${{ matrix.browser }}
+          browser: ${{ matrix.browser }}
       - name: Core release regression
         run: python tests/release.py --browser ${{ matrix.browser }} --report release-${{ matrix.browser }}.json
       - name: Responsive table regression
@@ -159,8 +147,8 @@ jobs:
 
   site:
     name: Website and dashboard integration (${{ matrix.browser }})
-    needs: build
-    if: needs.build.outputs.site_suite != 'none'
+    needs: [scope, build]
+    if: needs.scope.outputs.site_suite != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -168,7 +156,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: ${{ fromJSON(needs.build.outputs.site_browsers) }}
+        browser: ${{ fromJSON(needs.scope.outputs.site_browsers) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -177,14 +165,31 @@ jobs:
         with:
           name: validated-website
           path: website/dist
-      - uses: actions/setup-python@v5
+      - uses: ./.github/actions/setup-test-browser
         with:
-          python-version: '3.12'
-      - name: Install test browser
-        run: |
-          python -m pip install playwright
-          python -m playwright install --with-deps ${{ matrix.browser }}
+          browser: ${{ matrix.browser }}
       - name: Verify real-origin material, controls and standalone demo
         env:
-          SITE_SUITE: ${{ needs.build.outputs.site_suite }}
+          SITE_SUITE: ${{ needs.scope.outputs.site_suite }}
         run: python website/tests/material-review.py --browser ${{ matrix.browser }} --suite "$SITE_SUITE"
+
+  gate:
+    name: UIBMS core validation gate
+    if: ${{ always() }}
+    needs: [scope, build, core, site]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Enforce selected checks
+        env:
+          CI_CORE: ${{ needs.scope.outputs.core }}
+          CI_WORDPRESS: ${{ needs.scope.outputs.wordpress }}
+          CI_SITE_SUITE: ${{ needs.scope.outputs.site_suite }}
+          CI_RESULTS: ${{ toJSON(needs) }}
+        run: node .github/scripts/ci-scope.mjs gate core
