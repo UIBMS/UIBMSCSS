@@ -91,7 +91,7 @@
     const cache=new Map(), baseline=new Map();
     const prefix='uibms_reference_appearance[';
     let active=null, generation=0, controller=null, saving=false, splitter=null;
-    let previewTimer=0, previewBusy=false, queuedPreview=null, previewSnapshot=null;
+    let previewTimer=0, previewBusy=false, queuedPreview=null, previewSnapshot=null, previewSubmission=null;
     const fields=()=>[...form.querySelectorAll('select[id^="uibms-appearance-"],select[id^="uibms-mode-"]')];
     const changed=()=>fields().filter(e=>baseline.get(e.name)!==e.value);
     const snapshot=()=>JSON.stringify(changed().map(e=>[e.name,e.value]).sort((a,b)=>a[0].localeCompare(b[0])));
@@ -136,8 +136,11 @@
             const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;
             submission.append(input);
         }
-        root.append(submission);
-        try{submission.submit();}finally{submission.remove();}
+        // Keep the native form connected until navigation finishes. Removing
+        // it in the submission task can cancel the browser's targeted POST.
+        root.append(submission);previewSubmission=submission;
+        try{submission.submit();}
+        catch{previewBusy=false;previewSubmission.remove();previewSubmission=null;say(previewStatus,'other');}
     }
     function autoPreview(){
         clearTimeout(previewTimer);
@@ -145,6 +148,7 @@
         previewTimer=setTimeout(()=>requestPreview('draft'),350);
     }
     frame?.addEventListener('load',()=>{
+        previewSubmission?.remove();previewSubmission=null;
         previewBusy=false;previewState();
         if(queuedPreview&&!saving){const next=queuedPreview;queuedPreview=null;requestPreview(next);}
     });
@@ -267,7 +271,7 @@
             const label=field.parentElement.querySelector('label');
             const range=document.createElement('input');
             range.type='range';range.min='0';range.max=match[1]==='border'?'100':'3';
-            range.step=match[1]==='border'?'1':'0.01';range.value=field.value;
+            range.step=match[1]==='border'?'1':'0.01';range.defaultValue=field.value;range.value=field.value;
             range.setAttribute('aria-label',label?.textContent||'');
             range.addEventListener('input',()=>{field.value=range.value;});
             field.addEventListener('input',()=>{if(field.value.trim()!==''&&Number.isFinite(Number(field.value)))range.value=field.value;});
@@ -279,7 +283,7 @@
             color.setAttribute('aria-label',label?.textContent||'');
             // Blank still means inherit base; the picker does not set it
             // until the user actually chooses a color.
-            if(/^#[0-9a-f]{6}$/i.test(field.value))color.value=field.value;
+            if(/^#[0-9a-f]{6}$/i.test(field.value)){color.defaultValue=field.value;color.value=field.value;}
             color.addEventListener('input',()=>{field.value=color.value;});
             field.addEventListener('input',()=>{if(/^#[0-9a-f]{6}$/i.test(field.value))color.value=field.value;});
             field.after(color);
@@ -404,7 +408,7 @@
     form.addEventListener('submit',event=>{
         event.preventDefault();
         const button=event.submitter;
-        if(button?.formTarget===frame?.name)requestPreview(button.value);
+        if(frame&&button&&button.formTarget===frame.name)requestPreview(button.value);
         else save(button);
     });
     form.addEventListener('change',event=>{
@@ -463,5 +467,6 @@
     import(root.dataset.splitModule).then(({mountSplitWorkspace})=>{
         splitter=mountSplitWorkspace(root.querySelector('.uibms-builder-split'),{minStart:260,minEnd:280});
     }).catch(()=>{ /* CSS retains both panes and the native responsive fallback. */ });
-    navigate(root.dataset.panel,{push:false,focus:false});
+    const oldAnchor=location.hash.match(/^#uibms-builder-([a-z-]+)$/)?.[1];
+    navigate(allowed.has(oldAnchor)?oldAnchor:root.dataset.panel,{push:false,focus:false});
 })();

@@ -96,7 +96,14 @@ function uibms_reference_builder_panel( $panel, $stored ) {
                 <p><?php esc_html_e( 'Create and manage reusable appearance definitions. These are saved separately from your unpublished profile selections.', 'uibms-reference' ); ?></p>
                 <?php foreach ( $schema as $key => $profile ) { uibms_reference_render_preset_library( $key, $profile, $record ); } ?>
             <?php else : ?>
-                <p class="description"><?php esc_html_e( 'Choose the inherited baseline. Your real website preview updates without publishing.', 'uibms-reference' ); ?></p>
+                <?php
+                $descriptions = array(
+                    'appearance' => __( 'Set your website’s color scheme, palette, spacing, shape, borders and motion.', 'uibms-reference' ),
+                    'typography' => __( 'Choose the inherited type profile. Customize individual fonts and heading styles in native Global Styles.', 'uibms-reference' ),
+                    'layout' => __( 'Choose the website container. Customize content and wide dimensions in native Global Styles.', 'uibms-reference' ),
+                );
+                ?>
+                <p class="description"><?php echo esc_html( $descriptions[ $panel ] ); ?></p>
                 <?php if ( current_user_can( 'edit_theme_options' ) ) : ?>
                     <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', '/styles', $native ) ); ?>"><?php esc_html_e( 'Edit native Global Styles', 'uibms-reference' ); ?></a></p>
                 <?php endif; ?>
