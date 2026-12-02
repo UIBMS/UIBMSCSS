@@ -1,0 +1,35 @@
+# WP-17 — Performance, security and accessibility audit / OPT-WP-001
+
+Owner-authorized after verified [CI-003 merge](https://github.com/UIBMS/UIBMSCSS/pull/70), main `cf2376e8585be373d38e7bf7981f705a2c5f3b8b`. [CI-003 evidence](../../docs/CI-003.md), [approved specification](HANDOVER.md), [traceability baseline](WP-00-BASELINE.md), [acceptance](ACCEPTANCE.md). GEO-002, CLS-004, TOK-005, TOK-011, native-first ownership, optional adapter and independent core distributions remain binding. No release, new feature system, slug/version change, Liquid Silicone or Animation Studio changes.
+
+## Source audit and targeted closure
+
+The audit reviewed the maintained theme PHP entry, appearance/preset/transfer boundaries, native catalogue modules, color projection and recursive geometry adapters. The unified administration workspace renders all of its native catalogues in a single request. Before this change the unfiltered native template list was requested five times (header, footer, page, archive, single), header and footer catalogues were each requested twice (their own view and starter library), individual factory post-card template lookups were repeated, each template was parsed twice for header/footer assignment, and the full pattern registry was read four times. These counts describe the source calls, not database query counts or measured wall-clock speed.
+
+| Finding | WP-17 correction / boundary |
+| --- | --- |
+| Repeated discovery and parsing in one native administration render | One explicit page-local catalogue: one unfiltered native template query, the two distinct area queries and one native post-type-filtered query. Parse each current-theme template once. One registered pattern enumeration. No persistent or global cache, no content rendering, no second assignment store. Retain native post-type semantics and theme ownership. |
+| Post card catalogue hardcodes factory IDs | Use the actual registered card category and the same native archive hierarchy as the archive workspace, including saved hierarchy-specific templates. Native user patterns still belong to the native manager. Factory pattern dependencies and coordinated starter suggestions remain intentional. |
+| Nine obsolete Site Editor `path` query links | Use native WordPress 6.9 `p` routes, as already verified in WP-12/14. Keep direct native template editing links and permission checks. |
+| Repeated profile-record normalization | Separate pure validation from internal already-canonical projection. Reuse an identical filtered raw render input within the current request only, after reading the actual option and executing its preview filter. A changed input is revalidated; invalid input fails to safe defaults. Explicit CSS-export records also normalize before projection. Native writes and strict import validation remain unchanged. |
+| Preset limit repeated at read/write/UI | One maintained limit (eight per supported axis). No change to format, IDs, values or ordering. |
+| PHP/JS geometry input translation | Required for real native rendered content versus live Gutenberg drafts. Existing pure shared fixtures and CSS-owned formulas remain; do not remove the editor bridge or add JS geometry. Further consolidation requires evidence that normalization, local/global/zero/reset and actual editor/frontend parity are preserved. |
+| Native color/geometry projection | Keep strict allowed circular lengths, color grammar, native precedence and HTML tag processor. Unsupported custom CSS/geometry remains native. Do not blanket-override native styling or duplicate CSS mathematics. |
+| Asset isolation | Existing core, adapter and layout enqueues remain separate from builder-only admin assets and editor-only script. Existing request-local schema reads, core Global Styles cache invalidation and no default remote fonts/telemetry retained. No unmeasured frontend speedup claim. |
+| Transfer / preview security | Existing capabilities, nonce, POST, bounded upload/decode, canonical review, stale revision, no-store preview and native content preservation remain. Optimistic history is not a transaction; third-party caches/plugins and concurrency remain separate limitations. No arbitrary CSS input or external file fetch. |
+| Accessibility | Preserve native landmarks, keyboard operability, focus, reduced motion and responsive controls. Correct dead-end links and preserve accessible link names. Automated contrast checks are not WCAG conformance. Manual visual, device and AT checks remain release-blocking unless separately resolved. |
+
+## Validation and release gap register
+
+Run the mandatory full WordPress tier because shared PHP changed. Package tests must include the instrumented catalogue query/parse counts, current-theme filtering and ordering, native post-type query, fresh snapshot, changed preview/live/damaged record and strict CSS projection. Installed regression verifies all nine corrected routes; installed archive/card test proves a newly created native hierarchy-specific template appears in both catalogues with the same actual native link. Preserve prior checks, installed cross-engine feature/adapter/section/hierarchy proofs, full Chromium regression and ZIP lifecycle, reproducible package and both exact-head gates. CI-003 selection remains unchanged.
+
+The 245-item baseline matrix is historical; each prior WP batch contract and evidence is needed for final traceability. The ten phase areas have merged implementation, not 245 verified requirements. Specific remaining work for WP-18 and release decisions:
+- P1/P2: native owner/cascade boundaries, real zoom, actual Safari, physical narrow devices, arbitrary authored fonts and colors.
+- P3/P4/P5: actual user-operated native template/part replacement UI, touch/drawer/AT, user color contrast, deeper navigation and arbitrary native assignments.
+- P6/P7: curated featured query orchestration without duplicate/omitted results and optional editorial tools remain documented partial/deferred scope; related preview result context differs from singular frontend.
+- P8: 106-record catalogue is not exhaustive visual or third-party coverage; native theme-switch preservation of every contextual fixture remains unqualified.
+- P9: visual design review of all 49 sections, 12 pages and six starter families, comprehensive native synced content overrides/import/export, no automatic demo import.
+- P10: native cross-site style-only interoperability, native export/restore, concurrent writer limitations, private cache integration, real assistive technology and device review.
+- Final release: actual ZIP/private acceptance, stable production identity and non-destructive slug migration, supported version matrix, secure distribution and update/rollback instructions. Public promotion remains separately authorized.
+
+Manual screen readers, real Safari, mobile touch, OS/browser zoom, independent contrast/a11y audit and visual acceptance cannot be performed by the available GitHub connector. Preserve explicit evidence gaps rather than certify AAA or claim complete requirement coverage. Candidate validation pending.

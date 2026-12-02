@@ -48,7 +48,11 @@ function uibms_reference_appearance_record( $raw, $schema ) {
 }
 
 function uibms_reference_appearance_resolve( $raw, $schema ) {
-    $record = uibms_reference_appearance_record( $raw, $schema ) ?? array();
+    return uibms_reference_appearance_values_from_record( uibms_reference_appearance_record( $raw, $schema ) ?? array(), $schema );
+}
+
+/** Internal projection of an already normalized record; never a write validator. */
+function uibms_reference_appearance_values_from_record( $record, $schema ) {
     $values = array();
     foreach ( $schema as $key => $profile ) {
         $value = $record[ $key ] ?? null;
@@ -107,7 +111,7 @@ function uibms_reference_appearance_update( $input, $stored, $schema ) {
         if ( ! is_array( $modes ) || array_diff( array_keys( $modes ), array_keys( $schema ) ) ) {
             return null;
         }
-        $current = uibms_reference_appearance_resolve( $record, $schema );
+        $current = uibms_reference_appearance_values_from_record( $record, $schema );
         foreach ( $schema as $key => $profile ) {
             $mode = $modes[ $key ] ?? 'keep';
             if ( ! in_array( $mode, array( 'keep', 'inherit', 'automatic', 'custom' ), true ) ) {
@@ -171,11 +175,18 @@ function uibms_reference_render_record() {
     // Only the rendering projection may be overridden by an authorized
     // preview request. The actual option and its write boundary stay live.
     $render_record = apply_filters( 'uibms_reference_render_appearance_record', $stored );
-    return uibms_reference_appearance_record( $render_record, uibms_reference_appearance_schema() ) ?? array();
+    // Reuse only an identical request-local input. Still read the native
+    // option and run the preview filter on every call; never cache live state
+    // across a write, changed filter result, or another request.
+    static $last = array();
+    if ( ! isset( $last['record'] ) || $last['input'] !== $render_record ) {
+        $last = array( 'input' => $render_record, 'record' => uibms_reference_appearance_record( $render_record, uibms_reference_appearance_schema() ) ?? array() );
+    }
+    return $last['record'];
 }
 
 function uibms_reference_appearance_values() {
-    return uibms_reference_appearance_resolve( uibms_reference_render_record(), uibms_reference_appearance_schema() );
+    return uibms_reference_appearance_values_from_record( uibms_reference_render_record(), uibms_reference_appearance_schema() );
 }
 
 /** Only trusted generated rules and validated allowlisted token values. */
@@ -184,8 +195,8 @@ function uibms_reference_appearance_css( $editor, $record = null ) {
     $css = '';
     // A transfer supplies its already validated saved record; ordinary
     // rendering keeps the existing authorized request-local preview.
-    $record = $record ?? uibms_reference_render_record();
-    foreach ( uibms_reference_appearance_resolve( $record, $schema ) as $key => $value ) {
+    $record = null === $record ? uibms_reference_render_record() : ( uibms_reference_appearance_record( $record, $schema ) ?? array() );
+    foreach ( uibms_reference_appearance_values_from_record( $record, $schema ) as $key => $value ) {
         $definition = $record['_presets'][ $key ][ $value ] ?? null;
         if ( $definition ) {
             // Append to the maintained factory profile, retaining ordinary
@@ -356,13 +367,12 @@ function uibms_reference_render_appearance() {
     $stored = get_option( 'uibms_reference_appearance', array() );
     $schema = uibms_reference_appearance_schema();
     $record = uibms_reference_appearance_record( $stored, $schema );
-    $values = uibms_reference_appearance_resolve( $stored, $schema );
+    $values = uibms_reference_appearance_values_from_record( $record ?? array(), $schema );
     $groups = array(
         'appearance' => array( 'label' => __( 'Appearance', 'uibms-reference' ), 'keys' => array( 'theme', 'palette', 'density', 'shape', 'border', 'shadow', 'effects' ) ),
         'typography' => array( 'label' => __( 'Typography', 'uibms-reference' ), 'keys' => array( 'typography' ) ),
         'layout' => array( 'label' => __( 'Layout', 'uibms-reference' ), 'keys' => array( 'site-layout' ) ),
     );
-    // These are actual native destinations, not yet independent builders.
     // Keep unsaved profile form fields in this tab when editing native data.
     $native = array(
         __( 'Navigation', 'uibms-reference' ) => '/navigation',
@@ -373,6 +383,7 @@ function uibms_reference_render_appearance() {
     );
     $site_editor = admin_url( 'site-editor.php' );
     $can_native = current_user_can( 'edit_theme_options' );
+    $catalogue = $can_native ? uibms_reference_builder_catalogue() : array();
     $can_preview = uibms_reference_builder_same_origin( home_url( '/' ), admin_url( 'themes.php' ) );
     $preview_url = add_query_arg( 'uibms_builder_preview', '1', home_url( '/' ) );
     ?>
@@ -455,15 +466,15 @@ function uibms_reference_render_appearance() {
                         <button type="submit" class="button" name="uibms_reference_appearance[reset]" value="1"><?php esc_html_e( 'Restore defaults', 'uibms-reference' ); ?></button>
                     </form>
                 <?php endif; ?>
-                <?php uibms_reference_render_header_builder(); ?>
-                <?php uibms_reference_render_footer_builder(); ?>
-                <?php uibms_reference_render_template_builder(); ?>
-                <?php uibms_reference_render_post_card_builder(); ?>
-                <?php uibms_reference_render_archive_builder(); ?>
-                <?php uibms_reference_render_single_post_builder(); ?>
+                <?php uibms_reference_render_header_builder( $catalogue ); ?>
+                <?php uibms_reference_render_footer_builder( $catalogue ); ?>
+                <?php uibms_reference_render_template_builder( $catalogue ); ?>
+                <?php uibms_reference_render_post_card_builder( $catalogue ); ?>
+                <?php uibms_reference_render_archive_builder( $catalogue ); ?>
+                <?php uibms_reference_render_single_post_builder( $catalogue ); ?>
                 <?php uibms_reference_render_block_builder(); ?>
-                <?php uibms_reference_render_section_library(); ?>
-                <?php uibms_reference_render_page_library(); ?>
+                <?php uibms_reference_render_section_library( $catalogue ); ?>
+                <?php uibms_reference_render_page_library( $catalogue ); ?>
                 <?php uibms_reference_render_configuration_transfer(); ?>
                 <section id="uibms-builder-system" aria-labelledby="uibms-builder-system-title">
                     <h2 id="uibms-builder-system-title"><?php esc_html_e( 'System', 'uibms-reference' ); ?></h2>

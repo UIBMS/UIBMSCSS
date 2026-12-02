@@ -232,3 +232,85 @@ config_same( strpos( $css, '--radius:0px;' ) !== false, true, 'explicit zero CSS
 config_same( strpos( $css, uibms_reference_appearance_css( false, $transfer ) ) !== false, true, 'same compiled projection' );
 config_same( strpos( $css, 'body{display:none' ) === false, true, 'only validated CSS values' );
 echo "WP-16 canonical transfer, strict rejection, bounded history and shared CSS projection passed (PHP).\n";
+
+// WP-17: keep validated projection equivalent and request-local. A preview
+// filter must always run; a changed option or filter result cannot reuse
+// the previous normalized record.
+$render_option = $transfer;
+$render_override = null;
+$render_filter_calls = 0;
+function get_option( $key, $default = array() ) {
+    global $render_option;
+    return 'uibms_reference_appearance' === $key ? $render_option : $default;
+}
+function apply_filters( $key, $value ) {
+    global $render_override, $render_filter_calls;
+    ++$render_filter_calls;
+    return $render_override ?? $value;
+}
+config_same( uibms_reference_render_record(), $transfer, 'WP-17 live record' );
+config_same( uibms_reference_render_record(), $transfer, 'WP-17 repeated live record' );
+$render_override = array('_version'=>1,'density'=>'spacious');
+config_same( uibms_reference_appearance_values()['density'], 'spacious', 'WP-17 changed draft projection' );
+$render_override = array('_version'=>99);
+config_same( uibms_reference_appearance_values(), $defaults, 'WP-17 invalid draft defaults' );
+$render_override = null;
+$render_option = array('_version'=>1,'density'=>'compact');
+config_same( uibms_reference_appearance_values()['density'], 'compact', 'WP-17 live option change after draft' );
+config_same( $render_filter_calls, 5, 'WP-17 render filter always runs' );
+config_same( uibms_reference_appearance_values_from_record( $transfer, $schema ), uibms_reference_appearance_resolve( $transfer, $schema ), 'WP-17 canonical projection equivalence' );
+config_same( uibms_reference_appearance_css( false, $unsafe['appearance'] ), uibms_reference_appearance_css( false, $empty ), 'WP-17 invalid explicit record cannot project untrusted CSS' );
+
+// Instrument the native catalogue boundary with distinct fixture records.
+// These are call-count fixtures, not a substitute for installed WP tests.
+function get_stylesheet() { return 'uibms-reference'; }
+$catalogue_calls = array();
+$catalogue_parses = 0;
+$pattern_reads = 0;
+$fixture_templates = array(
+    (object) array('slug'=>'page','theme'=>'uibms-reference','content'=>'page raw','title'=>'Page'),
+    (object) array('slug'=>'archive-custom','theme'=>'uibms-reference','content'=>'archive raw','title'=>'Archive'),
+    (object) array('slug'=>'foreign','theme'=>'other','content'=>'foreign raw','title'=>'Foreign'),
+);
+function get_block_templates( $query, $type ) {
+    global $catalogue_calls, $fixture_templates;
+    $catalogue_calls[] = array( $query, $type );
+    if ( 'wp_template_part' === $type ) {
+        $area = $query['area'];
+        return array(
+            (object) array('slug'=>$area.'-alternate','area'=>$area,'theme'=>'uibms-reference','title'=>'Alternate'),
+            (object) array('slug'=>$area,'area'=>$area,'theme'=>'uibms-reference','title'=>'Classic'),
+            (object) array('slug'=>'foreign','area'=>$area,'theme'=>'other','title'=>'Foreign'),
+        );
+    }
+    if ( isset( $query['post_type'] ) ) {
+        return array( (object) array('slug'=>'custom-post','theme'=>'uibms-reference','title'=>'Post') );
+    }
+    return $fixture_templates;
+}
+function parse_blocks( $content ) {
+    global $catalogue_parses;
+    ++$catalogue_parses;
+    return array( $content );
+}
+class WP_Block_Patterns_Registry {
+    public static function get_instance() { return new self(); }
+    public function get_all_registered() {
+        global $pattern_reads;
+        ++$pattern_reads;
+        return array( array('name'=>'uibms-reference/post-card-classic','categories'=>array('uibms-post-cards')) );
+    }
+}
+require __DIR__ . '/../extensions/wordpress/theme/templates.php';
+$catalogue = uibms_reference_builder_catalogue();
+config_same( array_keys( $catalogue['templates'] ), array('page','archive-custom'), 'WP-17 native template scope' );
+config_same( $catalogue['blocks'], array('page'=>array('page raw'),'archive-custom'=>array('archive raw')), 'WP-17 shared parsed references' );
+config_same( array_keys( $catalogue['parts']['header'] ), array('header','header-alternate'), 'WP-17 native header ordering' );
+config_same( array_keys( $catalogue['parts']['footer'] ), array('footer','footer-alternate'), 'WP-17 native footer ordering' );
+config_same( array_keys( $catalogue['post_templates'] ), array('custom-post'), 'WP-17 retain native post-type query' );
+config_same( $catalogue_calls, array(array(array(),'wp_template'),array(array('area'=>'header'),'wp_template_part'),array(array('area'=>'footer'),'wp_template_part'),array(array('post_type'=>'post'),'wp_template')), 'WP-17 four distinct native template reads' );
+config_same( $catalogue_parses, 2, 'WP-17 one parse per current-theme template' );
+config_same( $pattern_reads, 1, 'WP-17 one pattern registry read' );
+$fixture_templates[0] = (object) array('slug'=>'page','theme'=>'uibms-reference','content'=>'changed raw','title'=>'Page');
+config_same( uibms_reference_builder_catalogue()['blocks']['page'], array('changed raw'), 'WP-17 fresh snapshot on new render' );
+echo "WP-17 shared catalogue reads, native scope, fresh snapshot and validated appearance projection passed (PHP).\n";
