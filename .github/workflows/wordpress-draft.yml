@@ -332,6 +332,11 @@ jobs:
         env:
           WP_TEST_BROWSER: ${{ matrix.browser }}
         run: python tests/wordpress-geometry-hierarchy.py
+      - name: WP-18 native pattern overrides and Site Editor export
+        if: needs.scope.outputs.wordpress_suite == 'full'
+        env:
+          WP_TEST_BROWSER: ${{ matrix.browser }}
+        run: python tests/wordpress-integration.py
       - name: Fetch validated Batch 16 baseline for upgrade and rollback
         if: matrix.full && needs.scope.outputs.wordpress_lifecycle == 'true'
         uses: actions/checkout@v4
@@ -362,6 +367,7 @@ jobs:
           path: |
             wordpress-reference-*.png
             wordpress-candidate-evidence*.json
+            wordpress-integration-evidence.json
             ${{ runner.temp }}/wordpress-http.log
           if-no-files-found: warn
 
