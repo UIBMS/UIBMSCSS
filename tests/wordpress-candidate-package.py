@@ -30,6 +30,12 @@ with zipfile.ZipFile(archive) as z:
     assert z.testzip() is None
     names=[n for n in z.namelist() if not n.endswith("/")]
     assert len(names)==len(set(names))
+    # WP-19: deterministic archive metadata and no directory/symlink entries.
+    assert z.namelist()==names==sorted(names) and not z.comment
+    for info in z.infolist():
+        assert info.date_time==(1980,1,1,0,0,0) and info.create_system==3
+        assert info.external_attr==0o100644<<16 and info.compress_type==zipfile.ZIP_DEFLATED
+        assert not info.extra and not info.comment
     assert all(n.startswith("uibms-reference/") and ".." not in pathlib.PurePosixPath(n).parts for n in names)
     actual={n.removeprefix("uibms-reference/") for n in names}
     assert required==actual,(required-actual,actual-required)

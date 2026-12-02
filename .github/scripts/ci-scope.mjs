@@ -31,7 +31,7 @@ function fullScope(){return {core:true,site_suite:"full",wordpress:true,wordpres
 export function classify(paths,event="pull_request"){
   // An explicit integration milestone is a full qualification request,
   // even when the candidate product itself is unchanged.
-  if(event!=="pull_request"||!paths.length||paths.includes("extensions/wordpress/WP-18-INTEGRATION.md"))return fullScope();
+  if(event!=="pull_request"||!paths.length||paths.some(p=>p==="extensions/wordpress/WP-18-INTEGRATION.md"||p==="extensions/wordpress/WP-19-RELEASE-CANDIDATE.md"))return fullScope();
   const r={core:false,site_suite:"none",wordpress:false,wordpress_suite:"none",...emptyPlan()};
   const features=new Set(),regressions=new Set();
   for(const p of paths){

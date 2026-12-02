@@ -360,3 +360,13 @@ test("WP-18 integration milestone requires the complete exact-candidate plan",()
   assert.throws(()=>gate(serializeScope(full),{scope:"success",build:"skipped",core:"skipped",site:"skipped"},"core"));
   assert.throws(()=>gate(serializeScope(full),{scope:"success",package:"success",wordpress:"success","reference-theme":"skipped"},"wordpress"));
 });
+
+test("WP-19 candidate preparation requires comprehensive validation even for documentation alone",()=>{
+  const milestone="extensions/wordpress/WP-19-RELEASE-CANDIDATE.md";
+  const full=classify([]);
+  assert.deepEqual(classify([milestone]),full);
+  assert.deepEqual(classify(["README.md","tests/wordpress_footer.py",milestone]),full);
+  assert.deepEqual(classify(["tools/wordpress-package.py"]),full);
+  assert.throws(()=>gate(serializeScope(full),{scope:"success",build:"success",core:"success",site:"skipped"},"core"));
+  assert.throws(()=>gate(serializeScope(full),{scope:"success",package:"failure",wordpress:"success","reference-theme":"success"},"wordpress"));
+});

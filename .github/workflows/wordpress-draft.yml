@@ -90,8 +90,9 @@ jobs:
           php tests/wordpress-colors.php
           php tests/wordpress-geometry.php
           node --check extensions/wordpress/generated/uibms-reference/geometry-editor.js
+          python tests/wordpress-package.py
+          python tools/wordpress-package.py extensions/wordpress/generated/uibms-reference extensions/wordpress/generated/uibms-reference.zip
           cd extensions/wordpress/generated
-          zip -X -qr uibms-reference.zip uibms-reference
           python "$GITHUB_WORKSPACE/tests/wordpress-candidate-package.py" uibms-reference.zip
           sha256sum uibms-reference.zip
       - name: Record source and generated file identity
@@ -105,6 +106,9 @@ jobs:
           npm --prefix tools run build:wordpress
           (cd extensions/wordpress/generated/uibms-reference && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/rebuild-hashes.txt"
           diff -u wordpress-candidate-file-hashes.txt "$RUNNER_TEMP/rebuild-hashes.txt"
+          python tools/wordpress-package.py extensions/wordpress/generated/uibms-reference "$RUNNER_TEMP/rebuilt-uibms-reference.zip"
+          cmp extensions/wordpress/generated/uibms-reference.zip "$RUNNER_TEMP/rebuilt-uibms-reference.zip"
+          echo "PASS independently rebuilt WordPress ZIP byte identity"
           git diff --exit-code --stat -- dist/
           test -z "$(git status --porcelain --untracked-files=all -- dist/)"
       - name: Verify and record exact shared build
@@ -113,6 +117,22 @@ jobs:
           cp wordpress-candidate-file-hashes.txt extensions/wordpress/generated/
           cd extensions/wordpress/generated
           git rev-parse HEAD > build-commit.txt
+          test "$(cat build-commit.txt)" = "$GITHUB_SHA"
+          sha256sum uibms-reference.zip > uibms-reference.zip.sha256
+          sha256sum -c uibms-reference.zip.sha256
+          {
+            echo "status=experimental-build-not-release-approval"
+            echo "pr_head=${{ github.event.pull_request.head.sha || github.sha }}"
+            echo "integration_commit=$(cat build-commit.txt)"
+            echo "source_tree=$(git rev-parse 'HEAD^{tree}')"
+            echo "workflow_run=$GITHUB_RUN_ID"
+            echo "workflow_attempt=$GITHUB_RUN_ATTEMPT"
+            echo "node=$(node --version)"
+            echo "php=$(php -r 'echo PHP_VERSION;')"
+            python -c 'import sys,zlib; print("python="+sys.version.split()[0]); print("zlib="+zlib.ZLIB_RUNTIME_VERSION)'
+            cat uibms-reference.zip.sha256
+          } > candidate-build.txt
+          cat candidate-build.txt
           find . -type f ! -name artifact-sha256.txt -print0 | sort -z | xargs -0 sha256sum > artifact-sha256.txt
           sha256sum -c artifact-sha256.txt
       - name: Preserve shared verified WordPress build
@@ -128,7 +148,9 @@ jobs:
           name: uibms-reference-0.0.4-chromium-php8.3
           path: |
             extensions/wordpress/generated/uibms-reference.zip
-            wordpress-candidate-file-hashes.txt
+            extensions/wordpress/generated/uibms-reference.zip.sha256
+            extensions/wordpress/generated/candidate-build.txt
+            extensions/wordpress/generated/wordpress-candidate-file-hashes.txt
           if-no-files-found: error
           retention-days: 7
 
