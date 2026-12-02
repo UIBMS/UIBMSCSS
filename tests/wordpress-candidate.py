@@ -15,6 +15,7 @@ from wordpress_block_configuration import verify_block_configuration
 from wordpress_native_extensions import verify_native_extensions
 from wordpress_section_library import verify_section_library
 from wordpress_page_library import verify_page_library
+from wordpress_configuration_transfer import verify_configuration_transfer
 
 base=os.environ["WP_BASE"]
 post=int(os.environ["WP_TEST_PAGE"])
@@ -266,6 +267,8 @@ with sync_playwright() as p:
         evidence["checks"].append("WP-14 49 native sections, 19 categories, local media, native query and details, responsive inherited geometry, editor and independent patterns")
         verify_page_library(editor,front,base,post,engine)
         evidence["checks"].append("WP-15 12 native page compositions, six coordinated starters, real page title and anchors, responsive frontend, actual editor insertion/edit/save, optional blank page and independent content")
+        verify_configuration_transfer(editor,front,base,post,engine)
+        evidence["checks"].append("WP-16 versioned native supplementary transfer, review, authorization/conflicts, retained history, generated CSS, granular resets and independent native records")
         evidence["limitations"]+=["No real-device, screen reader or human accessibility certification.",
             "Selected resting contrast and controls only; custom author palettes and all states not certified.",
             "Full suite and lifecycle run only in Chromium/PHP 8.3. Browser viewport and root font emulation are not OS/browser zoom."]

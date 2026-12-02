@@ -557,3 +557,19 @@ assert.ok(read('functions.php').includes("'/page-library.php'"));
 assert.ok(pageLibrary.includes('WP_Block_Patterns_Registry::get_instance()')&&pageLibrary.includes('WP_HTML_Tag_Processor'));
 assert.ok(!/wp_insert_post|update_option|wp_update_post|register_block_type\(|wp_enqueue_script|wp_enqueue_style|template_include|after_switch_theme/.test(pageLibrary));
 console.log('Native page recipes, starter family and non-mutating composition boundaries passed.');
+
+
+/* WP-16: transfer only the supplementary option. Native records, CSS
+   generation and explicit review stay in their established owners. */
+const transferSource=read('configuration-transfer.php');
+assert.ok(read('functions.php').includes("'/configuration-transfer.php'"));
+assert.ok(transferSource.includes('uibms_reference_appearance_update( $raw, array(), $schema )'));
+assert.ok(transferSource.includes('uibms_reference_appearance_css( false, $record )'));
+assert.ok(transferSource.includes('uibms_reference_transfer_review_action')&&transferSource.includes('hash_equals('));
+assert.ok(transferSource.includes('current_user_can( \'manage_options\' )')&&transferSource.includes('wp_verify_nonce('));
+assert.ok(transferSource.includes('array_slice( $entries, 0, 10 )'));
+assert.ok(transferSource.includes("update_option( 'uibms_reference_appearance_history', $next, false )"));
+assert.ok(!/wp_insert_post|wp_update_post|wp_delete_post|wp_remote_|wp_enqueue_script|wp_enqueue_style|wp_handle_upload|file_put_contents|\$wpdb/.test(transferSource));
+const transferUpdates=[...transferSource.matchAll(/update_option\(\s*'([^']+)'/g)].map(x=>x[1]).sort();
+assert.deepEqual(transferUpdates,['uibms_reference_appearance','uibms_reference_appearance_history']);
+console.log('Versioned transfer, bounded previous records, reviewed write and shared CSS ownership passed.');
