@@ -6,12 +6,12 @@ import zipfile
 
 archive=pathlib.Path(sys.argv[1])
 root=archive.parent/"uibms-reference"
-required={"style.css","functions.php","appearance.php","appearance.json","colors.php","colors.json",
+required={"style.css","functions.php","appearance.php","builder.php","appearance.json","colors.php","colors.json",
     "geometry.php","geometry-editor.js","geometry.json","theme.json","LICENSE","sections.php","presets.php","headers.php","footers.php","templates.php","post-cards.php","archives.php","single-posts.php","blocks.php","block-catalogue.json","section-library.php","page-library.php","configuration-transfer.php",
     "assets/patterns/study-arch.svg","assets/patterns/study-orbit.svg","assets/patterns/study-horizon.svg","assets/patterns/study-grid.svg",
     "patterns/single-post-heading.php","patterns/single-post-discussion.php","templates/uibms-post-text.html",
     "patterns/post-card-classic.php","patterns/post-card-compact.php",
-    "assets/css/uibms-builder.css","assets/js/uibms-builder.js",
+    "assets/css/uibms-builder.css","assets/js/uibms-builder.js","assets/css/split-workspace.css","assets/js/split-workspace.mjs",
     "templates/index.html","templates/page.html","templates/single.html","templates/uibms-sections.html","templates/uibms-canvas.html","parts/header.html","parts/footer.html",
     "parts/header-centered.html","parts/header-split.html","parts/header-multilevel.html","parts/header-vertical.html","parts/header-minimal.html","parts/footer-centered.html","parts/footer-columns.html",
     "templates/uibms-full-width.html","templates/uibms-sidebar-start.html","templates/uibms-sidebar-end.html","templates/uibms-sidebar-dual.html",
