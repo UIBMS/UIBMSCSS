@@ -156,3 +156,20 @@
     box-sizing: border-box;
     max-inline-size: 100%;
 }
+
+/* WP-16: keep native form controls and review tables inside the owning
+   administration column. The website preview retains its own scrollport. */
+#uibms-theme-builder #uibms-builder-transfers :is(input[type="file"], select, textarea, .button) {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+#uibms-theme-builder #uibms-builder-transfers .button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+#uibms-theme-builder #uibms-transfer-review table {
+    inline-size: 100%;
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+}

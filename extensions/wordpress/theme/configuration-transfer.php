@@ -363,7 +363,8 @@ function uibms_reference_render_configuration_transfer() {
                     <textarea name="uibms_transfer_payload" hidden><?php echo esc_textarea( $review['payload'] ); ?></textarea>
                     <?php wp_nonce_field( uibms_reference_transfer_review_action( $review['revision'], $review['payload'] ), 'uibms_apply_nonce', false ); ?>
                     <p class="uibms-builder-actions"><button id="uibms-transfer-apply" type="submit" class="button button-primary"><?php esc_html_e( 'Publish reviewed configuration', 'uibms-reference' ); ?></button>
-                    <a class="button" href="<?php echo esc_url( uibms_reference_transfer_url() . '#uibms-builder-transfers' ); ?>"><?php esc_html_e( 'Cancel review', 'uibms-reference' ); ?></a></p>
+                    <?php // A distinct query guarantees navigation away from the review POST, even when its fragment already matches. ?>
+                    <a class="button" href="<?php echo esc_url( add_query_arg( 'uibms-transfer', 'cancelled', uibms_reference_transfer_url() ) . '#uibms-builder-transfers' ); ?>"><?php esc_html_e( 'Cancel review', 'uibms-reference' ); ?></a></p>
                 </form>
             </div>
         <?php endif; ?>

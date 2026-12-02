@@ -152,8 +152,28 @@ def verify_configuration_transfer(editor,front,base,post,engine):
         # Review pasted valid JSON, cancel without mutation, and verify
         # native content, template parts, styles and Reading settings.
         review(initial)
-        editor.locator("#uibms-transfer-confirm a").click()
+        # Keep the actual review, upload and history controls inside the
+        # owning column at narrow widths; do not hide document overflow.
+        try:
+            editor.set_viewport_size({"width":390,"height":844})
+            editor.locator('#uibms-transfer-json').scroll_into_view_if_needed()
+            layout=editor.evaluate("""()=>{
+                const root=document.documentElement,section=document.querySelector('#uibms-builder-transfers');
+                const bounds=section.getBoundingClientRect();
+                const controls=[...section.querySelectorAll('input[type=file],select,textarea:not([hidden]),.button,table')].filter(e=>e.getClientRects().length);
+                return {width:root.clientWidth,scroll:root.scrollWidth,overflow:controls.filter(e=>{
+                    const r=e.getBoundingClientRect();return r.left<bounds.left-2||r.right>bounds.right+2;
+                }).map(e=>({tag:e.tagName,id:e.id,width:e.getBoundingClientRect().width}))};
+            }""")
+            assert layout["scroll"]<=layout["width"]+2 and not layout["overflow"],layout
+        finally:
+            editor.set_viewport_size({"width":1280,"height":900})
+        # The cancel action must actually leave the POST result via GET,
+        # not merely navigate to the already active fragment.
+        with editor.expect_request(lambda request: request.method=="GET" and "uibms-transfer=cancelled" in request.url and request.is_navigation_request()):
+            editor.locator("#uibms-transfer-confirm a").click()
         expect(editor.locator("#uibms-transfer-review")).to_have_count(0)
+        expect(editor.locator("#uibms-transfer-confirm")).to_have_count(0)
         assert raw_state()==saved and bundle()==target
         review(initial)
         publish()

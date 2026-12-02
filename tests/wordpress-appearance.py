@@ -265,7 +265,14 @@ with sync_playwright() as p:
         page.screenshot(path="wordpress-reference-builder-desktop.png",full_page=True)
         page.set_viewport_size({"width":390,"height":844})
         page.locator('input[name="uibms-builder-device"][value="phone"]').check()
-        assert page.evaluate("()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2"),"builder overflow"
+        assert page.evaluate("()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2"),page.evaluate("""()=>{
+            const root=document.documentElement;
+            return {message:'builder overflow',width:root.clientWidth,scroll:root.scrollWidth,
+                elements:[...document.querySelectorAll('#uibms-theme-builder *')].filter(e=>{
+                    if(e.closest('.uibms-builder-viewport'))return false;
+                    const r=e.getBoundingClientRect();return r.width>0&&r.right>root.clientWidth+2;
+                }).slice(0,20).map(e=>({tag:e.tagName,id:e.id,width:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right}))};
+        }""")
         page.screenshot(path="wordpress-reference-builder-phone.png",full_page=True)
         page.set_viewport_size({"width":1280,"height":900})
         page.locator("button[name='uibms_reference_appearance[reset]']").click()
