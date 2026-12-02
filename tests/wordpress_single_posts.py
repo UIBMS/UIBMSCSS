@@ -163,7 +163,7 @@ def verify_single_posts(editor,front,base,post,engine):
         reopen()
         assert api(template_path+"?context=edit")["content"]["raw"]==modified
         assert api("/wp/v2/templates/"+THEME+"//single?context=edit")["content"]["raw"]==factory
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-panel=single-posts")
         expect(editor.locator("#uibms-builder-single-posts")).to_be_visible()
         for name in names:
             expect(editor.locator('[data-uibms-single-pattern="'+THEME+'/single-post-'+name+'"]')).to_have_count(1)

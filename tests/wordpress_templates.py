@@ -119,7 +119,7 @@ def verify_templates(editor,front,base,post,engine):
         api(page_path(target),"POST",{"template":custom["slug"]})
         load(target)
         expect(front.locator("main h1")).to_have_text("Page template proof")
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-panel=templates")
         expect(editor.locator("#uibms-builder-templates")).to_be_visible()
         for slug in ("page",*LAYOUTS[1:],"home","archive","search","404",custom["slug"]):
             link=editor.locator('a[data-uibms-page-template="'+slug+'"]')

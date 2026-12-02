@@ -23,7 +23,7 @@ def verify_header(editor,front,base,post,engine):
     edit=f"{base}/wp-admin/post.php?post={post}&action=edit"
     template_path="/wp/v2/templates/"+theme+"//page"
     header_path="/wp/v2/template-parts/"
-    appearance=base+"/wp-admin/themes.php?page=uibms-reference-appearance"
+    appearance=base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-panel=header"
     def ready():
         editor.wait_for_function("()=>!!window.wp?.apiFetch&&!!wp?.blocks?.getBlockType('core/template-part')",timeout=90000)
     def api(path,method="GET",data=None):

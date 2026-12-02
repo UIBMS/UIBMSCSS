@@ -204,7 +204,7 @@ def verify_archives(editor,front,base,post,engine):
         reopen()
         assert api(template_path+"?context=edit")["content"]["raw"]==saved
         assert api("/wp/v2/templates/"+THEME+"//archive?context=edit")["content"]["raw"]==original_archive
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-panel=archives")
         expect(editor.locator("#uibms-builder-archives")).to_be_visible()
         for name in variants:
             expect(editor.locator('[data-uibms-archive-pattern="'+PREFIX+name+'"]')).to_have_count(1)
