@@ -4,6 +4,7 @@ from playwright.sync_api import expect
 
 THEME="uibms-reference"
 ARTICLE="main > article.wp-block-group"
+INTRO=ARTICLE+" > header.wp-block-group"
 RELATED="main .uibms-related-posts"
 CARD=RELATED+" .wp-block-post-template > li > article.card"
 
@@ -20,11 +21,11 @@ def verify_single_posts(editor,front,base,post,engine):
     def load(item,width=1680):
         front.set_viewport_size({"width":width,"height":900})
         front.goto(item["link"],wait_until="networkidle")
-        expect(front.locator(ARTICLE+" > h1.wp-block-post-title")).to_have_text(item["title"]["rendered"],timeout=90000)
+        expect(front.locator(INTRO+" > h1.wp-block-post-title")).to_have_text(item["title"]["rendered"],timeout=90000)
         expect(front.locator("main h1")).to_have_count(1)
         assert front.evaluate("()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2"),"single post overflow"
     def bounds(locator):
-        return locator.evaluate("e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right,w:r.width,h:r.height}}")
+        return locator.evaluate("e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right,w:r.width,h:r.height,y:r.y,bottom:r.bottom}}")
     def near(a,b,label,tol=2):
         assert abs(a-b)<=tol,(label,a,b)
     reopen()
@@ -94,6 +95,19 @@ def verify_single_posts(editor,front,base,post,engine):
             e.append(p);const w=p.getBoundingClientRect().width;p.remove();return w;
         }""")
         near(prose["w"],expected,"native 70ch rail")
+        intro=front.locator(INTRO)
+        title=intro.locator("h1.wp-block-post-title")
+        category_line=intro.locator(".taxonomy-category")
+        byline=intro.locator(".wp-block-group.is-layout-flex")
+        expect(intro).to_have_count(1)
+        near(bounds(intro)["x"],prose["x"],"article heading uses prose rail")
+        near(bounds(intro)["w"],prose["w"],"article heading width")
+        assert bounds(category_line)["bottom"]<=bounds(title)["y"]+2,"category must precede title"
+        assert bounds(title)["bottom"]<=bounds(byline)["y"]+2,"byline must follow title"
+        assert bounds(byline)["bottom"]<=bounds(image)["y"]+2,"image must follow article introduction"
+        metadata=byline.evaluate("""e=>({actual:parseFloat(getComputedStyle(e).fontSize),
+            base:parseFloat(getComputedStyle(e.parentElement).fontSize)})""")
+        near(metadata["actual"],metadata["base"]*.875,"shared small-text byline relationship",1)
         near(wide["w"],bounds(front.locator(ARTICLE+" > .wp-block-post-featured-image"))["w"],"shared wide rail")
         near(full["x"],shell["x"],"full logical start")
         near(full["right"],shell["right"],"full logical end")

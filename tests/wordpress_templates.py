@@ -81,6 +81,17 @@ def verify_templates(editor,front,base,post,engine):
             assert bool(front.locator("header.wp-block-template-part").count())==(slug!="uibms-canvas"),slug
             assert bool(front.locator("footer.wp-block-template-part").count())==(slug!="uibms-canvas"),slug
             assert not front.locator("main .wp-block-post-featured-image").count()
+            if slug not in ("uibms-sections","uibms-canvas"):
+                spacing=front.locator("main").evaluate("""e=>{
+                    const style=getComputedStyle(e),probe=e.ownerDocument.createElement('span');
+                    probe.style.cssText='position:absolute;visibility:hidden;display:block;box-sizing:content-box;padding:0;border:0;block-size:calc(var(--space) * 2);';
+                    e.append(probe);
+                    const expected=probe.getBoundingClientRect().height;
+                    probe.remove();
+                    return {expected,start:parseFloat(style.paddingBlockStart),end:parseFloat(style.paddingBlockEnd)};
+                }""")
+                near(spacing["start"],spacing["expected"],slug+" density-derived page opening")
+                near(spacing["end"],spacing["expected"],slug+" density-derived page closing")
             section=bounds(front.locator("#wp08-full-proof"))
             if "sidebar" not in slug:
                 shell=bounds(front.locator(".wp-site-blocks"))

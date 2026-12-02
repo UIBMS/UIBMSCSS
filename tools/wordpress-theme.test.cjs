@@ -475,6 +475,17 @@ for(const name of ['single-post-heading','single-post-discussion']){
 const editorialHeading=read('patterns/single-post-heading.php');
 assert.ok(editorialHeading.includes('wp:post-title {"level":1}')&&editorialHeading.includes('wp:post-terms {"term":"category"}'));
 assert.ok(editorialHeading.includes('wp:post-author-name')&&editorialHeading.includes('wp:post-date'));
+assert.ok(editorialHeading.includes('<header class="wp-block-group">')&&editorialHeading.includes('Article introduction')&&editorialHeading.includes('Article byline'));
+assert.ok(editorialHeading.indexOf('wp:post-terms')<editorialHeading.indexOf('wp:post-title')&&editorialHeading.indexOf('wp:post-title')<editorialHeading.indexOf('wp:post-author-name'));
+for(const name of ['page','uibms-full-width','uibms-sidebar-start','uibms-sidebar-end','uibms-sidebar-dual','single','uibms-post-text']){
+    const markup=read('templates/'+name+'.html');
+    const main=JSON.parse(markup.match(/<!-- wp:group (\{"tagName":"main"[^\n]+\}) -->/)[1]);
+    assert.ok(main.metadata.name,name);
+    assert.deepEqual(main.style.spacing.padding,{top:'calc(var(--space) * 2)',bottom:'calc(var(--space) * 2)'},name);
+}
+assert.ok(!read('templates/uibms-sections.html').includes('padding-top:')&&!read('templates/uibms-canvas.html').includes('padding-top:'),'untouched edge-to-edge canvas');
+const byline=layoutNodes.find(n=>n.type==='rule'&&n.selector.includes('header.wp-block-group:has(> .wp-block-post-title)'));
+assert.ok(byline&&byline.nodes.some(n=>n.prop==='font-size'&&n.value==='0.875em'),'shared metadata typography');
 const editorialDiscussion=read('patterns/single-post-discussion.php');
 for(const block of ['post-navigation-link','comments-title','comment-template','comment-author-name','comment-date','comment-content','comment-reply-link','comments-pagination-numbers','post-comments-form'])assert.ok(editorialDiscussion.includes('<!-- wp:'+block),block);
 assert.ok(read('functions.php').includes("'/single-posts.php'"));
