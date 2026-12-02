@@ -36,14 +36,14 @@ function uibms_reference_register_section_categories() {
 }
 add_action( 'init', 'uibms_reference_register_section_categories', 9 );
 
-function uibms_reference_render_section_library() {
+function uibms_reference_render_section_library( $catalogue ) {
     if ( ! current_user_can( 'edit_theme_options' ) ) {
         return;
     }
     $categories = uibms_reference_section_library_categories();
     $counts = array_fill_keys( array_keys( $categories ), 0 );
     $total = 0;
-    foreach ( WP_Block_Patterns_Registry::get_instance()->get_all_registered() as $pattern ) {
+    foreach ( $catalogue['patterns'] as $pattern ) {
         if ( ! str_starts_with( $pattern['name'], 'uibms-reference/section-' ) ) {
             continue;
         }

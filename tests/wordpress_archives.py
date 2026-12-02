@@ -213,6 +213,11 @@ def verify_archives(editor,front,base,post,engine):
             expect(link).to_have_count(1)
             q=parse_qs(urlsplit(link.get_attribute("href")).query)
             assert q["postType"]==["wp_template"] and q["postId"]==[THEME+"//"+slug],q
+            # The post-card builder must discover the same actual archive
+            # records, including a newly saved hierarchy-specific template.
+            card=editor.locator('a[data-uibms-card-template="'+slug+'"]')
+            expect(card).to_have_count(1)
+            assert parse_qs(urlsplit(card.get_attribute('href')).query)==q,(slug,q)
         reopen()
         assert api("/wp/v2/pages/"+str(post)+"?context=edit")["content"]["raw"]==baseline
         for item in posts:

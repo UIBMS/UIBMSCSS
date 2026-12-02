@@ -77,23 +77,23 @@ function uibms_reference_archive_patterns() {
 }
 add_action( 'init', 'uibms_reference_archive_patterns', 20 );
 
-function uibms_reference_render_archive_builder() {
+/** Native hierarchy shared by archive and post-card editing destinations. */
+function uibms_reference_archive_templates( $templates ) {
+    $templates = array_filter( $templates, static function ( $template ) {
+        return preg_match( '/^(?:home|index|search|archive(?:-.+)?|category(?:-.+)?|tag(?:-.+)?|author(?:-.+)?|date|taxonomy(?:-.+)?)$/D', $template->slug );
+    } );
+    uasort( $templates, static function ( $a, $b ) {
+        return strnatcasecmp( $a->title, $b->title );
+    } );
+    return $templates;
+}
+
+function uibms_reference_render_archive_builder( $catalogue ) {
     if ( ! current_user_can( 'edit_theme_options' ) ) {
         return;
     }
     $native = admin_url( 'site-editor.php' );
-    $registry = WP_Block_Patterns_Registry::get_instance();
-    $templates = array();
-    // List the actual native hierarchy records, including owner-created
-    // taxonomy/author/category/post-type-specific archive assignments.
-    foreach ( get_block_templates( array(), 'wp_template' ) as $template ) {
-        if ( get_stylesheet() === $template->theme && preg_match( '/^(?:home|index|search|archive(?:-.+)?|category(?:-.+)?|tag(?:-.+)?|author(?:-.+)?|date|taxonomy(?:-.+)?)$/D', $template->slug ) ) {
-            $templates[ $template->slug ] = $template;
-        }
-    }
-    uasort( $templates, static function ( $a, $b ) {
-        return strnatcasecmp( $a->title, $b->title );
-    } );
+    $templates = uibms_reference_archive_templates( $catalogue['templates'] );
     ?>
     <section id="uibms-builder-archives" aria-labelledby="uibms-builder-archives-title">
         <h2 id="uibms-builder-archives-title"><?php esc_html_e( 'Blog archives', 'uibms-reference' ); ?></h2>
@@ -101,7 +101,7 @@ function uibms_reference_render_archive_builder() {
         <p><?php esc_html_e( 'In List View select the Post Template, change its native layout or insert a collection pattern inside the existing Query Loop and remove the previous Post Template. The Post cards workspace owns the repeating card composition. Featured and magazine layouts emphasize the first result of the same page, including native sticky ordering where applicable. They never add a competing query. Horizontal and alternating layouts use the existing featured image when present.', 'uibms-reference' ); ?></p>
         <h3><?php esc_html_e( 'Native archive starting patterns', 'uibms-reference' ); ?></h3>
         <ul>
-            <?php foreach ( $registry->get_all_registered() as $pattern ) : ?>
+            <?php foreach ( $catalogue['patterns'] as $pattern ) : ?>
                 <?php if ( in_array( 'uibms-archives', $pattern['categories'] ?? array(), true ) ) : ?>
                     <li data-uibms-archive-pattern="<?php echo esc_attr( $pattern['name'] ); ?>">
                         <strong><?php echo esc_html( $pattern['title'] ); ?></strong>
@@ -111,8 +111,8 @@ function uibms_reference_render_archive_builder() {
             <?php endforeach; ?>
         </ul>
         <p><?php esc_html_e( 'To reuse a custom layout, save a native unsynced pattern. The optional Browse and search pattern adds native search, category and tag navigation. Insert it above the Query Loop; it does not combine independent filters into a new search engine.', 'uibms-reference' ); ?></p>
-        <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', '/pattern', $native ) ); ?>"><?php esc_html_e( 'Manage native patterns', 'uibms-reference' ); ?></a>
-           <a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', '/template', $native ) ); ?>"><?php esc_html_e( 'Manage or create archive templates', 'uibms-reference' ); ?></a>
+        <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', '/pattern', $native ) ); ?>"><?php esc_html_e( 'Manage native patterns', 'uibms-reference' ); ?></a>
+           <a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', '/template', $native ) ); ?>"><?php esc_html_e( 'Manage or create archive templates', 'uibms-reference' ); ?></a>
            <?php if ( current_user_can( 'manage_options' ) ) : ?>
                <a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( admin_url( 'options-reading.php' ) ); ?>"><?php esc_html_e( 'Reading settings', 'uibms-reference' ); ?></a>
            <?php endif; ?>

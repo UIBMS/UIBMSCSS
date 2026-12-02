@@ -3,6 +3,7 @@ import os
 import json
 import pathlib
 import subprocess
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright, expect
 from wordpress_native import global_styles_id, read_styles, save_styles
 
@@ -194,6 +195,24 @@ with sync_playwright() as p:
         assert page.locator('link[id="uibms-reference-builder-css"]').count()==1
         assert page.locator('script[id="uibms-reference-builder-js"]').count()==1
         assert not page.locator("body").evaluate("e=>!!getComputedStyle(e).getPropertyValue('--color-accent').trim()")
+        # WP-17: every general Site Editor route uses the native WP 6.9 p
+        # parameter; legacy path links silently land on the Design home.
+        for selector,label,route in (
+            ('#uibms-builder-header','Manage or create header template parts','/pattern'),
+            ('#uibms-builder-header','Manage navigation menus','/navigation'),
+            ('#uibms-builder-footer','Manage or create footer template parts','/pattern'),
+            ('#uibms-builder-templates','Manage or create templates','/template'),
+            ('#uibms-builder-post-cards','Browse or manage native card patterns','/pattern'),
+            ('#uibms-builder-archives','Manage native patterns','/pattern'),
+            ('#uibms-builder-archives','Manage or create archive templates','/template'),
+            ('#uibms-builder-single-posts','Manage native patterns','/pattern'),
+            ('#uibms-builder-single-posts','Manage or create templates','/template'),
+        ):
+            link=page.locator(selector).get_by_role('link',name=label,exact=True)
+            expect(link).to_have_count(1)
+            q=parse_qs(urlsplit(link.get_attribute('href')).query)
+            assert q.get('p')==[route] and 'path' not in q,(selector,label,q)
+        print('PASS WP-17 native Theme Builder route destinations',flush=True)
         native_before=native_records()
         stored=record()
         published_before=root.evaluate(STYLE)

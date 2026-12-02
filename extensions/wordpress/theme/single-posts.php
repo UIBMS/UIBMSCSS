@@ -85,20 +85,14 @@ function uibms_reference_related_empty( $content, $block ) {
 }
 add_filter( 'render_block_core/query', 'uibms_reference_related_empty', 10, 2 );
 
-function uibms_reference_render_single_post_builder() {
+function uibms_reference_render_single_post_builder( $catalogue ) {
     if ( ! current_user_can( 'edit_theme_options' ) ) {
         return;
     }
     $native = admin_url( 'site-editor.php' );
-    $registry = WP_Block_Patterns_Registry::get_instance();
-    $templates = array();
-    foreach ( get_block_templates( array( 'post_type' => 'post' ), 'wp_template' ) as $template ) {
-        if ( get_stylesheet() === $template->theme ) {
-            $templates[ $template->slug ] = $template;
-        }
-    }
-    foreach ( get_block_templates( array(), 'wp_template' ) as $template ) {
-        if ( get_stylesheet() === $template->theme && preg_match( '/^(?:single|single-post(?:-.+)?|singular)$/D', $template->slug ) ) {
+    $templates = $catalogue['post_templates'];
+    foreach ( $catalogue['templates'] as $template ) {
+        if ( preg_match( '/^(?:single|single-post(?:-.+)?|singular)$/D', $template->slug ) ) {
             $templates[ $template->slug ] = $template;
         }
     }
@@ -112,7 +106,7 @@ function uibms_reference_render_single_post_builder() {
         <p><?php esc_html_e( 'Edit the actual template in the Site Editor. Reorder or remove native components in List View, add an optional Post Excerpt, Author Biography, Avatar or Modified Date block, and Save explicitly. Use the individual post editor’s Template control to assign an alternative to one post without changing its article content or the default single template.', 'uibms-reference' ); ?></p>
         <h3><?php esc_html_e( 'Native editorial starting patterns', 'uibms-reference' ); ?></h3>
         <ul>
-            <?php foreach ( $registry->get_all_registered() as $pattern ) : ?>
+            <?php foreach ( $catalogue['patterns'] as $pattern ) : ?>
                 <?php if ( in_array( 'uibms-single-posts', $pattern['categories'] ?? array(), true ) ) : ?>
                     <li data-uibms-single-pattern="<?php echo esc_attr( $pattern['name'] ); ?>">
                         <strong><?php echo esc_html( $pattern['title'] ); ?></strong>
@@ -122,8 +116,8 @@ function uibms_reference_render_single_post_builder() {
             <?php endforeach; ?>
         </ul>
         <p><?php esc_html_e( 'Related articles are disabled by default. Insert the optional native Related articles pattern once outside the article content. Its shared category query excludes the current post, and its repeating card remains editable. The Site Editor shows native representative posts; the actual current-post category context is applied on the frontend. Remove the pattern to disable it. Save reusable custom components as native unsynced patterns.', 'uibms-reference' ); ?></p>
-        <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', '/pattern', $native ) ); ?>"><?php esc_html_e( 'Manage native patterns', 'uibms-reference' ); ?></a>
-           <a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', '/template', $native ) ); ?>"><?php esc_html_e( 'Manage or create templates', 'uibms-reference' ); ?></a>
+        <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', '/pattern', $native ) ); ?>"><?php esc_html_e( 'Manage native patterns', 'uibms-reference' ); ?></a>
+           <a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', '/template', $native ) ); ?>"><?php esc_html_e( 'Manage or create templates', 'uibms-reference' ); ?></a>
            <?php if ( current_user_can( 'edit_posts' ) ) : ?><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( admin_url( 'edit.php' ) ); ?>"><?php esc_html_e( 'Manage individual posts', 'uibms-reference' ); ?></a><?php endif; ?>
            <?php if ( current_user_can( 'manage_options' ) ) : ?><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( admin_url( 'options-discussion.php' ) ); ?>"><?php esc_html_e( 'Discussion settings', 'uibms-reference' ); ?></a><?php endif; ?>
         </p>

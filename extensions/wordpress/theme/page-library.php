@@ -99,16 +99,16 @@ function uibms_reference_compose_page_sections( $page, $sections ) {
 /** Read-only access to the actual native pattern catalogue and existing
  * template parts; recommendations are not automatic assignments.
  */
-function uibms_reference_render_page_library() {
+function uibms_reference_render_page_library( $catalogue ) {
     if ( ! current_user_can( 'edit_theme_options' ) ) {
         return;
     }
     $families = uibms_reference_starter_families();
-    $patterns = array_filter( WP_Block_Patterns_Registry::get_instance()->get_all_registered(), static function ( $pattern ) {
+    $patterns = array_filter( $catalogue['patterns'], static function ( $pattern ) {
         return str_starts_with( $pattern['name'], 'uibms-reference/page-' );
     } );
-    $headers = uibms_reference_header_catalogue();
-    $footers = uibms_reference_footer_catalogue();
+    $headers = $catalogue['parts']['header'];
+    $footers = $catalogue['parts']['footer'];
     $native = admin_url( 'site-editor.php' );
     ?>
     <section id="uibms-builder-page-library" aria-labelledby="uibms-builder-page-library-title">

@@ -4,6 +4,9 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+// One limit for validation, creation and the administration affordance.
+const UIBMS_REFERENCE_PRESET_LIMIT = 8;
+
 function uibms_reference_preset_id( $id ) {
     return is_string( $id ) && 1 === preg_match( '/\Acustom-[a-f0-9]{16}\z/D', $id );
 }
@@ -86,7 +89,7 @@ function uibms_reference_preset_library( $raw, $schema ) {
             continue;
         }
         $items = $raw[ $axis ];
-        if ( ! is_array( $items ) || count( $items ) > 8 || empty( $profile['customFields'] ) ) {
+        if ( ! is_array( $items ) || count( $items ) > UIBMS_REFERENCE_PRESET_LIMIT || empty( $profile['customFields'] ) ) {
             return null;
         }
         $names = array();
@@ -129,7 +132,7 @@ function uibms_reference_preset_command( $input, $record, $schema ) {
     $library = $record['_presets'] ?? array();
     $items = $library[ $axis ] ?? array();
     if ( 'create' === $action || 'edit' === $action ) {
-        if ( ( 'create' === $action && ( 'new' !== $id || count( $items ) >= 8 ) ) ||
+        if ( ( 'create' === $action && ( 'new' !== $id || count( $items ) >= UIBMS_REFERENCE_PRESET_LIMIT ) ) ||
             ( 'edit' === $action && ! isset( $items[ $id ] ) ) ) {
             return null;
         }
@@ -273,7 +276,7 @@ function uibms_reference_render_preset_library( $axis, $profile, $record ) {
                 </p>
             </details>
         <?php endforeach; ?>
-        <?php if ( count( $items ) < 8 ) : ?>
+        <?php if ( count( $items ) < UIBMS_REFERENCE_PRESET_LIMIT ) : ?>
             <details id="<?php echo esc_attr( 'uibms-preset-details-' . $axis . '-new' ); ?>">
                 <summary><?php esc_html_e( 'Create a preset', 'uibms-reference' ); ?></summary>
                 <?php uibms_reference_render_preset_fields( $axis, $profile, 'new', array() ); ?>

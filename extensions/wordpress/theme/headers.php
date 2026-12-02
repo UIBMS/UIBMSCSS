@@ -33,25 +33,6 @@ function uibms_reference_header_editor_url( $template ) {
     ), admin_url( 'site-editor.php' ) );
 }
 
-function uibms_reference_header_catalogue() {
-    $parts = array();
-    foreach ( get_block_templates( array( 'area' => 'header' ), 'wp_template_part' ) as $part ) {
-        if ( 'header' === $part->area && get_stylesheet() === $part->theme ) {
-            $parts[ $part->slug ] = $part;
-        }
-    }
-    uasort( $parts, static function ( $a, $b ) {
-        if ( 'header' === $a->slug ) {
-            return -1;
-        }
-        if ( 'header' === $b->slug ) {
-            return 1;
-        }
-        return strnatcasecmp( $a->title, $b->title );
-    } );
-    return $parts;
-}
-
 /** Read native template-part references without rendering any content.
  * Include nested refs, but do not traverse unrelated referenced parts or
  * invent a header in a canvas/third-party composition.
@@ -74,18 +55,18 @@ function uibms_reference_header_references( $blocks, $parts, $theme, $area = 'he
     return $result;
 }
 
-function uibms_reference_render_header_builder() {
+function uibms_reference_render_header_builder( $catalogue ) {
     if ( ! current_user_can( 'edit_theme_options' ) ) {
         return;
     }
-    $parts = uibms_reference_header_catalogue();
+    $parts = $catalogue['parts']['header'];
     $native = admin_url( 'site-editor.php' );
     ?>
     <section id="uibms-builder-header" aria-labelledby="uibms-builder-header-title">
         <h2 id="uibms-builder-header-title"><?php esc_html_e( 'Header and navigation', 'uibms-reference' ); ?></h2>
         <p><?php esc_html_e( 'Choose a reusable native header, then edit its rows, logo, alignment, spacing, colors and compatible blocks visually in the Site Editor. Changes to a saved header part apply wherever it is assigned. Native Save publishes the native part; the appearance form does not rewrite it.', 'uibms-reference' ); ?></p>
-        <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', '/pattern', $native ) ); ?>"><?php esc_html_e( 'Manage or create header template parts', 'uibms-reference' ); ?></a>
-           <a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', '/navigation', $native ) ); ?>"><?php esc_html_e( 'Manage navigation menus', 'uibms-reference' ); ?></a></p>
+        <p><a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', '/pattern', $native ) ); ?>"><?php esc_html_e( 'Manage or create header template parts', 'uibms-reference' ); ?></a>
+           <a class="button" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', '/navigation', $native ) ); ?>"><?php esc_html_e( 'Manage navigation menus', 'uibms-reference' ); ?></a></p>
         <h3><?php esc_html_e( 'Reusable headers', 'uibms-reference' ); ?></h3>
         <p class="description"><?php esc_html_e( 'Classic is the initial header. Centered, Split, Multilevel, Vertical and Minimal are additional starting compositions. Create a new Header template part in the native Patterns manager for a custom header, or copy blocks from one of these starting compositions. The catalogue also includes your saved custom header parts.', 'uibms-reference' ); ?></p>
         <ul class="uibms-builder-header-catalogue">
@@ -102,12 +83,9 @@ function uibms_reference_render_header_builder() {
         <h3><?php esc_html_e( 'Header assignments', 'uibms-reference' ); ?></h3>
         <p class="description"><?php esc_html_e( 'Assignments are native Template Part blocks in each template. Open a template, select its Header part, choose Replace in the block options, select an existing header, then Save. A canvas without a header stays untouched. This is the current saved assignment, not a pending appearance-form selection.', 'uibms-reference' ); ?></p>
         <ul class="uibms-builder-header-catalogue">
-            <?php foreach ( get_block_templates( array(), 'wp_template' ) as $template ) : ?>
+            <?php foreach ( $catalogue['templates'] as $slug => $template ) : ?>
                 <?php
-                if ( get_stylesheet() !== $template->theme ) {
-                    continue;
-                }
-                $refs = uibms_reference_header_references( parse_blocks( $template->content ), $parts, get_stylesheet() );
+                $refs = uibms_reference_header_references( $catalogue['blocks'][ $slug ], $parts, $catalogue['theme'], 'header' );
                 $names = array_map( static function ( $slug ) use ( $parts ) {
                     return isset( $parts[ $slug ] ) ? $parts[ $slug ]->title : sprintf( __( 'Unavailable header: %s', 'uibms-reference' ), $slug );
                 }, $refs );
