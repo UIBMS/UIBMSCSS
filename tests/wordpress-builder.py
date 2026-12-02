@@ -4,6 +4,7 @@ import json
 import os
 import pathlib
 import subprocess
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 from wordpress_native import login_native
 
@@ -108,7 +109,11 @@ with sync_playwright() as p:
             with page.expect_response(lambda r: r.request.method == "POST" and action in (r.request.post_data or ""), timeout=90000) as event:
                 button.click()
             response = event.value
-            assert response.ok and response.json()["success"], (response.status, response.text()[:1000])
+            endpoint = "admin-post.php" if action == "uibms_reference_apply_configuration" else "admin-ajax.php"
+            assert urlsplit(response.url).path.endswith("/wp-admin/" + endpoint), ("Wrong save endpoint", urlsplit(response.url).path)
+            assert response.ok, (response.status, response.text()[:1000])
+            assert "application/json" in response.headers.get("content-type", ""), ("Save did not return JSON", response.status, response.text()[:1000])
+            assert response.json()["success"], (response.status, response.text()[:1000])
             expect(page.locator("#submit")).to_be_enabled(timeout=90000)
             same_document()
 
@@ -231,6 +236,19 @@ with sync_playwright() as p:
         page.locator("[data-uibms-cancel-review]").click()
         expect(page.locator("#uibms-transfer-review")).to_have_count(0,timeout=90000)
         same_document()
+
+        # Exercise the actual restoration confirmation too, not only review
+        # and cancellation. The native form contains a hidden action field,
+        # so the browser must not confuse it with the form action URL.
+        page.locator("#uibms-transfer-review-restore").click()
+        expect(page.locator("#uibms-transfer-review")).to_be_visible(timeout=90000)
+        confirmed = page.locator("#uibms-transfer-confirm")
+        assert urlsplit(confirmed.get_attribute("action")).path.endswith("/wp-admin/admin-post.php")
+        assert confirmed.locator('input[name="action"]').input_value() == "uibms_reference_apply_configuration"
+        save_click(page.locator("#uibms-transfer-apply"), "uibms_reference_apply_configuration")
+        selected("history")
+        assert raw()["appearance"] == prior["appearance"]
+        assert native() == native_before
 
         # Unauthorized, unknown, and stale requests never write.
         ajax = root.get_attribute("data-ajax")

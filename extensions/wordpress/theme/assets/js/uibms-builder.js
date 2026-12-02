@@ -433,7 +433,11 @@
         data.set('uibms_builder_ajax','1');
         clearTimeout(previewTimer);queuedPreview=null;alert();busy(true);
         try{
-            const response=await fetch(target.action,{method:'POST',body:data,credentials:'same-origin',cache:'no-store'});
+            // A hidden input named action shadows HTMLFormElement.action.
+            // Read the native form attribute, not its named DOM property.
+            const endpoint=target.getAttribute('action');
+            if(!endpoint)throw new Error(root.dataset.saveError);
+            const response=await fetch(endpoint,{method:'POST',body:data,credentials:'same-origin',cache:'no-store'});
             const result=await response.json();
             if(!response.ok||!result.success)throw new Error(root.dataset.saveError);
             await afterSave(result.data,panel);
