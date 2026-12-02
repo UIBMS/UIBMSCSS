@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {classify,gate,markdownLinks} from "./ci-scope.mjs";
+import {classify,gate,markdownLinks,serializeScope,wordpressValidation} from "./ci-scope.mjs";
 const fixtures=[
   [
     [
@@ -273,15 +273,15 @@ test("CI-002 focused tier is limited to reviewed isolated native features",()=>{
   assert.equal(classify([]).wordpress_suite,"full");
   for(const event of ["schedule","workflow_dispatch","release","push"])assert.equal(classify(["tests/wordpress_footer.py"],event).wordpress_suite,"full",event);
 });
-const docs={core:"false",wordpress:"false",site_suite:"none",wordpress_suite:"none"};
-const all={core:"true",wordpress:"true",site_suite:"full",wordpress_suite:"full"};
+const docs=serializeScope(classify(["README.md"]));
+const all=serializeScope(classify([]));
 const coreGood={scope:"success",build:"success",core:"success",site:"success"};
 const wpGood={scope:"success",package:"success",wordpress:"success","reference-theme":"success"};
 test("gate requires all selected results and explicit skipped unselected jobs",()=>{
   gate(docs,{scope:"success",build:"skipped",core:"skipped",site:"skipped"},"core");
   gate(docs,{scope:"success",package:"skipped",wordpress:"skipped","reference-theme":"skipped"},"wordpress");
   gate(all,coreGood,"core");gate(all,wpGood,"wordpress");
-  const focused={core:"false",wordpress:"true",site_suite:"none",wordpress_suite:"focused"};
+  const focused=serializeScope(classify(["tests/wordpress_footer.py"]));
   gate(focused,wpGood,"wordpress");
   for(const invalid of ["none","unknown","",undefined])assert.throws(()=>gate({...focused,wordpress_suite:invalid},wpGood,"wordpress"));
   assert.throws(()=>gate({...all,wordpress_suite:"focused"},wpGood,"wordpress"));
@@ -296,4 +296,51 @@ test("gate requires all selected results and explicit skipped unselected jobs",(
 });
 test("local links, not remote links or code examples",()=>{
   assert.deepEqual([...markdownLinks("See [a](../README.md#title), [b](<a b.md>), [web](https://example.com), [here](#title).\n```\n[example](missing.md)\n```\n`[code](fake.md)`\n![img](photo.png \"caption\")")],["../README.md","a b.md","photo.png"]);
+});
+
+test("CI-003 exact leaf selection, dependency union, full fallback and plan enforcement",()=>{
+  const plan=paths=>classify(paths);
+  assert.deepEqual(plan(["tests/wordpress_single_posts.py"]).wordpress_features,["single_posts"]);
+  assert.deepEqual(plan(["tests/wordpress_configuration_transfer.py"]).wordpress_features,["configuration_transfer"]);
+  assert.ok(plan(["tests/wordpress_configuration_transfer.py"]).wordpress_regressions.includes("appearance"));
+  assert.equal(plan(["tests/wordpress_configuration_transfer.py"]).wordpress_lifecycle,false);
+  const transfer=plan(["extensions/wordpress/theme/configuration-transfer.php"]);
+  assert.equal(transfer.wordpress_suite,"focused");
+  assert.deepEqual(transfer.wordpress_features,["block_configuration","native_extensions","configuration_transfer"]);
+  assert.ok(transfer.wordpress_lifecycle);
+  assert.ok(transfer.wordpress_regressions.includes("appearance"));
+  assert.ok(!transfer.wordpress_features.includes("section_library")&&!transfer.wordpress_features.includes("archives"));
+  assert.deepEqual(plan(["extensions/wordpress/theme/patterns/section-hero-split.php"]).wordpress_features,["section_library","page_library"]);
+  assert.deepEqual(plan(["extensions/wordpress/theme/patterns/page-home-business.php"]).wordpress_features,["page_library"]);
+  assert.equal(plan(["extensions/wordpress/theme/patterns/section-new-unreviewed.php"]).wordpress_suite,"full");
+  assert.equal(plan(["extensions/wordpress/theme/patterns/page-new-unreviewed.php"]).wordpress_suite,"full");
+  const pair=["tests/wordpress_footer.py","tests/wordpress_configuration_transfer.py"];
+  assert.deepEqual(plan(pair),plan([...pair].reverse()));
+  assert.deepEqual(plan(pair).wordpress_features,["footer","configuration_transfer"]);
+  assert.deepEqual(plan([...pair,"extensions/wordpress/theme/appearance.php"]).wordpress_features,wordpressValidation.features);
+  assert.deepEqual(plan([...pair,"src/tokens/geometry.css"]).wordpress_regressions,wordpressValidation.regressions);
+  for(const event of ["schedule","workflow_dispatch","release"]){
+    const p=classify(pair,event);
+    assert.deepEqual(p.wordpress_features,wordpressValidation.features);
+    assert.deepEqual(p.wordpress_regressions,wordpressValidation.regressions);
+    assert.equal(p.wordpress_lifecycle,true);
+  }
+  for(const group of wordpressValidation.groups)for(const p of group.paths){
+    assert.equal(plan([p]).wordpress_suite,"focused",p);
+    assert.deepEqual(plan([p]).wordpress_features,group.features,p);
+    assert.deepEqual(plan([p]).wordpress_regressions,group.regressions,p);
+    assert.equal(plan([p]).wordpress_lifecycle,group.lifecycle,p);
+  }
+  const focused=serializeScope(plan(pair));
+  for(const invalid of [
+    {...focused,wordpress_features:"[]"},
+    {...focused,wordpress_features:'["unknown"]'},
+    {...focused,wordpress_features:'["footer","footer"]'},
+    {...focused,wordpress_features:'["configuration_transfer","footer"]'},
+    {...focused,wordpress_regressions:"[]"},
+    {...focused,wordpress_lifecycle:""},
+    {...all,wordpress_features:focused.wordpress_features},
+    {...all,wordpress_lifecycle:"false"},
+    {...docs,wordpress_features:focused.wordpress_features},
+  ])assert.throws(()=>gate(invalid,invalid.wordpress==="true"?wpGood:{scope:"success",package:"skipped",wordpress:"skipped","reference-theme":"skipped"},"wordpress"));
 });

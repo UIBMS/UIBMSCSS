@@ -10,7 +10,8 @@ colors=json.loads((pathlib.Path(__file__).parent.parent/'extensions/wordpress/ge
 base=os.environ["WP_BASE"]
 post=os.environ["WP_TEST_PAGE"]
 settings=base+"/wp-admin/themes.php?page=uibms-reference-appearance"
-subprocess.run(["php",str(pathlib.Path(__file__).with_name("wordpress-configuration.php"))],check=True)
+# CI-003: pure PHP configuration assertions execute once in the mandatory
+# package job, before any installed browser suite.
 cli=pathlib.Path(os.environ["RUNNER_TEMP"])/"wp-cli.phar"
 def wp(*args):
     return subprocess.check_output(["php",str(cli),"--path="+os.environ["WP_ROOT"],*map(str,args)],text=True).strip()
@@ -182,6 +183,14 @@ with sync_playwright() as p:
         expect(page.get_by_role("heading",name="UIBMS Theme Builder",exact=True)).to_be_visible()
         expect(page.get_by_role("navigation",name="Theme Builder sections")).to_be_visible()
         expect(page.locator("form#uibms-builder-form")).to_have_count(1)
+        # Shared admin safety floor: all section navigation anchors must
+        # resolve to an actual visible section without exercising unrelated
+        # native feature editing workflows.
+        sections=page.get_by_role("navigation",name="Theme Builder sections").locator('a[href^="#"]').evaluate_all("es=>es.map(e=>e.getAttribute('href'))")
+        assert sections,sections
+        for href in sections:
+            expect(page.locator(href)).to_have_count(1)
+            expect(page.locator(href)).to_be_visible()
         assert page.locator('link[id="uibms-reference-builder-css"]').count()==1
         assert page.locator('script[id="uibms-reference-builder-js"]').count()==1
         assert not page.locator("body").evaluate("e=>!!getComputedStyle(e).getPropertyValue('--color-accent').trim()")

@@ -1,0 +1,68 @@
+name: Prepare reusable CI browser environment
+
+# Only trusted pushes to main or the reserved infrastructure branch may
+# publish a private CI dependency image. No pull_request_target or PR token
+# with packages:write. Ordinary feature branches never run this builder.
+on:
+  push:
+    branches: [main, ci/ci-003]
+    paths:
+      - '.github/ci/browser.Dockerfile'
+      - '.github/ci/browser-smoke.py'
+      - '.github/ci/recipe-id.sh'
+      - '.github/workflows/ci-browser-environment.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uibms-ci-browser-environment
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Build or reuse qualified dependency image
+    if: github.repository == 'UIBMS/UIBMSCSS' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ci/ci-003')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Authenticate private CI package registry
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Prepare content-addressed environment only when missing
+        run: |
+          set -euo pipefail
+          recipe="$(bash .github/ci/recipe-id.sh)"
+          tag="ghcr.io/uibms/ci-wordpress:recipe-$recipe"
+          if docker buildx imagetools inspect "$tag" >/dev/null 2>&1; then
+            docker pull "$tag"
+            test "$(docker image inspect "$tag" --format '{{ index .Config.Labels "org.uibms.ci.recipe" }}')" = "$recipe"
+            echo "Existing recipe found; no dependency rebuild."
+          else
+            docker build --pull --build-arg "RECIPE_ID=$recipe" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              -f .github/ci/browser.Dockerfile -t "$tag" .github/ci
+            docker run --rm --init --ipc=host "$tag" python /opt/uibms-ci/browser-smoke.py
+            docker push "$tag"
+          fi
+          docker run --rm --init --ipc=host "$tag" python /opt/uibms-ci/browser-smoke.py
+      - name: Record published immutable image digest
+        id: image
+        run: bash .github/ci/resolve-image.sh
+      - name: Summarize image provenance
+        env:
+          CI_IMAGE: ${{ steps.image.outputs.ci_image }}
+          CI_RECIPE: ${{ steps.image.outputs.ci_recipe }}
+        run: |
+          printf '## Qualified reusable CI dependencies\n- Image: %s\n- Recipe: %s\n- Source: %s\n' "$CI_IMAGE" "$CI_RECIPE" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove registry credentials
+        if: always()
+        run: docker logout ghcr.io

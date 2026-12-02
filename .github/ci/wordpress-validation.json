@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "features": [
+    "header",
+    "footer",
+    "templates",
+    "post_cards",
+    "archives",
+    "single_posts",
+    "block_configuration",
+    "native_extensions",
+    "section_library",
+    "page_library",
+    "configuration_transfer"
+  ],
+  "regressions": [
+    "theme",
+    "appearance",
+    "geometry",
+    "typography",
+    "colors",
+    "layout",
+    "media",
+    "site-editor"
+  ],
+  "groups": [
+    {
+      "name": "isolated header assertions",
+      "paths": [
+        "tests/wordpress_header.py"
+      ],
+      "features": [
+        "header"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "isolated footer assertions",
+      "paths": [
+        "tests/wordpress_footer.py"
+      ],
+      "features": [
+        "footer"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "isolated templates assertions",
+      "paths": [
+        "tests/wordpress_templates.py"
+      ],
+      "features": [
+        "templates"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "isolated post_cards assertions",
+      "paths": [
+        "tests/wordpress_post_cards.py"
+      ],
+      "features": [
+        "post_cards"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "media",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "isolated archives assertions",
+      "paths": [
+        "tests/wordpress_archives.py"
+      ],
+      "features": [
+        "archives"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "isolated single_posts assertions",
+      "paths": [
+        "tests/wordpress_single_posts.py"
+      ],
+      "features": [
+        "single_posts"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "isolated block_configuration assertions",
+      "paths": [
+        "tests/wordpress_block_configuration.py"
+      ],
+      "features": [
+        "block_configuration"
+      ],
+      "regressions": [
+        "theme",
+        "appearance",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "isolated native_extensions assertions",
+      "paths": [
+        "tests/wordpress_native_extensions.py"
+      ],
+      "features": [
+        "native_extensions"
+      ],
+      "regressions": [
+        "theme",
+        "appearance",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "isolated section_library assertions",
+      "paths": [
+        "tests/wordpress_section_library.py"
+      ],
+      "features": [
+        "section_library"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "isolated page_library assertions",
+      "paths": [
+        "tests/wordpress_page_library.py"
+      ],
+      "features": [
+        "page_library"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "isolated configuration_transfer assertions",
+      "paths": [
+        "tests/wordpress_configuration_transfer.py"
+      ],
+      "features": [
+        "configuration_transfer"
+      ],
+      "regressions": [
+        "theme",
+        "appearance",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "alternate native headers",
+      "paths": [
+        "extensions/wordpress/theme/parts/header-centered.html",
+        "extensions/wordpress/theme/parts/header-minimal.html",
+        "extensions/wordpress/theme/parts/header-multilevel.html",
+        "extensions/wordpress/theme/parts/header-split.html",
+        "extensions/wordpress/theme/parts/header-vertical.html"
+      ],
+      "features": [
+        "header",
+        "templates",
+        "page_library"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "alternate native footers",
+      "paths": [
+        "extensions/wordpress/theme/parts/footer-centered.html",
+        "extensions/wordpress/theme/parts/footer-columns.html"
+      ],
+      "features": [
+        "footer",
+        "templates",
+        "page_library"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "alternate page templates",
+      "paths": [
+        "extensions/wordpress/theme/templates/uibms-canvas.html",
+        "extensions/wordpress/theme/templates/uibms-full-width.html",
+        "extensions/wordpress/theme/templates/uibms-sections.html",
+        "extensions/wordpress/theme/templates/uibms-sidebar-dual.html",
+        "extensions/wordpress/theme/templates/uibms-sidebar-end.html",
+        "extensions/wordpress/theme/templates/uibms-sidebar-start.html"
+      ],
+      "features": [
+        "templates",
+        "section_library",
+        "page_library"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "native archive composition",
+      "paths": [
+        "extensions/wordpress/theme/templates/archive.html",
+        "extensions/wordpress/theme/templates/home.html",
+        "extensions/wordpress/theme/templates/search.html"
+      ],
+      "features": [
+        "post_cards",
+        "archives"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "reviewed section starting compositions",
+      "paths": [
+        "extensions/wordpress/theme/patterns/section-about-note.php",
+        "extensions/wordpress/theme/patterns/section-about-story.php",
+        "extensions/wordpress/theme/patterns/section-about-values.php",
+        "extensions/wordpress/theme/patterns/section-contact-details.php",
+        "extensions/wordpress/theme/patterns/section-contact-enquiry.php",
+        "extensions/wordpress/theme/patterns/section-cta-centered.php",
+        "extensions/wordpress/theme/patterns/section-cta-split.php",
+        "extensions/wordpress/theme/patterns/section-cta-surface.php",
+        "extensions/wordpress/theme/patterns/section-faq-disclosures.php",
+        "extensions/wordpress/theme/patterns/section-faq-split.php",
+        "extensions/wordpress/theme/patterns/section-features-benefits.php",
+        "extensions/wordpress/theme/patterns/section-features-comparison.php",
+        "extensions/wordpress/theme/patterns/section-features-visual.php",
+        "extensions/wordpress/theme/patterns/section-gallery-native.php",
+        "extensions/wordpress/theme/patterns/section-gallery-studies.php",
+        "extensions/wordpress/theme/patterns/section-hero-centered.php",
+        "extensions/wordpress/theme/patterns/section-hero-choices.php",
+        "extensions/wordpress/theme/patterns/section-hero-editorial.php",
+        "extensions/wordpress/theme/patterns/section-hero-split.php",
+        "extensions/wordpress/theme/patterns/section-navigation-sections.php",
+        "extensions/wordpress/theme/patterns/section-navigation-starter.php",
+        "extensions/wordpress/theme/patterns/section-newsletter-invitation.php",
+        "extensions/wordpress/theme/patterns/section-newsletter-split.php",
+        "extensions/wordpress/theme/patterns/section-partners-collaboration.php",
+        "extensions/wordpress/theme/patterns/section-partners-grid.php",
+        "extensions/wordpress/theme/patterns/section-portfolio-feature.php",
+        "extensions/wordpress/theme/patterns/section-portfolio-grid.php",
+        "extensions/wordpress/theme/patterns/section-portfolio-index.php",
+        "extensions/wordpress/theme/patterns/section-pricing-custom.php",
+        "extensions/wordpress/theme/patterns/section-pricing-three.php",
+        "extensions/wordpress/theme/patterns/section-pricing-two.php",
+        "extensions/wordpress/theme/patterns/section-services-grid.php",
+        "extensions/wordpress/theme/patterns/section-services-list.php",
+        "extensions/wordpress/theme/patterns/section-services-options.php",
+        "extensions/wordpress/theme/patterns/section-services-split.php",
+        "extensions/wordpress/theme/patterns/section-statistics-grid.php",
+        "extensions/wordpress/theme/patterns/section-statistics-report.php",
+        "extensions/wordpress/theme/patterns/section-team-duo.php",
+        "extensions/wordpress/theme/patterns/section-team-roles.php",
+        "extensions/wordpress/theme/patterns/section-team-spotlight.php",
+        "extensions/wordpress/theme/patterns/section-testimonials-case.php",
+        "extensions/wordpress/theme/patterns/section-testimonials-featured.php",
+        "extensions/wordpress/theme/patterns/section-testimonials-pair.php",
+        "extensions/wordpress/theme/patterns/section-text-editorial.php",
+        "extensions/wordpress/theme/patterns/section-text-policy.php",
+        "extensions/wordpress/theme/patterns/section-timeline-ordered.php",
+        "extensions/wordpress/theme/patterns/section-timeline-phases.php"
+      ],
+      "features": [
+        "section_library",
+        "page_library"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "reviewed native editorial section recipes",
+      "paths": [
+        "extensions/wordpress/theme/patterns/section-blog-cards.php",
+        "extensions/wordpress/theme/patterns/section-blog-editorial.php"
+      ],
+      "features": [
+        "post_cards",
+        "archives",
+        "section_library",
+        "page_library"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "reviewed page starting compositions",
+      "paths": [
+        "extensions/wordpress/theme/patterns/page-about.php",
+        "extensions/wordpress/theme/patterns/page-contact.php",
+        "extensions/wordpress/theme/patterns/page-home-business.php",
+        "extensions/wordpress/theme/patterns/page-home-creative.php",
+        "extensions/wordpress/theme/patterns/page-home-editorial.php",
+        "extensions/wordpress/theme/patterns/page-home-hospitality.php",
+        "extensions/wordpress/theme/patterns/page-home-professional.php",
+        "extensions/wordpress/theme/patterns/page-home-technology.php",
+        "extensions/wordpress/theme/patterns/page-journal.php",
+        "extensions/wordpress/theme/patterns/page-pricing.php",
+        "extensions/wordpress/theme/patterns/page-services.php",
+        "extensions/wordpress/theme/patterns/page-work.php"
+      ],
+      "features": [
+        "page_library"
+      ],
+      "regressions": [
+        "theme",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "section registry and original sample assets",
+      "paths": [
+        "extensions/wordpress/theme/assets/patterns/study-arch.svg",
+        "extensions/wordpress/theme/assets/patterns/study-grid.svg",
+        "extensions/wordpress/theme/assets/patterns/study-horizon.svg",
+        "extensions/wordpress/theme/assets/patterns/study-orbit.svg",
+        "extensions/wordpress/theme/section-library.php"
+      ],
+      "features": [
+        "section_library",
+        "page_library"
+      ],
+      "regressions": [
+        "theme",
+        "appearance",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "page recipe registry",
+      "paths": [
+        "extensions/wordpress/theme/page-library.php"
+      ],
+      "features": [
+        "section_library",
+        "page_library"
+      ],
+      "regressions": [
+        "theme",
+        "appearance",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    },
+    {
+      "name": "supplementary transfer and history",
+      "paths": [
+        "extensions/wordpress/theme/configuration-transfer.php",
+        "tests/wordpress-configuration.php"
+      ],
+      "features": [
+        "block_configuration",
+        "native_extensions",
+        "configuration_transfer"
+      ],
+      "regressions": [
+        "theme",
+        "appearance",
+        "geometry",
+        "typography",
+        "colors",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": true
+    },
+    {
+      "name": "administration-only builder presentation and preview",
+      "paths": [
+        "extensions/wordpress/theme/assets/css/uibms-builder.css",
+        "extensions/wordpress/theme/assets/js/uibms-builder.js",
+        "tests/wordpress-appearance.py"
+      ],
+      "features": [
+        "block_configuration",
+        "section_library",
+        "page_library",
+        "configuration_transfer"
+      ],
+      "regressions": [
+        "theme",
+        "appearance",
+        "layout",
+        "site-editor"
+      ],
+      "lifecycle": false
+    }
+  ]
+}

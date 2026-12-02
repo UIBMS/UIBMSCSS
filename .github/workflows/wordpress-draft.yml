@@ -11,6 +11,11 @@ on:
 
 permissions:
   contents: read
+  packages: read
+
+defaults:
+  run:
+    shell: bash
 
 concurrency:
   group: validate-uibms-wordpress-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -26,6 +31,12 @@ jobs:
       site_suite: ${{ steps.scope.outputs.site_suite }}
       site_browsers: ${{ steps.scope.outputs.site_browsers }}
       wordpress: ${{ steps.scope.outputs.wordpress }}
+      ci_recipe: ${{ steps.image.outputs.ci_recipe }}
+      ci_image: ${{ steps.image.outputs.ci_image }}
+      wordpress_features: ${{ steps.scope.outputs.wordpress_features }}
+      wordpress_regressions: ${{ steps.scope.outputs.wordpress_regressions }}
+      wordpress_lifecycle: ${{ steps.scope.outputs.wordpress_lifecycle }}
+      ci_qualification: ${{ steps.scope.outputs.ci_qualification }}
       wordpress_suite: ${{ steps.scope.outputs.wordpress_suite }}
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +51,10 @@ jobs:
       - name: Select regression suites
         id: scope
         run: node .github/scripts/ci-scope.mjs
+      - name: Resolve qualified reusable test image
+        if: steps.scope.outputs.wordpress == 'true'
+        id: image
+        run: bash .github/ci/locked-image.sh
 
   package:
     name: Build and verify WordPress candidate package
@@ -70,11 +85,8 @@ jobs:
         run: |
           npm --prefix tools install --no-audit --no-fund
           npm --prefix tools run test:wordpress
-          php -l extensions/wordpress/generated/uibms-reference/functions.php
-          php -l extensions/wordpress/generated/uibms-reference/appearance.php
-          php -l extensions/wordpress/generated/uibms-reference/geometry.php
-          php -l extensions/wordpress/generated/uibms-reference/colors.php
-          php -l extensions/wordpress/generated/uibms-reference/sections.php
+          find extensions/wordpress/generated/uibms-reference -name '*.php' -print0 | xargs -0 -n1 php -l
+          php tests/wordpress-configuration.php
           php tests/wordpress-colors.php
           php tests/wordpress-geometry.php
           node --check extensions/wordpress/generated/uibms-reference/geometry-editor.js
@@ -89,7 +101,8 @@ jobs:
           php --version
           node --version
           (cd extensions/wordpress/generated/uibms-reference && find . -type f -print0 | sort -z | xargs -0 sha256sum) > wordpress-candidate-file-hashes.txt
-          npm --prefix tools run test:wordpress
+          # Reproduce the build bytes, not a second run of all source tests.
+          npm --prefix tools run build:wordpress
           (cd extensions/wordpress/generated/uibms-reference && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/rebuild-hashes.txt"
           diff -u wordpress-candidate-file-hashes.txt "$RUNNER_TEMP/rebuild-hashes.txt"
           git diff --exit-code --stat -- dist/
@@ -150,7 +163,13 @@ jobs:
     needs: [scope, package]
     if: needs.scope.outputs.wordpress == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    container:
+      image: ${{ needs.scope.outputs.ci_image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+      options: --ipc=host
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -172,14 +191,13 @@ jobs:
           MYSQL_DATABASE: wordpress
           MYSQL_USER: wordpress
           MYSQL_PASSWORD: uibms-ci-db
-        ports:
-          - 3306:3306
         options: >-
           --health-cmd="mysqladmin ping --silent"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
     env:
+      WP_CLI_ALLOW_ROOT: '1'
       WP_BASE: http://127.0.0.1:8080
       WP_TEST_USER: uibms-test
       WP_TEST_PASSWORD: uibms-local-test-password
@@ -189,9 +207,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-test-browser
         with:
-          node-version: '22.16.0'
+          browser: ${{ matrix.browser }}
+          recipe: ${{ needs.scope.outputs.ci_recipe }}
       - name: Cache npm downloads
         uses: actions/cache@v4
         with:
@@ -199,11 +218,6 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-node22-npm-${{ hashFiles('tools/package.json', 'tools/package-lock.json', 'website/package.json', 'website/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-node22-npm-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: mysqli, mbstring, gd
-          coverage: none
       - uses: actions/download-artifact@v4
         with:
           name: wordpress-validated-build
@@ -213,9 +227,6 @@ jobs:
         run: |
           test "$(cat build-commit.txt)" = "$(git rev-parse HEAD)"
           sha256sum -c artifact-sha256.txt
-      - uses: ./.github/actions/setup-test-browser
-        with:
-          browser: ${{ matrix.browser }}
       - name: Verify native component parity and scope
         env:
           TEST_BROWSER: ${{ matrix.browser }}
@@ -234,11 +245,13 @@ jobs:
         run: echo "WP_ROOT=$RUNNER_TEMP/uibms-wp" >> "$GITHUB_ENV"
       - name: Install isolated WordPress test site
         run: |
-          curl --fail --silent --show-error --location https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          cp /opt/uibms-ci/wp-cli.phar "$RUNNER_TEMP/wp-cli.phar"
           wp() { php "$RUNNER_TEMP/wp-cli.phar" --path="$WP_ROOT" "$@"; }
+          test ! -e "$WP_ROOT/wp-config.php"
           mkdir -p "$WP_ROOT"
-          wp core download --version=6.9
-          wp config create --dbname=wordpress --dbuser=wordpress --dbpass=uibms-ci-db --dbhost=127.0.0.1:3306
+          cp -a /opt/uibms-wordpress/. "$WP_ROOT/"
+          test ! -e "$WP_ROOT/wp-config.php"
+          wp config create --dbname=wordpress --dbuser=wordpress --dbpass=uibms-ci-db --dbhost=mysql:3306
           wp core install --url="$WP_BASE" --title="UIBMS Reference Test" --admin_user="$WP_TEST_USER" --admin_password="$WP_TEST_PASSWORD" --admin_email=test@example.invalid --skip-email
           # WP-CLI may infer an installation subdirectory from the filesystem.
           # The PHP server serves WP_ROOT itself, not its parent directory.
@@ -292,27 +305,25 @@ jobs:
           done
           cat "$RUNNER_TEMP/wordpress-http.log"
           exit 1
-      - name: Focused native structure regression
-        if: matrix.full && needs.scope.outputs.wordpress_suite == 'focused'
-        run: |
-          python tests/wordpress-theme.py
-          python tests/wordpress-layout.py
-          python tests/wordpress-site-editor.py
-      - name: Full installed WordPress regression
-        if: matrix.full && needs.scope.outputs.wordpress_suite == 'full'
-        run: |
-          python tests/wordpress-theme.py
-          python tests/wordpress-appearance.py
-          python tests/wordpress-geometry.py
-          python tests/wordpress-typography.py
-          python tests/wordpress-colors.py
-          python tests/wordpress-layout.py
-          python tests/wordpress-media.py
-          python tests/wordpress-site-editor.py
+      - name: Affected installed WordPress regression
+        if: matrix.full
+        env:
+          WP_CI_REGRESSIONS: ${{ needs.scope.outputs.wordpress_regressions }}
+        run: python .github/ci/run-wordpress-regressions.py
       - name: Candidate cross-engine installed accessibility and cascade
         env:
           WP_TEST_BROWSER: ${{ matrix.browser }}
+          WP_CI_FEATURES: ${{ needs.scope.outputs.wordpress_features }}
         run: python tests/wordpress-candidate.py
+      - name: Qualify actual isolated feature selection (CI infrastructure changes only)
+        if: matrix.full && needs.scope.outputs.ci_qualification == 'true'
+        env:
+          WP_TEST_BROWSER: chromium
+        run: |
+          cp wordpress-candidate-evidence.json wordpress-candidate-evidence-full.json
+          python tests/wordpress-candidate.py --features configuration_transfer
+          mv wordpress-candidate-evidence.json wordpress-candidate-evidence-focused.json
+          mv wordpress-candidate-evidence-full.json wordpress-candidate-evidence.json
       - name: Native full-width section and template workflows
         env:
           WP_TEST_BROWSER: ${{ matrix.browser }}
@@ -322,21 +333,22 @@ jobs:
           WP_TEST_BROWSER: ${{ matrix.browser }}
         run: python tests/wordpress-geometry-hierarchy.py
       - name: Fetch validated Batch 16 baseline for upgrade and rollback
-        if: matrix.full && needs.scope.outputs.wordpress_suite == 'full'
+        if: matrix.full && needs.scope.outputs.wordpress_lifecycle == 'true'
         uses: actions/checkout@v4
         with:
           ref: fe157b75f92d04992bbdef0f1df16cb203ba5ed2
           path: baseline
           persist-credentials: false
       - name: Build baseline ZIP
-        if: matrix.full && needs.scope.outputs.wordpress_suite == 'full'
+        if: matrix.full && needs.scope.outputs.wordpress_lifecycle == 'true'
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/baseline"
           test "$(git -C baseline rev-parse HEAD)" = fe157b75f92d04992bbdef0f1df16cb203ba5ed2
           npm --prefix baseline/tools install --no-audit --no-fund
           npm --prefix baseline/tools run build:wordpress
           (cd baseline/extensions/wordpress/generated && zip -X -qr uibms-reference.zip uibms-reference)
       - name: Verify native ZIP upgrade, theme switch and rollback
-        if: matrix.full && needs.scope.outputs.wordpress_suite == 'full'
+        if: matrix.full && needs.scope.outputs.wordpress_lifecycle == 'true'
         env:
           WP_TEST_BROWSER: chromium
           WP_BASELINE_ZIP: ${{ github.workspace }}/baseline/extensions/wordpress/generated/uibms-reference.zip
@@ -363,6 +375,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
@@ -371,6 +384,9 @@ jobs:
           CI_CORE: ${{ needs.scope.outputs.core }}
           CI_WORDPRESS: ${{ needs.scope.outputs.wordpress }}
           CI_WORDPRESS_SUITE: ${{ needs.scope.outputs.wordpress_suite }}
+          CI_WORDPRESS_FEATURES: ${{ needs.scope.outputs.wordpress_features }}
+          CI_WORDPRESS_REGRESSIONS: ${{ needs.scope.outputs.wordpress_regressions }}
+          CI_WORDPRESS_LIFECYCLE: ${{ needs.scope.outputs.wordpress_lifecycle }}
           CI_SITE_SUITE: ${{ needs.scope.outputs.site_suite }}
           CI_RESULTS: ${{ toJSON(needs) }}
         run: node .github/scripts/ci-scope.mjs gate wordpress
