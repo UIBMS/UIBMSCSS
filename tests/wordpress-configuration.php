@@ -135,6 +135,39 @@ config_same( uibms_reference_appearance_update( config_form( $damaged, array('re
 $single = uibms_reference_appearance_update( preset_form( $empty, 'shape', 'Only shape', array('radius'=>'0px') ), $empty, $schema );
 $single_id = array_key_first( $single['_presets']['shape'] );
 config_same( uibms_reference_appearance_update( config_form( $single, array('_preset_action'=>'delete:shape:'.$single_id) ), $single, $schema ), $empty, 'remove final definition returns to v1' );
+// WP-A01: command outputs must already be in the exact canonical order
+// expected after Settings API sanitation. config_same intentionally sorts
+// top-level keys; these byte/revision assertions must not do so.
+$populated = uibms_reference_appearance_record( array( '_version' => 1,
+    'density' => 'spacious', 'typography' => 'editorial', 'site-layout' => 'contained' ), $schema );
+function exact_preset_command( $stored, $action, $fields = array() ) {
+    global $schema;
+    $input = config_form( $stored, array( '_preset_action' => $action, '_preset_fields' => $fields ) );
+    $actual = uibms_reference_appearance_update( $input, $stored, $schema );
+    if ( ! is_array( $actual ) ) throw new RuntimeException( 'Rejected valid ' . $action );
+    $canonical = uibms_reference_appearance_update( $actual, $stored, $schema );
+    if ( $actual !== $canonical || uibms_reference_appearance_revision( $actual ) !== uibms_reference_appearance_revision( $canonical ) ) {
+        throw new RuntimeException( 'Not byte-stable after sanitation: ' . $action );
+    }
+    foreach ( array( 'density', 'typography', 'site-layout' ) as $axis ) {
+        if ( $stored[$axis] !== $actual[$axis] ) throw new RuntimeException( 'Lost selection ' . $axis );
+    }
+    return $actual;
+}
+$populated = exact_preset_command( $populated, 'create:border:new', array( 'border' => array( 'new' => array( 'name' => 'Workspace test border', 'values' => array( 'intensity' => '65', 'subtle' => '20' ) ) ) ) );
+$first_border = array_key_first( $populated['_presets']['border'] );
+$populated = exact_preset_command( $populated, 'create:border:new', array( 'border' => array( 'new' => array( 'name' => 'Another border', 'values' => array( 'intensity' => '45', 'subtle' => '15' ) ) ) ) );
+$second_border = array_key_last( $populated['_presets']['border'] );
+$populated = exact_preset_command( $populated, 'up:border:' . $second_border );
+config_same( array_key_first( $populated['_presets']['border'] ), $second_border, 'canonical reordered preset' );
+$populated = exact_preset_command( $populated, 'down:border:' . $second_border );
+config_same( array_key_first( $populated['_presets']['border'] ), $first_border, 'canonical restored preset order' );
+$populated = exact_preset_command( $populated, 'edit:border:' . $first_border, array( 'border' => array( $first_border => array( 'name' => 'Renamed border', 'values' => array( 'intensity' => '70', 'subtle' => '20' ) ) ) ) );
+config_same( $populated['_presets']['border'][$first_border]['name'], 'Renamed border', 'canonical edited preset identity' );
+$populated = exact_preset_command( $populated, 'delete:border:' . $first_border );
+$populated = exact_preset_command( $populated, 'delete:border:' . $second_border );
+config_same( $populated, array( '_version' => 1, 'density' => 'spacious', 'typography' => 'editorial', 'site-layout' => 'contained' ), 'canonical deletion retains existing selections' );
+echo "PASS WP-A01 exact canonical command serialization with populated profiles (create/edit/reorder/delete).\n";
 echo "WP-05 named preset validation, v2 persistence, order, stable identity, explicit zero, native palette and independent resets passed.\n";
 
 // Prove the existing native color role bridge still overrides custom

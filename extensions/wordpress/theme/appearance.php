@@ -91,8 +91,14 @@ function uibms_reference_appearance_update( $input, $stored, $schema ) {
         }
         // Library commands and resets publish only the named operation.
         if ( array_key_exists( '_preset_action', $input ) ) {
-            return array_key_exists( 'reset', $input ) || array_key_exists( 'reset_profile', $input )
-                ? null : uibms_reference_preset_command( $input, $record, $schema );
+            if ( array_key_exists( 'reset', $input ) || array_key_exists( 'reset_profile', $input ) ) {
+                return null;
+            }
+            $next = uibms_reference_preset_command( $input, $record, $schema );
+            // Return the same canonical key order as the Settings API sanitizer.
+            // Keep the strict save verification and revision digest byte-stable,
+            // including when named presets coexist with selected profiles.
+            return null === $next ? null : uibms_reference_appearance_record( $next, $schema );
         }
         // Reset is a distinct command; ignore unrelated posted selections.
         if ( array_key_exists( 'reset', $input ) ) {

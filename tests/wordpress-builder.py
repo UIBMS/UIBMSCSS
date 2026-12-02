@@ -108,7 +108,7 @@ with sync_playwright() as p:
             with page.expect_response(lambda r: r.request.method == "POST" and action in (r.request.post_data or ""), timeout=90000) as event:
                 button.click()
             response = event.value
-            assert response.ok and response.json()["success"], response.status
+            assert response.ok and response.json()["success"], (response.status, response.text()[:1000])
             expect(page.locator("#submit")).to_be_enabled(timeout=90000)
             same_document()
 
