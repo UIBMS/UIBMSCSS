@@ -6,7 +6,7 @@ import subprocess
 import hashlib
 import zipfile
 from playwright.sync_api import sync_playwright
-from wordpress_native import global_styles_id, read_styles, save_styles
+from wordpress_native import login_native, global_styles_id, read_styles, save_styles
 
 root=os.environ["WP_ROOT"]
 base=os.environ["WP_BASE"]
@@ -47,11 +47,7 @@ with sync_playwright() as p:
     try:
         # Seed the prior experimental version via its exact validated ZIP.
         install(old,"0.0.2")
-        editor.goto(base+"/wp-login.php")
-        editor.locator("#user_login").fill(os.environ["WP_TEST_USER"])
-        editor.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"])
-        editor.locator("#wp-submit").click()
-        editor.wait_for_url("**/wp-admin/**")
+        login_native(editor, base)
         editor.goto(edit,wait_until="domcontentloaded")
         editor.wait_for_function("()=>!!wp?.apiFetch&&!!wp?.blocks?.getBlockType('core/button')",timeout=90000)
         record=global_styles_id(editor)

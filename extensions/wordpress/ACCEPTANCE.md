@@ -8,6 +8,10 @@ Maintained source metadata declares UIBMS Reference **0.0.4**, WordPress **6.9**
 
 CI-003 [PR #70](https://github.com/UIBMS/UIBMSCSS/pull/70) completed comprehensive automated core/site/installed WordPress qualification at exact head `f7a48118397fa3293b587e90030a9a3c1d1b5212`, merged main `cf2376e8585be373d38e7bf7981f705a2c5f3b8b`. The earlier WP-15 independent comprehensive automated rerun gap is therefore covered at the WP-16 feature baseline, not a waiver of final WP-18 exact-candidate validation. [WP-17 audit and remaining evidence](WP-17-QUALIFICATION.md). Real Safari/device, actual zoom, manual assistive technology and product visual review still open. No production release.
 
+## WP-18 integration candidate — 2026-12-02
+
+[WP-17 merged evidence](WP-17-QUALIFICATION.md) and [WP-18 integration contract](WP-18-INTEGRATION.md). WP-18 requires full core, website, adapter and installed WordPress validation on the same exact candidate integration commit, with all selected actual jobs, fresh reproducible ZIP, native portability/override evidence and lifecycle. Manual acceptance remains explicitly open; a green automated gate is not an AAA certification or release authorization.
+
 ## Historical Batch 16 candidate acceptance
 
 This document is a test plan and evidence register, not a release approval.

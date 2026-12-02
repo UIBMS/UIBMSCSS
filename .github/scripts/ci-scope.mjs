@@ -29,7 +29,9 @@ function emptyPlan(){return {wordpress_features:[],wordpress_regressions:[],word
 function fullPlan(){return {wordpress_features:[...allFeatures],wordpress_regressions:[...allRegressions],wordpress_lifecycle:true}}
 function fullScope(){return {core:true,site_suite:"full",wordpress:true,wordpress_suite:"full",...fullPlan()}}
 export function classify(paths,event="pull_request"){
-  if(event!=="pull_request"||!paths.length)return fullScope();
+  // An explicit integration milestone is a full qualification request,
+  // even when the candidate product itself is unchanged.
+  if(event!=="pull_request"||!paths.length||paths.includes("extensions/wordpress/WP-18-INTEGRATION.md"))return fullScope();
   const r={core:false,site_suite:"none",wordpress:false,wordpress_suite:"none",...emptyPlan()};
   const features=new Set(),regressions=new Set();
   for(const p of paths){

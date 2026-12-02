@@ -5,7 +5,7 @@ import pathlib
 import subprocess
 from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright, expect
-from wordpress_native import global_styles_id, read_styles, save_styles
+from wordpress_native import login_native, global_styles_id, read_styles, save_styles
 
 colors=json.loads((pathlib.Path(__file__).parent.parent/'extensions/wordpress/generated/uibms-reference/colors.json').read_text())
 base=os.environ["WP_BASE"]
@@ -42,11 +42,7 @@ with sync_playwright() as p:
     page=editor.new_page()
     front=public.new_page()
     try:
-        page.goto(base+"/wp-login.php")
-        page.locator("#user_login").fill(os.environ["WP_TEST_USER"])
-        page.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"])
-        page.locator("#wp-submit").click()
-        page.wait_for_url("**/wp-admin/**")
+        login_native(page, base)
         page.goto(settings)
         assert page.locator("select[id^=uibms-appearance-]").count()==9
         expect(page.locator("#uibms-appearance-site-layout")).to_have_value("fluid")

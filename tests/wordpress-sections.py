@@ -6,7 +6,7 @@ intact for lifecycle regression. No synthetic CSS or altered saved markup.
 """
 import os
 from playwright.sync_api import sync_playwright, expect
-from wordpress_native import global_styles_id, read_styles
+from wordpress_native import login_native, global_styles_id, read_styles
 
 base=os.environ["WP_BASE"]
 engine=os.getenv("WP_TEST_BROWSER","chromium")
@@ -51,11 +51,7 @@ with sync_playwright() as p:
     editor.set_default_timeout(45000)
     new_post=None
     try:
-        editor.goto(base+"/wp-login.php")
-        editor.locator("#user_login").fill(os.environ["WP_TEST_USER"])
-        editor.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"])
-        editor.locator("#wp-submit").click()
-        editor.wait_for_url("**/wp-admin/**")
+        login_native(editor, base)
         def open_edit(pid):
             editor.goto(f"{base}/wp-admin/post.php?post={pid}&action=edit",wait_until="domcontentloaded")
             editor.wait_for_function("""()=>!!window.wp?.blocks?.getBlockType('core/group')&&

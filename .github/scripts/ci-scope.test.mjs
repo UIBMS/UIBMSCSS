@@ -344,3 +344,19 @@ test("CI-003 exact leaf selection, dependency union, full fallback and plan enfo
     {...docs,wordpress_features:focused.wordpress_features},
   ])assert.throws(()=>gate(invalid,invalid.wordpress==="true"?wpGood:{scope:"success",package:"skipped",wordpress:"skipped","reference-theme":"skipped"},"wordpress"));
 });
+
+// A milestone-only change must not take the documentation fast path.
+test("WP-18 integration milestone requires the complete exact-candidate plan",()=>{
+  const milestone="extensions/wordpress/WP-18-INTEGRATION.md";
+  const full=classify([]);
+  assert.deepEqual(classify([milestone]),full);
+  assert.deepEqual(classify(["README.md","tests/wordpress_footer.py",milestone]),full);
+  assert.deepEqual(classify([milestone,"tests/wordpress_footer.py"]),full);
+  assert.deepEqual(full.wordpress_features,wordpressValidation.features);
+  assert.deepEqual(full.wordpress_regressions,wordpressValidation.regressions);
+  assert.equal(full.wordpress_lifecycle,true);
+  assert.equal(full.core,true);
+  assert.equal(full.site_suite,"full");
+  assert.throws(()=>gate(serializeScope(full),{scope:"success",build:"skipped",core:"skipped",site:"skipped"},"core"));
+  assert.throws(()=>gate(serializeScope(full),{scope:"success",package:"success",wordpress:"success","reference-theme":"skipped"},"wordpress"));
+});
