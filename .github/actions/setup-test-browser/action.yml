@@ -10,9 +10,24 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Prepare container home and trusted checkout
+      shell: bash
+      env:
+        HOME: /root
+      run: |
+        set -euo pipefail
+        # Actions mounts /github/home and the checkout from the host runner.
+        # Firefox requires HOME to belong to the container's executing user.
+        test "$(stat -c %u "$HOME")" = "$(id -u)"
+        # Checkout registers its safe directory only in a temporary HOME.
+        # Trust this exact checked-out workspace, never all repositories.
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+        printf 'HOME=%s\n' "$HOME" >> "$GITHUB_ENV"
     - name: Verify baked dependency identity and actual engine
       shell: bash
       env:
+        HOME: /root
         TEST_BROWSER: ${{ inputs.browser }}
         CI_RECIPE: ${{ inputs.recipe }}
       run: |
