@@ -7,7 +7,7 @@ import zipfile
 archive=pathlib.Path(sys.argv[1])
 root=archive.parent/"uibms-reference"
 required={"style.css","functions.php","appearance.php","appearance.json","colors.php","colors.json",
-    "geometry.php","geometry-editor.js","geometry.json","theme.json","LICENSE","sections.php","presets.php","headers.php","footers.php","templates.php","post-cards.php","archives.php","single-posts.php","blocks.php","block-catalogue.json","section-library.php",
+    "geometry.php","geometry-editor.js","geometry.json","theme.json","LICENSE","sections.php","presets.php","headers.php","footers.php","templates.php","post-cards.php","archives.php","single-posts.php","blocks.php","block-catalogue.json","section-library.php","page-library.php",
     "assets/patterns/study-arch.svg","assets/patterns/study-orbit.svg","assets/patterns/study-horizon.svg","assets/patterns/study-grid.svg",
     "patterns/single-post-heading.php","patterns/single-post-discussion.php","templates/uibms-post-text.html",
     "patterns/post-card-classic.php","patterns/post-card-compact.php",
@@ -23,6 +23,9 @@ pattern_source=pathlib.Path(__file__).resolve().parents[1]/"extensions/wordpress
 sections=sorted(pattern_source.glob("section-*.php"))
 assert len(sections)==49, len(sections)
 required.update("patterns/"+p.name for p in sections)
+page_patterns=sorted(pattern_source.glob("page-*.php"))
+assert len(page_patterns)==12, len(page_patterns)
+required.update("patterns/"+p.name for p in page_patterns)
 with zipfile.ZipFile(archive) as z:
     assert z.testzip() is None
     names=[n for n in z.namelist() if not n.endswith("/")]
