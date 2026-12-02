@@ -347,6 +347,33 @@ new (require('node:vm').Script)(read('assets/js/uibms-builder.js'));
 for(const file of ['assets/css/uibms-builder.css','assets/js/uibms-builder.js']) {
     assert.equal(read(file),fs.readFileSync(path.join(root,'extensions/wordpress/theme',file),'utf8'));
 }
+// WP-A01: the installed admin consumes the exact existing optional splitter.
+for(const [target,source] of [
+    ['assets/css/split-workspace.css','split-workspace.css'],
+    ['assets/js/split-workspace.mjs','split-workspace.mjs']
+]){
+    assert.equal(read(target),fs.readFileSync(path.join(root,'extensions/engines/dashboard',source),'utf8'));
+}
+for(const axis of ['density','shape','border','shadow','typography','effects']){
+    for(const option of Object.values(schema[axis].options)){
+        const actual={};
+        postcss.parse(option.frontend).walkDecls(decl=>{
+            if(!Object.hasOwn(option.preview,decl.prop))return;
+            for(let parent=decl.parent;parent;parent=parent.parent)if(parent.type==='atrule'&&parent.name==='media')return;
+            actual[decl.prop]=decl.value;
+        });
+        assert.deepEqual(option.preview,actual);
+        assert.ok(Object.keys(actual).length,axis);
+    }
+}
+const modernBuilder=read('builder.php');
+assert.ok(modernBuilder.includes("check_ajax_referer( 'uibms_reference_builder'"));
+assert.ok(modernBuilder.includes("current_user_can( 'manage_options' )"));
+assert.ok(modernBuilder.includes('uibms_reference_appearance_update( $input, $stored,'));
+assert.ok(modernBuilder.includes('hash_equals( uibms_reference_appearance_revision'));
+assert.ok(modernBuilder.includes('class="split-workspace uibms-builder-split"'));
+assert.equal((modernBuilder.match(/uibms_reference_builder_catalogue\(\)/g)||[]).length,1);
+assert.ok(read('assets/js/uibms-builder.js').includes('mountSplitWorkspace'));
 console.log('Reference theme generation, token parity, editor scope, appearance schema and packaging checks passed.');
 
 /* Native page-building templates keep the ordinary templates untouched.
