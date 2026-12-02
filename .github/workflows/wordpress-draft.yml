@@ -115,6 +115,9 @@ jobs:
         run: |
           python tests/wordpress-candidate-package.py extensions/wordpress/generated/uibms-reference.zip
           cp wordpress-candidate-file-hashes.txt extensions/wordpress/generated/
+          # The repository does not yet track a lockfile; preserve the actual
+          # clean build's resolved npm dependency lock with its review evidence.
+          cp tools/package-lock.json extensions/wordpress/generated/candidate-package-lock.json
           cd extensions/wordpress/generated
           git rev-parse HEAD > build-commit.txt
           test "$(cat build-commit.txt)" = "$GITHUB_SHA"
@@ -128,6 +131,7 @@ jobs:
             echo "workflow_run=$GITHUB_RUN_ID"
             echo "workflow_attempt=$GITHUB_RUN_ATTEMPT"
             echo "node=$(node --version)"
+            echo "npm=$(npm --version)"
             echo "php=$(php -r 'echo PHP_VERSION;')"
             python -c 'import sys,zlib; print("python="+sys.version.split()[0]); print("zlib="+zlib.ZLIB_RUNTIME_VERSION)'
             cat uibms-reference.zip.sha256
@@ -150,6 +154,7 @@ jobs:
             extensions/wordpress/generated/uibms-reference.zip
             extensions/wordpress/generated/uibms-reference.zip.sha256
             extensions/wordpress/generated/candidate-build.txt
+            extensions/wordpress/generated/candidate-package-lock.json
             extensions/wordpress/generated/wordpress-candidate-file-hashes.txt
           if-no-files-found: error
           retention-days: 7
