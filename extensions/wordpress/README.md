@@ -32,6 +32,10 @@ See [WP-01 configuration contract](WP-01-CONFIGURATION.md) for the versioned sin
 
 [WP-06 native header contract](WP-06-HEADER.md) documents the actual reusable header parts, visual editing and native assignments, shared Navigation records, native docked drawer and optional header placement/mega style. The unified workspace reads the native catalogue; no secondary template or menu store.
 
+## WP-19 — Evaluation candidate preparation
+
+[WP-19 release candidate contract](WP-19-RELEASE-CANDIDATE.md) records the verified WP-18 baseline, deterministic ZIP build and checksum verification, evaluation release notes, disposable staging installation/update/rollback instructions, and manual acceptance gates. Experimental identity remains UIBMS Reference 0.0.4; no public distribution, production certification or automatic update channel.
+
 ## Historical development phases
 
 See the [GEO-002 customization roadmap (batches 9–16)](ROADMAP.md).

@@ -12,6 +12,10 @@ CI-003 [PR #70](https://github.com/UIBMS/UIBMSCSS/pull/70) completed comprehensi
 
 [WP-17 merged evidence](WP-17-QUALIFICATION.md) and [WP-18 integration contract](WP-18-INTEGRATION.md). WP-18 requires full core, website, adapter and installed WordPress validation on the same exact candidate integration commit, with all selected actual jobs, fresh reproducible ZIP, native portability/override evidence and lifecycle. Manual acceptance remains explicitly open; a green automated gate is not an AAA certification or release authorization.
 
+## WP-19 private evaluation candidate — 2026-12-02
+
+[WP-19 contract, release notes, build/verification, installation/update/rollback and manual acceptance](WP-19-RELEASE-CANDIDATE.md). WP-18 merged on `33786ec16b2a2ecc19879bce0d975c8bd90d710d`; exact-head full automated integration passed, including native pattern overrides and authenticated Site Editor export. WP-19 requires fresh comprehensive CI and independently reproduced ZIP bytes, with source and checksum evidence. Real private installation and all explicit manual gates remain open. No public release.
+
 ## Historical Batch 16 candidate acceptance
 
 This document is a test plan and evidence register, not a release approval.
