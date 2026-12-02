@@ -9,7 +9,7 @@ from wordpress_native import login_native, global_styles_id, read_styles, save_s
 base=os.environ["WP_BASE"]
 post=int(os.environ["WP_TEST_PAGE"])
 edit=f"{base}/wp-admin/post.php?post={post}&action=edit"
-appearance_url=base+"/wp-admin/themes.php?page=uibms-reference-appearance"
+appearance_url=base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1"
 site_editor=base+"/wp-admin/site-editor.php?postId=uibms-reference%2F%2Findex&postType=wp_template&canvas=edit"
 root=Path(__file__).resolve().parents[1]
 schema=json.loads((root/"extensions/wordpress/generated/uibms-reference/colors.json").read_text())

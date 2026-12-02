@@ -60,7 +60,7 @@ with sync_playwright() as p:
         }""")
         template_id=template["wp_id"]
         # Use the actual registered settings form and native persistence.
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1")
         editor.locator("#uibms-appearance-density").select_option("spacious")
         editor.locator("#submit").click()
         editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
@@ -122,7 +122,7 @@ with sync_playwright() as p:
         # Upgrades and reads preserve legacy bytes. Explicit save migrates in
         # place while leaving native styles, content and templates unchanged.
         assert "_version" not in json.loads(saved["profile"]),saved["profile"]
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1")
         editor.locator("#uibms-mode-effects").select_option("automatic")
         editor.locator("#submit").click()
         editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
@@ -139,7 +139,7 @@ with sync_playwright() as p:
         # WP-05 adds definitions without replacing the existing built-in
         # selection. Verify saved v2 bytes through theme switch and old ZIP
         # rollback; old versions cannot edit the new definition format.
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1")
         editor.locator("#uibms-presets-density > summary").press("Enter")
         editor.locator("#uibms-preset-details-density-new > summary").press("Enter")
         editor.locator("#uibms-preset-density-new-name").fill("Lifecycle spacing")
@@ -163,7 +163,7 @@ with sync_playwright() as p:
         verify("named-library-old-zip-read")
         install(new,"0.0.4")
         verify("named-library-reupgrade")
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1")
         editor.locator("#uibms-appearance-density").select_option(ident)
         editor.locator("#submit").click()
         editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
@@ -194,7 +194,7 @@ with sync_playwright() as p:
         verify("named-library-removed")
         # Restore the profile through the native settings UI; keep native
         # Global Styles and template/page settings independent.
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1")
         editor.locator("button[name='uibms_reference_appearance[reset_profile]'][value='density']").click()
         editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
         assert wp("post","get",record,"--field=post_content")==saved["styles"]

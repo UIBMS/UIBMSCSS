@@ -263,7 +263,7 @@ with sync_playwright() as p:
             assert editor.evaluate("()=>wp.data.select('core/block-editor').getBlocks().every(b=>b.isValid!==false)")
             # Change the inherited profile through the existing native settings
             # page, then check it without a duplicated typography store.
-            editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+            editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1")
             editor.locator("#uibms-appearance-typography").select_option("editorial")
             editor.locator("#submit").click()
             editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
@@ -288,7 +288,7 @@ with sync_playwright() as p:
                 ("expressive",16,"system-ui",1.6,"750",1.15),
                 ("default",16,"system-ui",1.6,"650",1.2)
             ):
-                editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+                editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1")
                 editor.locator("#uibms-appearance-typography").select_option(profile)
                 editor.locator("#submit").click()
                 editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")
@@ -316,7 +316,7 @@ with sync_playwright() as p:
             editor.goto(edit,wait_until="domcontentloaded")
             editor.wait_for_function("()=>!!wp?.apiFetch",timeout=90000)
             save_styles(editor,record,original.get("styles",{}),original.get("settings",{}))
-            editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+            editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1")
             editor.locator("#uibms-appearance-typography").select_option("default")
             editor.locator("#submit").click()
             editor.wait_for_url("**/themes.php?page=uibms-reference-appearance**")

@@ -13,7 +13,7 @@ base=os.environ["WP_BASE"]
 post=int(os.environ["WP_TEST_PAGE"])
 edit=f"{base}/wp-admin/post.php?post={post}&action=edit"
 site=base+"/wp-admin/site-editor.php?postId=uibms-reference%2F%2Fpage&postType=wp_template&canvas=edit"
-appearance=base+"/wp-admin/themes.php?page=uibms-reference-appearance"
+appearance=base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1"
 STYLE="""e=>{
     const c=getComputedStyle(e),w=e.closest('.wp-block-button');
     return {radius:parseFloat(c.borderTopLeftRadius),border:parseFloat(c.borderLeftWidth),

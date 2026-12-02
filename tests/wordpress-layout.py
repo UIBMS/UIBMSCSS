@@ -9,7 +9,7 @@ base=os.environ["WP_BASE"]
 post=int(os.environ["WP_TEST_PAGE"])
 edit=f"{base}/wp-admin/post.php?post={post}&action=edit"
 site_editor=base+"/wp-admin/site-editor.php?postId=uibms-reference%2F%2Findex&postType=wp_template&canvas=edit"
-appearance_url=base+"/wp-admin/themes.php?page=uibms-reference-appearance"
+appearance_url=base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1"
 fixture=(Path(__file__).parent/"wordpress-layout-blocks.js").read_text().strip().removesuffix(";")
 
 METRICS="""e=>{
