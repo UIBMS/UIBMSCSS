@@ -11,6 +11,11 @@ on:
 
 permissions:
   contents: read
+  packages: read
+
+defaults:
+  run:
+    shell: bash
 
 concurrency:
   group: validate-uibmscss-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -26,6 +31,8 @@ jobs:
       site_suite: ${{ steps.scope.outputs.site_suite }}
       site_browsers: ${{ steps.scope.outputs.site_browsers }}
       wordpress: ${{ steps.scope.outputs.wordpress }}
+      ci_recipe: ${{ steps.image.outputs.ci_recipe }}
+      ci_image: ${{ steps.image.outputs.ci_image }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,6 +46,15 @@ jobs:
       - name: Select regression suites
         id: scope
         run: node .github/scripts/ci-scope.mjs
+      - name: Resolve qualified reusable test image
+        if: steps.scope.outputs.core == 'true' || steps.scope.outputs.site_suite != 'none'
+        id: image
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          bash .github/ci/resolve-image.sh
 
   build:
     name: Reproduce distributions and build documentation
@@ -113,6 +129,12 @@ jobs:
     needs: [scope, build]
     if: needs.scope.outputs.core == 'true'
     runs-on: ubuntu-24.04
+    container:
+      image: ${{ needs.scope.outputs.ci_image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+      options: --ipc=host
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -125,6 +147,7 @@ jobs:
       - uses: ./.github/actions/setup-test-browser
         with:
           browser: ${{ matrix.browser }}
+          recipe: ${{ needs.scope.outputs.ci_recipe }}
       - name: Core release regression
         run: python tests/release.py --browser ${{ matrix.browser }} --report release-${{ matrix.browser }}.json
       - name: Responsive table regression
@@ -150,6 +173,12 @@ jobs:
     needs: [scope, build]
     if: needs.scope.outputs.site_suite != 'none'
     runs-on: ubuntu-24.04
+    container:
+      image: ${{ needs.scope.outputs.ci_image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+      options: --ipc=host
     timeout-minutes: 20
     env:
       SITE_BASE: /UIBMSCSS/
@@ -168,6 +197,7 @@ jobs:
       - uses: ./.github/actions/setup-test-browser
         with:
           browser: ${{ matrix.browser }}
+          recipe: ${{ needs.scope.outputs.ci_recipe }}
       - name: Verify real-origin material, controls and standalone demo
         env:
           SITE_SUITE: ${{ needs.scope.outputs.site_suite }}
@@ -183,6 +213,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'

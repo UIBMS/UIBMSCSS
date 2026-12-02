@@ -1,4 +1,5 @@
-"""Representative installed multi-engine candidate proof; full suite stays separate."""
+"""Shared installed cross-engine smoke and independently selected native feature proofs."""
+import argparse
 import json
 import os
 import pathlib
@@ -16,6 +17,31 @@ from wordpress_native_extensions import verify_native_extensions
 from wordpress_section_library import verify_section_library
 from wordpress_page_library import verify_page_library
 from wordpress_configuration_transfer import verify_configuration_transfer
+
+FEATURE_CHECKS={
+    "header": (verify_header,"WP-06 real reusable native headers, custom assignment, shared menu, editor canvas and mobile drawer"),
+    "footer": (verify_footer,"WP-07 native footer presets, assignment, editor canvas, empty rows and intrinsic reflow"),
+    "templates": (verify_templates,"WP-08 native page template layouts, isolated assignments, scoped full width, hierarchy and Reading settings"),
+    "post_cards": (verify_post_cards,"WP-09 reusable native post cards, actual post context, missing images, 16:9 cover, native user pattern and shared geometry"),
+    "archives": (verify_archives,"WP-10 native archive grid, hierarchy, numbered pagination, native filters, featured layout, editor and frontend"),
+    "single_posts": (verify_single_posts,"WP-11 native editorial templates, original image, discussion, adjacent navigation, related posts, print, independent assignment and editor canvas"),
+    "block_configuration": (verify_block_configuration,"WP-12 native block catalogue, native global/local/reset, saved Group contexts and native unsynced block presets"),
+    "native_extensions": (verify_native_extensions,"WP-13 native Cover, Columns, Column and Group Grid contexts, native ownership, independent geometry, editor save/reset and narrow reflow"),
+    "section_library": (verify_section_library,"WP-14 49 native sections, 19 categories, local media, native query and details, responsive inherited geometry, editor and independent patterns"),
+    "page_library": (verify_page_library,"WP-15 12 native page compositions, six coordinated starters, real page title and anchors, responsive frontend, actual editor insertion/edit/save, optional blank page and independent content"),
+    "configuration_transfer": (verify_configuration_transfer,"WP-16 versioned native supplementary transfer, review, authorization/conflicts, retained history, generated CSS, granular resets and independent native records"),
+}
+VALIDATION=json.loads((pathlib.Path(__file__).resolve().parents[1]/".github/ci/wordpress-validation.json").read_text())
+assert list(FEATURE_CHECKS)==VALIDATION["features"],"candidate feature registry differs from CI selection"
+parser=argparse.ArgumentParser()
+parser.add_argument("--features",nargs="+",choices=list(FEATURE_CHECKS),help="Run only these feature proofs after the shared installed smoke; default is all.")
+args=parser.parse_args()
+requested=os.environ.get("WP_CI_FEATURES")
+if args.features is not None and requested is not None:
+    raise SystemExit("Specify features through the CLI or CI plan, not both")
+selected=args.features if args.features is not None else json.loads(requested) if requested is not None else list(FEATURE_CHECKS)
+assert isinstance(selected,list) and selected and selected==[key for key in FEATURE_CHECKS if key in selected],("Invalid, duplicated or unordered feature selection",selected)
+print("CI-003 requested native feature proofs",json.dumps(selected),flush=True)
 
 base=os.environ["WP_BASE"]
 post=int(os.environ["WP_TEST_PAGE"])
@@ -97,7 +123,7 @@ def tab_to(page,selector):
 with sync_playwright() as p:
     browser=getattr(p,engine).launch()
     print("Candidate installed browser:",engine,browser.version,flush=True)
-    evidence={"browser":engine,"browserVersion":browser.version,"checks":[],"limitations":[]}
+    evidence={"browser":engine,"browserVersion":browser.version,"checks":[],"limitations":[],"selectedFeatures":selected,"executedFeatures":[],"unselectedFeatures":[key for key in FEATURE_CHECKS if key not in selected]}
     context=browser.new_context(viewport={"width":1280,"height":900},reduced_motion="reduce")
     editor=context.new_page()
     front=browser.new_page(viewport={"width":1280,"height":900},reduced_motion="reduce")
@@ -247,31 +273,36 @@ with sync_playwright() as p:
         actual=editor.evaluate("""async post=>(await wp.apiFetch({path:'/wp/v2/pages/'+post+'?context=edit'})).content.raw""",post)
         assert actual==result["saved"] and "--_uibms-wp-" not in actual
         evidence["checks"].append("saved native content unchanged; editor shell isolated")
-        verify_header(editor,front,base,post,engine)
-        evidence["checks"].append("WP-06 real reusable native headers, custom assignment, shared menu, editor canvas and mobile drawer")
-        verify_footer(editor,front,base,post,engine)
-        evidence["checks"].append("WP-07 native footer presets, assignment, editor canvas, empty rows and intrinsic reflow")
-        verify_templates(editor,front,base,post,engine)
-        evidence["checks"].append("WP-08 native page template layouts, isolated assignments, scoped full width, hierarchy and Reading settings")
-        verify_post_cards(editor,front,base,post,engine)
-        evidence["checks"].append("WP-09 reusable native post cards, actual post context, missing images, 16:9 cover, native user pattern and shared geometry")
-        verify_archives(editor,front,base,post,engine)
-        evidence["checks"].append("WP-10 native archive grid, hierarchy, numbered pagination, native filters, featured layout, editor and frontend")
-        verify_single_posts(editor,front,base,post,engine)
-        evidence["checks"].append("WP-11 native editorial templates, original image, discussion, adjacent navigation, related posts, print, independent assignment and editor canvas")
-        verify_block_configuration(editor,front,base,post,engine)
-        evidence["checks"].append("WP-12 native block catalogue, native global/local/reset, saved Group contexts and native unsynced block presets")
-        verify_native_extensions(editor,front,base,post,engine)
-        evidence["checks"].append("WP-13 native Cover, Columns, Column and Group Grid contexts, native ownership, independent geometry, editor save/reset and narrow reflow")
-        verify_section_library(editor,front,base,post,engine)
-        evidence["checks"].append("WP-14 49 native sections, 19 categories, local media, native query and details, responsive inherited geometry, editor and independent patterns")
-        verify_page_library(editor,front,base,post,engine)
-        evidence["checks"].append("WP-15 12 native page compositions, six coordinated starters, real page title and anchors, responsive frontend, actual editor insertion/edit/save, optional blank page and independent content")
-        verify_configuration_transfer(editor,front,base,post,engine)
-        evidence["checks"].append("WP-16 versioned native supplementary transfer, review, authorization/conflicts, retained history, generated CSS, granular resets and independent native records")
+        # All feature functions explicitly create their own native fixtures
+        # and clean them up in finally. Verify the shared state boundary
+        # around each selected invocation; no earlier feature is a prerequisite.
+        def feature_state():
+            reopen()
+            return editor.evaluate("""async ([post,record])=>{
+                const paths=['/wp/v2/pages/'+post+'?context=edit',
+                    '/wp/v2/global-styles/'+record+'?context=edit',
+                    '/wp/v2/settings',
+                    '/wp/v2/templates/uibms-reference//page?context=edit',
+                    '/wp/v2/template-parts/uibms-reference//header?context=edit',
+                    '/wp/v2/template-parts/uibms-reference//footer?context=edit'];
+                const [page,styles,reading,...parts]=await Promise.all(paths.map(path=>wp.apiFetch({path})));
+                return {page:{raw:page.content.raw,template:page.template},styles:styles.styles,settings:styles.settings,reading,
+                    parts:parts.map(p=>({source:p.source,raw:p.content.raw}))};
+            }""",[post,record])
+        shared=feature_state()
+        for key in selected:
+            assert feature_state()==shared,("Feature starting state changed",key)
+            proof,label=FEATURE_CHECKS[key]
+            proof(editor,front,base,post,engine)
+            assert feature_state()==shared,("Feature leaked shared native state",key)
+            evidence["checks"].append(label)
+            evidence["executedFeatures"].append(key)
+            print("PASS CI-003 isolated feature",key,engine,flush=True)
+        assert evidence["executedFeatures"]==selected
+        print("CI-003 feature coverage",json.dumps({"selected":selected,"executed":evidence["executedFeatures"],"unselected":evidence["unselectedFeatures"]}),flush=True)
         evidence["limitations"]+=["No real-device, screen reader or human accessibility certification.",
             "Selected resting contrast and controls only; custom author palettes and all states not certified.",
-            "Full suite and lifecycle run only in Chromium/PHP 8.3. Browser viewport and root font emulation are not OS/browser zoom."]
+            "Standalone regression/lifecycle coverage is selected separately and runs in Chromium/PHP 8.3. Unselected features are not certified. Browser viewport and root font emulation are not OS/browser zoom."]
         print("PASS candidate installed",engine,json.dumps(evidence,ensure_ascii=True),flush=True)
     except Exception:
         front.screenshot(path="wordpress-reference-candidate-failure-frontend.png",full_page=True)

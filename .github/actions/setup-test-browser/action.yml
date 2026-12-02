@@ -1,30 +1,21 @@
-name: Setup test browser
-description: Install pinned Playwright and reuse platform-specific browser downloads; always install OS dependencies.
+name: Verify reusable test environment
+description: Verify the exact prebuilt environment and launch the selected pinned engine; never install browser dependencies here.
 inputs:
   browser:
     description: Browser from the validation matrix
     required: true
+  recipe:
+    description: Expected content-addressed dependency recipe
+    required: true
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
-      with:
-        python-version: '3.12'
-    - name: Install Playwright
-      id: playwright
-      shell: bash
-      run: |
-        python -m pip install playwright==1.65.2
-        python -m pip show playwright
-        echo "version=$(python -c 'from importlib.metadata import version; print(version("playwright"))')" >> "$GITHUB_OUTPUT"
-        echo "platform=$( . /etc/os-release; printf '%s-%s' "$ID" "$VERSION_ID")" >> "$GITHUB_OUTPUT"
-    - name: Cache browser downloads
-      uses: actions/cache@v4
-      with:
-        path: ~/.cache/ms-playwright
-        key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.platform }}-playwright-${{ steps.playwright.outputs.version }}-${{ inputs.browser }}
-    - name: Install browser and native dependencies
+    - name: Verify baked dependency identity and actual engine
       shell: bash
       env:
         TEST_BROWSER: ${{ inputs.browser }}
-      run: python -m playwright install --with-deps "$TEST_BROWSER"
+        CI_RECIPE: ${{ inputs.recipe }}
+      run: |
+        set -euo pipefail
+        test "$(cat /opt/uibms-ci/recipe-id)" = "$CI_RECIPE"
+        python /opt/uibms-ci/browser-smoke.py --browser "$TEST_BROWSER"
