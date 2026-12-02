@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "recipe": "a641b1ef16b38c753ce65059dc77a1f5aea7ef49a8fd375c764e5a22ba862e7e",
+  "image": "ghcr.io/uibms/ci-wordpress@sha256:e9a5502c22756de66986d5947bc8d0991248bd5b5eb87eeea9edef872f9bdd2f",
+  "build": {
+    "repository": "UIBMS/UIBMSCSS",
+    "run": 46826456603,
+    "source": "cf6bfa476a0a25e770660497a2134956b18becff"
+  },
+  "versions": {
+    "ubuntu": "24.04",
+    "python": "3.12",
+    "playwright": "1.65.2",
+    "chromium": "159.0.8154.6",
+    "firefox": "159.0",
+    "webkit": "27.2",
+    "node": "22.16.0",
+    "php": "8.3",
+    "wp_cli": "2.12.0",
+    "wordpress": "6.9"
+  }
+}

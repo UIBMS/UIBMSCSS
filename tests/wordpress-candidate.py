@@ -291,7 +291,8 @@ with sync_playwright() as p:
             }""",[post,record])
         shared=feature_state()
         for key in selected:
-            assert feature_state()==shared,("Feature starting state changed",key)
+            # The prior boundary snapshot is the next starting state;
+            # avoid a second identical editor reload between features.
             proof,label=FEATURE_CHECKS[key]
             proof(editor,front,base,post,engine)
             assert feature_state()==shared,("Feature leaked shared native state",key)

@@ -49,12 +49,7 @@ jobs:
       - name: Resolve qualified reusable test image
         if: steps.scope.outputs.core == 'true' || steps.scope.outputs.site_suite != 'none'
         id: image
-        env:
-          GHCR_TOKEN: ${{ github.token }}
-        run: |
-          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          trap 'docker logout ghcr.io >/dev/null' EXIT
-          bash .github/ci/resolve-image.sh
+        run: bash .github/ci/locked-image.sh
 
   build:
     name: Reproduce distributions and build documentation
