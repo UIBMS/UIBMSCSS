@@ -179,10 +179,12 @@ function uibms_reference_appearance_values() {
 }
 
 /** Only trusted generated rules and validated allowlisted token values. */
-function uibms_reference_appearance_css( $editor ) {
+function uibms_reference_appearance_css( $editor, $record = null ) {
     $schema = uibms_reference_appearance_schema();
     $css = '';
-    $record = uibms_reference_render_record();
+    // A transfer supplies its already validated saved record; ordinary
+    // rendering keeps the existing authorized request-local preview.
+    $record = $record ?? uibms_reference_render_record();
     foreach ( uibms_reference_appearance_resolve( $record, $schema ) as $key => $value ) {
         $definition = $record['_presets'][ $key ][ $value ] ?? null;
         if ( $definition ) {
@@ -398,15 +400,15 @@ function uibms_reference_render_appearance() {
                     <p><a href="#uibms-builder-section-library"><?php esc_html_e( 'Section patterns', 'uibms-reference' ); ?></a></p>
                     <p><a href="#uibms-builder-page-library"><?php esc_html_e( 'Page starters', 'uibms-reference' ); ?></a></p>
                     <h2><?php esc_html_e( 'Native Site Editor', 'uibms-reference' ); ?></h2>
-                    <p class="description"><?php esc_html_e( 'Opens in a separate tab. Dedicated builders follow in later batches.', 'uibms-reference' ); ?></p>
+                    <p class="description"><?php esc_html_e( 'Opens the corresponding native editor in a separate tab.', 'uibms-reference' ); ?></p>
                     <ul>
                         <?php foreach ( $native as $label => $route ) : ?>
-                            <li><a target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', $route, $site_editor ) ); ?>"><?php echo esc_html( $label ); ?></a></li>
+                            <li><a target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', $route, $site_editor ) ); ?>"><?php echo esc_html( $label ); ?></a></li>
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
-                <h2><?php esc_html_e( 'Later batches', 'uibms-reference' ); ?></h2>
-                <p><?php esc_html_e( 'Website starters, history, import and export.', 'uibms-reference' ); ?></p>
+                <h2><?php esc_html_e( 'Configuration management', 'uibms-reference' ); ?></h2>
+                <p><a href="#uibms-builder-transfers"><?php esc_html_e( 'History, import and export', 'uibms-reference' ); ?></a></p>
                 <a href="#uibms-builder-system"><?php esc_html_e( 'System', 'uibms-reference' ); ?></a>
             </nav>
             <div class="uibms-builder-controls">
@@ -440,7 +442,7 @@ function uibms_reference_render_appearance() {
                             <section id="uibms-builder-<?php echo esc_attr( $group ); ?>" aria-labelledby="uibms-builder-<?php echo esc_attr( $group ); ?>-title">
                                 <h2 id="uibms-builder-<?php echo esc_attr( $group ); ?>-title"><?php echo esc_html( $definition['label'] ); ?></h2>
                                 <?php if ( $can_native && in_array( $group, array( 'appearance', 'typography', 'layout' ), true ) ) : ?>
-                                    <p><a target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'path', '/styles', $site_editor ) ); ?>"><?php esc_html_e( 'Edit native Global Styles', 'uibms-reference' ); ?></a></p>
+                                    <p><a target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'p', '/styles', $site_editor ) ); ?>"><?php esc_html_e( 'Edit native Global Styles', 'uibms-reference' ); ?></a></p>
                                 <?php endif; ?>
                                 <table class="form-table" role="presentation">
                                     <?php foreach ( $definition['keys'] as $key ) : ?>
@@ -462,6 +464,7 @@ function uibms_reference_render_appearance() {
                 <?php uibms_reference_render_block_builder(); ?>
                 <?php uibms_reference_render_section_library(); ?>
                 <?php uibms_reference_render_page_library(); ?>
+                <?php uibms_reference_render_configuration_transfer(); ?>
                 <section id="uibms-builder-system" aria-labelledby="uibms-builder-system-title">
                     <h2 id="uibms-builder-system-title"><?php esc_html_e( 'System', 'uibms-reference' ); ?></h2>
                     <p><?php esc_html_e( 'Configuration schemas: 1 (built-in profiles) and 2 (named presets). Native WordPress block theme. No mandatory plugin or external font request by default.', 'uibms-reference' ); ?></p>

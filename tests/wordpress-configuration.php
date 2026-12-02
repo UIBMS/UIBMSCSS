@@ -174,3 +174,60 @@ config_same( uibms_reference_block_context_attributes( array( 'density' => 'inva
     array(), 'untrusted context values are ignored' );
 config_same( uibms_reference_block_context_attributes( null ), array(), 'absence inherits' );
 echo "WP-13 exact native owner schema and profile allowlist passed (PHP).\n";
+
+
+// WP-16: reuse the strict native supplementary write boundary, preserving
+// IDs, library order, explicit zero and automatic/inherit modes.
+require __DIR__ . '/../extensions/wordpress/theme/configuration-transfer.php';
+$transfer = uibms_reference_transfer_record( $selected, $schema );
+$json = uibms_reference_transfer_encode( $transfer, $schema );
+config_same( uibms_reference_transfer_decode( $json, $schema ), $transfer, 'versioned transfer round trip' );
+config_same( uibms_reference_transfer_encode( uibms_reference_transfer_decode( $json, $schema ), $schema ), $json, 'canonical transfer bytes' );
+config_same( uibms_reference_transfer_record( array('density'=>'compact'), $schema ), null, 'import requires version' );
+config_same( uibms_reference_transfer_record( array('density'=>'compact'), $schema, false ), array('_version'=>1,'density'=>'compact'), 'strict legacy export' );
+$envelope = json_decode( $json, true, 32, JSON_THROW_ON_ERROR );
+foreach ( array(
+    array_merge( $envelope, array('version'=>2) ),
+    array_merge( $envelope, array('format'=>'unknown') ),
+    array_merge( $envelope, array('styles'=>array()) ),
+    array_merge( $envelope, array('appearance'=>array('_version'=>99)) ),
+    array_merge( $envelope, array('appearance'=>array('_version'=>1,'density'=>'missing')) ),
+    array_merge( $envelope, array('appearance'=>array('_version'=>1,'css'=>'body{display:none}')) ),
+    array_merge( $envelope, array('appearance'=>array('_version'=>1,'_presets'=>array())) ),
+) as $invalid ) {
+    config_same( uibms_reference_transfer_decode( json_encode( $invalid ), $schema ), null, 'reject unsupported transfer' );
+}
+$unsafe = $envelope;
+$unsafe['appearance']['_presets']['shape'][ $ids['shape'] ]['values']['radius'] = '0px;}body{display:none';
+config_same( uibms_reference_transfer_decode( json_encode( $unsafe ), $schema ), null, 'reject CSS injection through transfer' );
+foreach ( array( '{', str_repeat( ' ', 131073 ), str_repeat( '[', 40 ) . str_repeat( ']', 40 ), '[]', null ) as $invalid ) {
+    config_same( uibms_reference_transfer_decode( $invalid, $schema ), null, 'malformed or oversized JSON' );
+}
+$history = array('_version'=>1,'entries'=>array());
+config_same( uibms_reference_history_next( $history, $transfer, $transfer, $schema, 1 ), $history, 'no-op records no history' );
+$history = uibms_reference_history_next( $history, $empty, $transfer, $schema, 1 );
+config_same( $history['entries'][0]['appearance'], $empty, 'prior defaults retained' );
+$history = uibms_reference_history_next( $history, $transfer, $empty, $schema, 2 );
+config_same( count( $history['entries'] ), 1, 'history excludes current and duplicate records' );
+config_same( $history['entries'][0]['appearance'], $transfer, 'restore captures replaced named presets' );
+config_same( uibms_reference_history_validate( $history, $schema ), $history, 'history canonical validation' );
+$broken = $history;
+$broken['entries'][0]['id'] = str_repeat( 'a', 64 );
+config_same( uibms_reference_history_validate( $broken, $schema ), null, 'reject damaged history identity' );
+config_same( uibms_reference_history_next( array('_version'=>2,'entries'=>array()), $empty, $transfer, $schema, 3 ), null, 'future history preserved' );
+$prior = $empty;
+for ( $i = 0; $i < 15; ++$i ) {
+    $next = $transfer;
+    $next['_presets']['density'][ $ids['density'] ]['values']['space'] = number_format( ( $i + 1 ) / 10, 1, '.', '' ) . 'rem';
+    $next = uibms_reference_transfer_record( $next, $schema );
+    if ( null === $next ) { throw new RuntimeException( 'Invalid history fixture' ); }
+    $history = uibms_reference_history_next( $history, $prior, $next, $schema, 10 + $i );
+    $prior = $next;
+}
+config_same( count( $history['entries'] ), 10, 'bounded history' );
+config_same( uibms_reference_history_validate( $history, $schema ), $history, 'bounded history valid' );
+$css = uibms_reference_transfer_css( $transfer );
+config_same( strpos( $css, '--radius:0px;' ) !== false, true, 'explicit zero CSS export' );
+config_same( strpos( $css, uibms_reference_appearance_css( false, $transfer ) ) !== false, true, 'same compiled projection' );
+config_same( strpos( $css, 'body{display:none' ) === false, true, 'only validated CSS values' );
+echo "WP-16 canonical transfer, strict rejection, bounded history and shared CSS projection passed (PHP).\n";
