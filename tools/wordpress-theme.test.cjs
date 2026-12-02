@@ -163,7 +163,15 @@ for(const part of footerParts) {
 for(const name of ['index','page','single','uibms-sections']) {
     assert.ok(read('templates/'+name+'.html').includes('"slug":"footer","tagName":"footer","align":"full"'));
 }
-assert.ok(read('footers.php').includes("get_block_templates( array( 'area' => 'footer' ), 'wp_template_part' )"));
+// WP-17: the common native catalogue owns discovery, not each view.
+const nativeCatalogue=read('templates.php');
+assert.ok(nativeCatalogue.includes('function uibms_reference_builder_catalogue()'));
+assert.ok(nativeCatalogue.includes("array( 'header', 'footer' )"));
+assert.ok(nativeCatalogue.includes("get_block_templates( array( 'area' => $area ), 'wp_template_part' )"));
+assert.ok(nativeCatalogue.includes("$area === $item->area && $theme === $item->theme"));
+assert.ok(read('footers.php').includes("$catalogue['parts']['footer']"));
+assert.ok(read('footers.php').includes("$catalogue['blocks'][ $slug ]"));
+assert.ok(!read('footers.php').includes('get_block_templates('));
 assert.ok(!/wp_insert_post|update_option|wp_update_post/.test(read('footers.php')));
 assert.ok(read('functions.php').includes("'/footers.php'"));
 const drawerSource=postcss.parse(fs.readFileSync(path.join(root,'extensions/engines/components/drawer.css'),'utf8'));
@@ -173,7 +181,9 @@ for(const prop of ['--_uibms-drawer-padding','--_uibms-drawer-radius','--_uibms-
     assert.equal(normalize(nativeDrawer.nodes.find(n=>n.prop===prop)),normalize(drawer.nodes.find(n=>n.prop===prop)));
 }
 assert.ok(read('headers.php').includes("register_block_style( 'core/navigation'"));
-assert.ok(read('headers.php').includes("get_block_templates( array( 'area' => 'header' ), 'wp_template_part' )"));
+assert.ok(read('headers.php').includes("$catalogue['parts']['header']"));
+assert.ok(read('headers.php').includes("$catalogue['blocks'][ $slug ]"));
+assert.ok(!read('headers.php').includes('get_block_templates('));
 assert.ok(!/wp_insert_post|update_option|wp_update_post/.test(read('headers.php')));
 assert.ok(read('functions.php').includes("'/headers.php'"));
 
@@ -414,7 +424,11 @@ for(const slug of ['post-card-classic','post-card-compact']){
     } else assert.ok(!markup.includes('wp:post-featured-image')&&!markup.includes('wp:post-excerpt'));
 }
 assert.ok(read('functions.php').includes("'/post-cards.php'"));
-assert.ok(read('post-cards.php').includes('WP_Block_Patterns_Registry::get_instance()'));
+assert.ok(nativeCatalogue.includes('WP_Block_Patterns_Registry::get_instance()->get_all_registered()'));
+assert.ok(read('post-cards.php').includes("$catalogue['patterns']"));
+assert.ok(read('post-cards.php').includes("in_array( 'uibms-post-cards',"));
+assert.ok(read('post-cards.php').includes("uibms_reference_archive_templates( $catalogue['templates'] )"));
+assert.ok(!/get_block_templates?\(|WP_Block_Patterns_Registry::get_instance\(/.test(read('post-cards.php')));
 assert.ok(!/wp_insert_post|update_option|wp_update_post|WP_Query|register_block_type\(/.test(read('post-cards.php')));
 console.log('Native Post Card patterns and unchanged inherited query ownership passed.');
 
@@ -430,7 +444,10 @@ for(const name of ['index','home','archive','search']){
 assert.ok(read('templates/archive.html').includes('<!-- wp:term-description {"align":"wide"} /-->'));
 assert.ok(read('functions.php').includes("'/archives.php'"));
 const archives=read('archives.php');
-assert.ok(archives.includes('WP_Block_Patterns_Registry::get_instance()')&&archives.includes('get_block_templates('));
+assert.ok(archives.includes('WP_Block_Patterns_Registry::get_instance()')); // Native pattern composition, not the admin catalogue.
+assert.ok(archives.includes("uibms_reference_archive_templates( $catalogue['templates'] )"));
+assert.ok(archives.includes("$catalogue['patterns']"));
+assert.ok(!archives.includes('get_block_templates('));
 assert.ok(archives.includes('register_block_pattern(')&&archives.includes('register_block_style('));
 assert.ok(!/wp_insert_post|update_option|wp_update_post|new WP_Query|pre_get_posts|template_include|register_block_type\(/.test(archives));
 const archiveContainer=layoutNodes.find(n=>n.type==='atrule'&&n.name==='container'&&n.params.startsWith('uibms-archive-card '));
@@ -520,7 +537,8 @@ for(const file of sectionFiles) {
 assert.equal(sectionCategories.size,19);
 const library=read('section-library.php');
 for(const category of sectionCategories) assert.ok(library.includes("'"+category+"'"),category);
-assert.ok(library.includes('WP_Block_Patterns_Registry::get_instance()')&&library.includes('register_block_pattern_category'));
+assert.ok(library.includes("$catalogue['patterns']")&&library.includes('register_block_pattern_category'));
+assert.ok(!library.includes('WP_Block_Patterns_Registry::get_instance()'));
 assert.ok(!/wp_insert_post|update_option|wp_update_post|register_block_type\(|wp_enqueue_script|wp_enqueue_style/.test(library));
 assert.ok(read('functions.php').includes("'/section-library.php'"));
 for(const name of ['arch','orbit','horizon','grid']) {
@@ -555,6 +573,8 @@ assert.equal(starterFamilies.size,6);
 const pageLibrary=read('page-library.php');
 assert.ok(read('functions.php').includes("'/page-library.php'"));
 assert.ok(pageLibrary.includes('WP_Block_Patterns_Registry::get_instance()')&&pageLibrary.includes('WP_HTML_Tag_Processor'));
+assert.ok(pageLibrary.includes("$catalogue['patterns']"));
+assert.ok(pageLibrary.includes("$catalogue['parts']['header']")&&pageLibrary.includes("$catalogue['parts']['footer']"));
 assert.ok(!/wp_insert_post|update_option|wp_update_post|register_block_type\(|wp_enqueue_script|wp_enqueue_style|template_include|after_switch_theme/.test(pageLibrary));
 console.log('Native page recipes, starter family and non-mutating composition boundaries passed.');
 
@@ -573,3 +593,34 @@ assert.ok(!/wp_insert_post|wp_update_post|wp_delete_post|wp_remote_|wp_enqueue_s
 const transferUpdates=[...transferSource.matchAll(/update_option\(\s*'([^']+)'/g)].map(x=>x[1]).sort();
 assert.deepEqual(transferUpdates,['uibms_reference_appearance','uibms_reference_appearance_history']);
 console.log('Versioned transfer, bounded previous records, reviewed write and shared CSS ownership passed.');
+
+// WP-17: one explicit, read-only catalogue per authorized builder render.
+// The pure PHP fixtures exercise actual call counts, scope, sort order and
+// freshness; keep the installed native feature and security tests as well.
+assert.equal((nativeCatalogue.match(/get_block_templates\( array\(\), 'wp_template' \)/g)||[]).length,1);
+assert.ok(nativeCatalogue.includes("get_block_templates( array( 'post_type' => 'post' ), 'wp_template' )"));
+assert.equal((nativeCatalogue.match(/parse_blocks\( \$template->content \)/g)||[]).length,1);
+assert.equal((nativeCatalogue.match(/get_all_registered\(\)/g)||[]).length,1);
+assert.ok(nativeCatalogue.includes("$theme === $template->theme"));
+assert.ok(!/wp_insert_post|update_option|wp_update_post|wp_delete_post|set_transient|wp_cache_set|\$wpdb/.test(nativeCatalogue));
+const builderSource=read('appearance.php');
+assert.ok(builderSource.includes("$catalogue = $can_native ? uibms_reference_builder_catalogue() : array();"));
+assert.equal((builderSource.match(/uibms_reference_builder_catalogue\(\)/g)||[]).length,1);
+for(const [file,view] of [
+    ['headers.php','header_builder'],['footers.php','footer_builder'],
+    ['templates.php','template_builder'],['post-cards.php','post_card_builder'],
+    ['archives.php','archive_builder'],['single-posts.php','single_post_builder'],
+    ['section-library.php','section_library'],['page-library.php','page_library']
+]){
+    const source=read(file);
+    const render=source.slice(source.indexOf('function uibms_reference_render_'+view+'( $catalogue )'));
+    assert.ok(source.includes('function uibms_reference_render_'+view+'( $catalogue )'),file);
+    assert.ok(builderSource.includes('uibms_reference_render_'+view+'( $catalogue );'),file);
+    assert.ok(render.includes("current_user_can( 'edit_theme_options' )"),file);
+    assert.ok(!/get_block_templates?\(|get_all_registered\(|parse_blocks\(/.test(render),file+' redundant native catalogue read');
+    assert.ok(!render.includes("add_query_arg( 'path',"),file+' legacy Site Editor route');
+}
+assert.ok(read('single-posts.php').includes("$catalogue['post_templates']"));
+assert.ok(read('single-posts.php').includes("$catalogue['templates']"));
+assert.ok(builderSource.includes('uibms_reference_appearance_values_from_record'));
+console.log('WP-17 shared native catalogue, capability, source ownership and route boundaries passed.');
