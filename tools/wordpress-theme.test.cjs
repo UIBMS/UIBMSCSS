@@ -347,6 +347,33 @@ new (require('node:vm').Script)(read('assets/js/uibms-builder.js'));
 for(const file of ['assets/css/uibms-builder.css','assets/js/uibms-builder.js']) {
     assert.equal(read(file),fs.readFileSync(path.join(root,'extensions/wordpress/theme',file),'utf8'));
 }
+// WP-A01: the installed admin consumes the exact existing optional splitter.
+for(const [target,source] of [
+    ['assets/css/split-workspace.css','split-workspace.css'],
+    ['assets/js/split-workspace.mjs','split-workspace.mjs']
+]){
+    assert.equal(read(target),fs.readFileSync(path.join(root,'extensions/engines/dashboard',source),'utf8'));
+}
+for(const axis of ['density','shape','border','shadow','typography','effects']){
+    for(const option of Object.values(schema[axis].options)){
+        const actual={};
+        postcss.parse(option.frontend).walkDecls(decl=>{
+            if(!Object.hasOwn(option.preview,decl.prop))return;
+            for(let parent=decl.parent;parent;parent=parent.parent)if(parent.type==='atrule'&&parent.name==='media')return;
+            actual[decl.prop]=decl.value;
+        });
+        assert.deepEqual(option.preview,actual);
+        assert.ok(Object.keys(actual).length,axis);
+    }
+}
+const modernBuilder=read('builder.php');
+assert.ok(modernBuilder.includes("check_ajax_referer( 'uibms_reference_builder'"));
+assert.ok(modernBuilder.includes("current_user_can( 'manage_options' )"));
+assert.ok(modernBuilder.includes('uibms_reference_appearance_update( $input, $stored,'));
+assert.ok(modernBuilder.includes('hash_equals( uibms_reference_appearance_revision'));
+assert.ok(modernBuilder.includes('class="split-workspace uibms-builder-split"'));
+assert.equal((modernBuilder.match(/uibms_reference_builder_catalogue\(\)/g)||[]).length,1);
+assert.ok(read('assets/js/uibms-builder.js').includes('mountSplitWorkspace'));
 console.log('Reference theme generation, token parity, editor scope, appearance schema and packaging checks passed.');
 
 /* Native page-building templates keep the ordinary templates untouched.
@@ -475,6 +502,17 @@ for(const name of ['single-post-heading','single-post-discussion']){
 const editorialHeading=read('patterns/single-post-heading.php');
 assert.ok(editorialHeading.includes('wp:post-title {"level":1}')&&editorialHeading.includes('wp:post-terms {"term":"category"}'));
 assert.ok(editorialHeading.includes('wp:post-author-name')&&editorialHeading.includes('wp:post-date'));
+assert.ok(editorialHeading.includes('<header class="wp-block-group">')&&editorialHeading.includes('Article introduction')&&editorialHeading.includes('Article byline'));
+assert.ok(editorialHeading.indexOf('wp:post-terms')<editorialHeading.indexOf('wp:post-title')&&editorialHeading.indexOf('wp:post-title')<editorialHeading.indexOf('wp:post-author-name'));
+for(const name of ['page','uibms-full-width','uibms-sidebar-start','uibms-sidebar-end','uibms-sidebar-dual','single','uibms-post-text']){
+    const markup=read('templates/'+name+'.html');
+    const main=JSON.parse(markup.match(/<!-- wp:group (\{"tagName":"main"[^\n]+\}) -->/)[1]);
+    assert.ok(main.metadata.name,name);
+    assert.deepEqual(main.style.spacing.padding,{top:'calc(var(--space) * 2)',bottom:'calc(var(--space) * 2)'},name);
+}
+assert.ok(!read('templates/uibms-sections.html').includes('padding-top:')&&!read('templates/uibms-canvas.html').includes('padding-top:'),'untouched edge-to-edge canvas');
+const byline=layoutNodes.find(n=>n.type==='rule'&&n.selector.replace(/\s+/g,'').includes('header.wp-block-group:has(>.wp-block-post-title)'));
+assert.ok(byline&&byline.nodes.some(n=>n.prop==='font-size'&&n.value==='0.875em'),'shared metadata typography');
 const editorialDiscussion=read('patterns/single-post-discussion.php');
 for(const block of ['post-navigation-link','comments-title','comment-template','comment-author-name','comment-date','comment-content','comment-reply-link','comments-pagination-numbers','post-comments-form'])assert.ok(editorialDiscussion.includes('<!-- wp:'+block),block);
 assert.ok(read('functions.php').includes("'/single-posts.php'"));

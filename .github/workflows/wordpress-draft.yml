@@ -364,6 +364,11 @@ jobs:
         env:
           WP_TEST_BROWSER: ${{ matrix.browser }}
         run: python tests/wordpress-integration.py
+      - name: WP-A01 categorized AJAX Theme Builder and shared Split Workspace
+        if: needs.scope.outputs.wordpress_suite == 'full'
+        env:
+          WP_TEST_BROWSER: ${{ matrix.browser }}
+        run: python tests/wordpress-builder.py
       - name: Fetch validated Batch 16 baseline for upgrade and rollback
         if: matrix.full && needs.scope.outputs.wordpress_lifecycle == 'true'
         uses: actions/checkout@v4

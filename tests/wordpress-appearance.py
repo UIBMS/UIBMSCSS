@@ -10,7 +10,7 @@ from wordpress_native import login_native, global_styles_id, read_styles, save_s
 colors=json.loads((pathlib.Path(__file__).parent.parent/'extensions/wordpress/generated/uibms-reference/colors.json').read_text())
 base=os.environ["WP_BASE"]
 post=os.environ["WP_TEST_PAGE"]
-settings=base+"/wp-admin/themes.php?page=uibms-reference-appearance"
+settings=base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1"
 # CI-003: pure PHP configuration assertions execute once in the mandatory
 # package job, before any installed browser suite.
 cli=pathlib.Path(os.environ["RUNNER_TEMP"])/"wp-cli.phar"

@@ -7,6 +7,12 @@ const assert = require('node:assert/strict');
 module.exports = ({ root, src, read }) => {
     const { profiles } = require(path.join(root, 'website/src/lib/config.mjs'));
     const schema = {};
+    const postcss = require('postcss');
+    const previewTokens = {
+        density: ['--space'], shape: ['--radius'], border: ['--border-intensity','--border-subtle-intensity'],
+        shadow: ['--_uibms-shadow-scale'], typography: ['--font-family','--font-size','--line-height','--heading-weight','--heading-scale'],
+        effects: ['--signature-time']
+    };
     const contextFiles = new Set();
     const coreImports = new Set(read(path.join(src,'uibms.css')).nodes.filter(n=>n.type==='atrule'&&n.name==='import').map(n=>n.params.match(/^url\("([a-z0-9/-]+\.css)"\)$/)?.[1]).filter(Boolean));
     for (const profile of profiles) {
@@ -65,9 +71,19 @@ module.exports = ({ root, src, read }) => {
                 assert.ok(rules, key + '/' + value + ': missing maintained profile');
                 return '@layer configuration{' + css + '}';
             }
+            const frontend = render(':root');
+            const preview = {};
+            // The miniatures use the actual unconditional source tokens.
+            // Device-dependent overrides remain in the real site preview.
+            postcss.parse(frontend).walkDecls(decl=>{
+                if (!(previewTokens[key] || []).includes(decl.prop)) return;
+                for(let parent=decl.parent;parent;parent=parent.parent) if(parent.type==='atrule'&&parent.name==='media') return;
+                preview[decl.prop]=decl.value;
+            });
             options[value] = {
-                frontend: render(':root'),
-                editor: render('.editor-styles-wrapper:not(.editor-styles-wrapper .editor-styles-wrapper)')
+                frontend,
+                editor: render('.editor-styles-wrapper:not(.editor-styles-wrapper .editor-styles-wrapper)'),
+                preview
             };
         }
         assert.ok(options[initial], key + ': missing default');
@@ -77,7 +93,6 @@ module.exports = ({ root, src, read }) => {
     // WP-05: bounded independent inputs, not geometry formulas or CSS text.
     // The creation form starts from the maintained "default" profile,
     // rather than copying the framework's numerical inputs a second time.
-    const postcss = require('postcss');
     const initialValue = (axis,token,suffix='') => {
         const values = [];
         postcss.parse(schema[axis].options.default.frontend).walkDecls(token,decl=>values.push(decl.value));

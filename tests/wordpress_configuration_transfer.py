@@ -9,7 +9,7 @@ from playwright.sync_api import expect
 from wordpress_native import global_styles_id,read_styles
 
 def verify_configuration_transfer(editor,front,base,post,engine):
-    settings=base+"/wp-admin/themes.php?page=uibms-reference-appearance"
+    settings=base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-basic=1"
     endpoint=base+"/wp-admin/admin-post.php"
     cli=pathlib.Path(os.environ["RUNNER_TEMP"])/"wp-cli.phar"
     def wp(*args):

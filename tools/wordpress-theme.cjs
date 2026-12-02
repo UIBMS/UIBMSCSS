@@ -108,6 +108,11 @@ module.exports = ({ root, src, read, serialize, output, core, adapter, editorCor
     fs.writeFileSync(path.join(destination, 'geometry.json'), JSON.stringify(geometry, null, 2) + '\n');
     const assets = path.join(destination, 'assets/css');
     fs.mkdirSync(assets, { recursive: true });
+    // WP-A01: package the actual optional Split Workspace component once,
+    // byte-identical to maintained source. Loaded only in the admin builder.
+    const splitSource = path.join(root, 'extensions/engines/dashboard');
+    fs.copyFileSync(path.join(splitSource, 'split-workspace.css'), path.join(assets, 'split-workspace.css'));
+    fs.copyFileSync(path.join(splitSource, 'split-workspace.mjs'), path.join(destination, 'assets/js/split-workspace.mjs'));
     fs.writeFileSync(path.join(assets, 'uibms.min.css'), core);
     fs.writeFileSync(path.join(assets, 'uibms.wordpress.min.css'), adapter);
     fs.writeFileSync(path.join(assets, 'uibms.editor.min.css'), editorBundle(editorCore));

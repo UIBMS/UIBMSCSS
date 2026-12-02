@@ -172,7 +172,7 @@ def verify_page_library(editor,front,base,post,engine):
         expect(front.get_by_role("heading",name="WP15 independently edited heading")).to_be_visible()
         expect(front.locator("#"+expected[chosen]["anchors"][0])).to_have_attribute("data-density","spacious")
         # Real starter family navigation and existing native part links.
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-panel=page-library")
         expect(editor.locator("#uibms-builder-page-library")).to_be_visible()
         for category in sorted(families):
             family=category.removeprefix("uibms-starters-")

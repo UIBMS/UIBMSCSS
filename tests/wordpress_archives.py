@@ -204,17 +204,25 @@ def verify_archives(editor,front,base,post,engine):
         reopen()
         assert api(template_path+"?context=edit")["content"]["raw"]==saved
         assert api("/wp/v2/templates/"+THEME+"//archive?context=edit")["content"]["raw"]==original_archive
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-panel=archives")
         expect(editor.locator("#uibms-builder-archives")).to_be_visible()
         for name in variants:
             expect(editor.locator('[data-uibms-archive-pattern="'+PREFIX+name+'"]')).to_have_count(1)
+        template_routes={}
         for slug in ("home","index","archive","search",custom["slug"]):
             link=editor.locator('a[data-uibms-archive-template="'+slug+'"]')
             expect(link).to_have_count(1)
             q=parse_qs(urlsplit(link.get_attribute("href")).query)
             assert q["postType"]==["wp_template"] and q["postId"]==[THEME+"//"+slug],q
-            # The post-card builder must discover the same actual archive
-            # records, including a newly saved hierarchy-specific template.
+            template_routes[slug]=q
+        # The two catalogues now live in separate lazy-loaded panels.
+        # Prove the same actual native routes across a real AJAX navigation.
+        editor.evaluate("()=>window.__wp10CatalogueDocument=true")
+        editor.locator('nav a[data-panel="post-cards"]').click()
+        expect(editor.locator("#uibms-builder-post-cards")).to_be_visible(timeout=90000)
+        expect(editor.locator("#uibms-builder-archives")).to_have_count(0)
+        assert editor.evaluate("()=>window.__wp10CatalogueDocument===true")
+        for slug,q in template_routes.items():
             card=editor.locator('a[data-uibms-card-template="'+slug+'"]')
             expect(card).to_have_count(1)
             assert parse_qs(urlsplit(card.get_attribute('href')).query)==q,(slug,q)

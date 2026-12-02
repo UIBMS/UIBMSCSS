@@ -1,7 +1,7 @@
 <!-- wp:template-part {"slug":"header","tagName":"header","align":"full"} /-->
-<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
-<main class="wp-block-group">
-<!-- wp:group {"align":"wide","className":"uibms-page-regions","layout":{"type":"flex","orientation":"horizontal","flexWrap":"wrap","verticalAlignment":"top"}} -->
+<!-- wp:group {"tagName":"main","metadata":{"name":"Page layout"},"style":{"spacing":{"padding":{"top":"calc(var(--space) * 2)","bottom":"calc(var(--space) * 2)"}}},"layout":{"type":"constrained"}} -->
+<main class="wp-block-group" style="padding-top:calc(var(--space) * 2);padding-bottom:calc(var(--space) * 2)">
+<!-- wp:group {"align":"wide","className":"uibms-page-regions","metadata":{"name":"Page and sidebar regions"},"layout":{"type":"flex","orientation":"horizontal","flexWrap":"wrap","verticalAlignment":"top"}} -->
 <div class="wp-block-group alignwide uibms-page-regions">
 <!-- wp:group {"tagName":"aside","metadata":{"name":"Page navigation"},"layout":{"type":"default"}} -->
 <aside class="wp-block-group">
@@ -11,7 +11,7 @@
 <!-- wp:page-list /-->
 </aside>
 <!-- /wp:group -->
-<!-- wp:group {"layout":{"type":"constrained"}} -->
+<!-- wp:group {"metadata":{"name":"Page content"},"layout":{"type":"constrained"}} -->
 <div class="wp-block-group">
 <!-- wp:post-title {"level":1} /-->
 <!-- wp:post-content {"align":"full","layout":{"type":"constrained"}} /-->

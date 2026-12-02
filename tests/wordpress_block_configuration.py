@@ -64,7 +64,7 @@ def verify_block_configuration(editor,front,base,post,engine):
         # The complete maintained inventory is visible in the actual native
         # Theme Builder. No assumption that every listed block is supported
         # by a standalone native styling panel.
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-panel=blocks")
         expect(editor.locator("#uibms-builder-blocks")).to_be_visible()
         known=set(json.loads(CATALOGUE.read_text())["blocks"])
         actual=set(editor.locator("#uibms-builder-blocks [data-uibms-block]").evaluate_all("es=>es.map(e=>e.dataset.uibmsBlock)"))

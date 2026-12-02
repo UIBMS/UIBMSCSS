@@ -169,7 +169,7 @@ def verify_section_library(editor,front,base,post,engine):
         expect(front.get_by_role("heading",name="WP14 independently edited section")).to_be_visible()
         # The actual native preview destination uses the current p route
         # and categoryId; it does not duplicate the pattern-management UI.
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-panel=section-library")
         expect(editor.locator("#uibms-builder-section-library")).to_be_visible()
         for category,count in counts.items():
             row=editor.locator('[data-uibms-section-category="'+category+'"]')

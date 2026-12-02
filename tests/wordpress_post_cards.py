@@ -232,7 +232,7 @@ def verify_post_cards(editor,front,base,post,engine):
         api(page_path,"POST",{"content":saved})
         assert api(page_path+"?context=edit")["content"]["raw"]==saved
         assert api("/wp/v2/blocks/"+str(custom["id"])+"?context=edit")["content"]["raw"]==edited
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-panel=post-cards")
         expect(editor.locator("#uibms-builder-post-cards")).to_be_visible()
         for slug in (CLASSIC,COMPACT):
             expect(editor.locator('[data-uibms-card-pattern="'+slug+'"]')).to_have_count(1)

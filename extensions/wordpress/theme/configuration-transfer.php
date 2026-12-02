@@ -125,8 +125,12 @@ function uibms_reference_transfer_post_string( $key ) {
     return is_string( $_POST[ $key ] ?? null ) ? wp_unslash( $_POST[ $key ] ) : null;
 }
 
-function uibms_reference_transfer_url() {
-    return admin_url( 'themes.php?page=uibms-reference-appearance' );
+function uibms_reference_transfer_url( $view = 'transfers' ) {
+    $base = admin_url( 'themes.php?page=uibms-reference-appearance' );
+    if ( '1' === ( $_GET['uibms-basic'] ?? null ) || '1' === ( $_POST['uibms-basic'] ?? null ) ) {
+        return add_query_arg( 'uibms-basic', '1', $base );
+    }
+    return add_query_arg( 'uibms-panel', 'history' === $view ? 'history' : 'transfers', $base );
 }
 
 function uibms_reference_transfer_authorize() {
@@ -255,7 +259,11 @@ function uibms_reference_apply_configuration() {
     if ( get_option( 'uibms_reference_appearance', array() ) !== $target ) {
         wp_die( esc_html__( 'The configuration could not be verified after saving. Reload before trying again.', 'uibms-reference' ), '', array( 'response' => 500 ) );
     }
-    wp_safe_redirect( add_query_arg( 'uibms-transfer', 'applied', uibms_reference_transfer_url() ) . '#uibms-builder-transfers' );
+    if ( '1' === ( $_POST['uibms_builder_ajax'] ?? null ) ) {
+        wp_send_json_success( array( 'revision' => uibms_reference_appearance_revision( $target ) ) );
+    }
+    $view = 'history' === ( $_POST['uibms_transfer_panel'] ?? null ) ? 'history' : 'transfers';
+    wp_safe_redirect( add_query_arg( 'uibms-transfer', 'applied', uibms_reference_transfer_url( $view ) ) . '#uibms-builder-' . $view );
     exit;
 }
 add_action( 'admin_post_uibms_reference_apply_configuration', 'uibms_reference_apply_configuration' );
@@ -263,7 +271,7 @@ add_action( 'admin_post_uibms_reference_apply_configuration', 'uibms_reference_a
 /** Reviewable, escaped, native administration controls. Separate forms
  * avoid publishing unsaved appearance selections with a transfer.
  */
-function uibms_reference_render_configuration_transfer() {
+function uibms_reference_render_configuration_transfer( $view = 'all' ) {
     if ( ! current_user_can( 'manage_options' ) ) {
         return;
     }
@@ -275,8 +283,9 @@ function uibms_reference_render_configuration_transfer() {
     $endpoint = admin_url( 'admin-post.php' );
     $native = admin_url( 'site-editor.php' );
     ?>
-    <section id="uibms-builder-transfers" aria-labelledby="uibms-builder-transfers-title">
-        <h2 id="uibms-builder-transfers-title"><?php esc_html_e( 'Import, export and configuration history', 'uibms-reference' ); ?></h2>
+    <?php $panel = 'history' === $view ? 'history' : 'transfers'; ?>
+    <section id="uibms-builder-<?php echo esc_attr( $panel ); ?>" aria-labelledby="uibms-builder-<?php echo esc_attr( $panel ); ?>-title">
+        <h2 id="uibms-builder-<?php echo esc_attr( $panel ); ?>-title"><?php echo esc_html( 'history' === $view ? __( 'Configuration history', 'uibms-reference' ) : ( 'transfers' === $view ? __( 'Import / Export', 'uibms-reference' ) : __( 'Import, export and configuration history', 'uibms-reference' ) ) ); ?></h2>
         <p><?php esc_html_e( 'Transfer the saved supplementary UIBMS appearance selections and named preset definitions. Import and restoration replace that entire record only after review, including definitions with matching IDs or names. Native Global Styles, fonts, templates, patterns, navigation, pages and posts are not transferred or reset here. This is not a website backup.', 'uibms-reference' ); ?></p>
         <?php if ( ( $_GET['uibms-transfer'] ?? null ) === 'applied' ) : ?>
             <div class="notice notice-success inline" id="uibms-transfer-applied"><p><?php esc_html_e( 'Configuration saved. Review the current live settings.', 'uibms-reference' ); ?></p></div>
@@ -284,6 +293,7 @@ function uibms_reference_render_configuration_transfer() {
         <?php if ( null === $record ) : ?>
             <p><?php esc_html_e( 'The existing configuration is unsupported or damaged. It is preserved; use a compatible version before transferring it.', 'uibms-reference' ); ?></p>
         <?php else : ?>
+            <?php if ( 'history' !== $view ) : ?>
             <h3><?php esc_html_e( 'Export published appearance', 'uibms-reference' ); ?></h3>
             <form id="uibms-transfer-export" method="post" action="<?php echo esc_url( $endpoint ); ?>">
                 <input type="hidden" name="action" value="uibms_reference_export_configuration">
@@ -295,7 +305,7 @@ function uibms_reference_render_configuration_transfer() {
             </form>
             <p class="description"><?php esc_html_e( 'The CSS file contains derived supplementary appearance rules for the matching UIBMS CSS distribution, not native WordPress style overrides or a complete stylesheet. Load it after the matching framework. It is generated on download; no imported CSS or additional live stylesheet is installed.', 'uibms-reference' ); ?></p>
             <h3><?php esc_html_e( 'Review a configuration import', 'uibms-reference' ); ?></h3>
-            <form id="uibms-transfer-import" method="post" enctype="multipart/form-data" action="<?php echo esc_url( uibms_reference_transfer_url() . '#uibms-builder-transfers' ); ?>">
+            <form id="uibms-transfer-import" method="post" enctype="multipart/form-data" action="<?php echo esc_url( uibms_reference_transfer_url( $panel ) . '#uibms-builder-' . $panel ); ?>">
                 <?php wp_nonce_field( 'uibms_reference_review_import', 'uibms_import_nonce', false ); ?>
                 <p><label for="uibms-transfer-file"><?php esc_html_e( 'Choose a UIBMS configuration JSON file (maximum 128 KiB)', 'uibms-reference' ); ?></label>
                 <input id="uibms-transfer-file" type="file" name="uibms_import_file" accept=".json,application/json"></p>
@@ -303,6 +313,8 @@ function uibms_reference_render_configuration_transfer() {
                 <textarea id="uibms-transfer-json" name="uibms_import_json" rows="6" maxlength="131072" class="large-text code"></textarea></p>
                 <button id="uibms-transfer-review-import" type="submit" class="button" name="uibms_transfer_review" value="import"><?php esc_html_e( 'Review import', 'uibms-reference' ); ?></button>
             </form>
+            <?php endif; ?>
+            <?php if ( 'transfers' !== $view ) : ?>
             <h3><?php esc_html_e( 'Configuration history', 'uibms-reference' ); ?></h3>
             <p class="description"><?php esc_html_e( 'Up to ten distinct previous supplementary configurations, captured on successful changes from this version onwards. Existing granular resets retain named presets; restoration itself is reviewable and preserves the previous live state.', 'uibms-reference' ); ?></p>
             <?php if ( null === $history ) : ?>
@@ -310,7 +322,7 @@ function uibms_reference_render_configuration_transfer() {
             <?php elseif ( ! $history['entries'] ) : ?>
                 <p><?php esc_html_e( 'No previous configuration is recorded yet.', 'uibms-reference' ); ?></p>
             <?php else : ?>
-                <form id="uibms-transfer-history" method="post" action="<?php echo esc_url( uibms_reference_transfer_url() . '#uibms-builder-transfers' ); ?>">
+                <form id="uibms-transfer-history" method="post" action="<?php echo esc_url( uibms_reference_transfer_url( $panel ) . '#uibms-builder-' . $panel ); ?>">
                     <?php wp_nonce_field( 'uibms_reference_review_restore', 'uibms_history_nonce', false ); ?>
                     <p><label for="uibms-history-id"><?php esc_html_e( 'Previous configuration', 'uibms-reference' ); ?></label>
                     <select id="uibms-history-id" name="uibms_history_id">
@@ -325,6 +337,7 @@ function uibms_reference_render_configuration_transfer() {
                     </select></p>
                     <button id="uibms-transfer-review-restore" type="submit" class="button" name="uibms_transfer_review" value="restore"><?php esc_html_e( 'Review restoration', 'uibms-reference' ); ?></button>
                 </form>
+            <?php endif; ?>
             <?php endif; ?>
         <?php endif; ?>
         <?php if ( isset( $review['error'] ) ) : ?>
@@ -360,11 +373,13 @@ function uibms_reference_render_configuration_transfer() {
                 <form id="uibms-transfer-confirm" method="post" action="<?php echo esc_url( $endpoint ); ?>">
                     <input type="hidden" name="action" value="uibms_reference_apply_configuration">
                     <input type="hidden" name="uibms_transfer_revision" value="<?php echo esc_attr( $review['revision'] ); ?>">
+                    <input type="hidden" name="uibms_transfer_panel" value="<?php echo esc_attr( $panel ); ?>">
+                    <?php if ( 'all' === $view ) : ?><input type="hidden" name="uibms-basic" value="1"><?php endif; ?>
                     <textarea name="uibms_transfer_payload" hidden><?php echo esc_textarea( $review['payload'] ); ?></textarea>
                     <?php wp_nonce_field( uibms_reference_transfer_review_action( $review['revision'], $review['payload'] ), 'uibms_apply_nonce', false ); ?>
                     <p class="uibms-builder-actions"><button id="uibms-transfer-apply" type="submit" class="button button-primary"><?php esc_html_e( 'Publish reviewed configuration', 'uibms-reference' ); ?></button>
                     <?php // A distinct query guarantees navigation away from the review POST, even when its fragment already matches. ?>
-                    <a class="button" href="<?php echo esc_url( add_query_arg( 'uibms-transfer', 'cancelled', uibms_reference_transfer_url() ) . '#uibms-builder-transfers' ); ?>"><?php esc_html_e( 'Cancel review', 'uibms-reference' ); ?></a></p>
+                    <a class="button" data-uibms-cancel-review href="<?php echo esc_url( add_query_arg( 'uibms-transfer', 'cancelled', uibms_reference_transfer_url( $panel ) ) . '#uibms-builder-' . $panel ); ?>"><?php esc_html_e( 'Cancel review', 'uibms-reference' ); ?></a></p>
                 </form>
             </div>
         <?php endif; ?>

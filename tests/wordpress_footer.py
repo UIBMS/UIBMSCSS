@@ -96,7 +96,7 @@ def verify_footer(editor,front,base,post,engine):
         assert footer["position"]=="static" and abs(footer["bottom"]-900)<=2,footer
         api(page_path,"POST",{"content":baseline})
         changed_page=False
-        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance")
+        editor.goto(base+"/wp-admin/themes.php?page=uibms-reference-appearance&uibms-panel=footer")
         expect(editor.locator("#uibms-builder-footer")).to_be_visible()
         for slug in (*PRESETS,custom["slug"]):
             link=editor.locator('a[data-uibms-footer-part="'+slug+'"]')

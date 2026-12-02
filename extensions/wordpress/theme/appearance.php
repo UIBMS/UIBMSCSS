@@ -91,8 +91,14 @@ function uibms_reference_appearance_update( $input, $stored, $schema ) {
         }
         // Library commands and resets publish only the named operation.
         if ( array_key_exists( '_preset_action', $input ) ) {
-            return array_key_exists( 'reset', $input ) || array_key_exists( 'reset_profile', $input )
-                ? null : uibms_reference_preset_command( $input, $record, $schema );
+            if ( array_key_exists( 'reset', $input ) || array_key_exists( 'reset_profile', $input ) ) {
+                return null;
+            }
+            $next = uibms_reference_preset_command( $input, $record, $schema );
+            // Return the same canonical key order as the Settings API sanitizer.
+            // Keep the strict save verification and revision digest byte-stable,
+            // including when named presets coexist with selected profiles.
+            return null === $next ? null : uibms_reference_appearance_record( $next, $schema );
         }
         // Reset is a distinct command; ignore unrelated posted selections.
         if ( array_key_exists( 'reset', $input ) ) {
@@ -308,7 +314,7 @@ function uibms_reference_builder_same_origin( $first, $second ) {
 function uibms_reference_add_appearance_page() {
     // Preserve the established URL, option, Settings API and capability.
     $hook = add_theme_page( __( 'UIBMS Theme Builder', 'uibms-reference' ), __( 'UIBMS Theme Builder', 'uibms-reference' ),
-        'manage_options', 'uibms-reference-appearance', 'uibms_reference_render_appearance' );
+        'manage_options', 'uibms-reference-appearance', 'uibms_reference_render_builder' );
     if ( $hook ) {
         add_action( 'admin_enqueue_scripts', static function ( $current ) use ( $hook ) {
             if ( $current !== $hook ) {
@@ -318,25 +324,31 @@ function uibms_reference_add_appearance_page() {
             $js = 'assets/js/uibms-builder.js';
             wp_enqueue_style( 'uibms-reference-builder', get_theme_file_uri( $css ), array(), (string) filemtime( get_theme_file_path( $css ) ) );
             wp_enqueue_script( 'uibms-reference-builder', get_theme_file_uri( $js ), array(), (string) filemtime( get_theme_file_path( $js ) ), true );
+            if ( ! uibms_reference_builder_basic() ) {
+                $split = 'assets/css/split-workspace.css';
+                wp_enqueue_style( 'uibms-reference-builder-split', get_theme_file_uri( $split ), array(), (string) filemtime( get_theme_file_path( $split ) ) );
+                wp_enqueue_style( 'dashicons' );
+            }
         } );
     }
 }
 add_action( 'admin_menu', 'uibms_reference_add_appearance_page' );
 
 /** Shared native form row: one control implementation and one record owner. */
-function uibms_reference_render_profile( $key, $profile, $record, $values ) {
+function uibms_reference_render_profile( $key, $profile, $record, $values, $basic = true ) {
     ?>
-    <tr>
+    <tr<?php if ( ! $basic ) : ?> class="uibms-builder-setting" data-axis="<?php echo esc_attr( $key ); ?>"<?php endif; ?>>
         <th scope="row"><label for="<?php echo esc_attr( 'uibms-appearance-' . $key ); ?>"><?php echo esc_html( $profile['label'] ); ?></label></th>
         <td>
             <select id="<?php echo esc_attr( 'uibms-appearance-' . $key ); ?>" name="<?php echo esc_attr( 'uibms_reference_appearance[' . $key . ']' ); ?>">
                 <?php foreach ( array_keys( $profile['options'] ) as $value ) : ?>
-                    <option value="<?php echo esc_attr( $value ); ?>" <?php selected( $values[ $key ], $value ); ?>><?php echo esc_html( ucfirst( $value ) ); ?></option>
+                    <option value="<?php echo esc_attr( $value ); ?>" <?php selected( $values[ $key ], $value ); ?><?php if ( ! $basic ) : ?> data-preview="<?php echo esc_attr( wp_json_encode( uibms_reference_builder_sample( $key, $value, $profile, $record ) ) ); ?>"<?php endif; ?>><?php echo esc_html( ucfirst( $value ) ); ?></option>
                 <?php endforeach; ?>
                 <?php foreach ( $record['_presets'][ $key ] ?? array() as $id => $entry ) : ?>
-                    <option value="<?php echo esc_attr( $id ); ?>" <?php selected( $values[ $key ], $id ); ?>><?php echo esc_html( $entry['name'] ); ?></option>
+                    <option value="<?php echo esc_attr( $id ); ?>" <?php selected( $values[ $key ], $id ); ?><?php if ( ! $basic ) : ?> data-preview="<?php echo esc_attr( wp_json_encode( uibms_reference_builder_sample( $key, $id, $profile, $record ) ) ); ?>"<?php endif; ?>><?php echo esc_html( $entry['name'] ); ?></option>
                 <?php endforeach; ?>
             </select>
+            <?php if ( ! $basic ) : ?><details class="uibms-builder-advanced"><summary><?php esc_html_e( 'Advanced settings', 'uibms-reference' ); ?></summary><?php endif; ?>
             <label for="<?php echo esc_attr( 'uibms-mode-' . $key ); ?>"><?php esc_html_e( 'Mode', 'uibms-reference' ); ?></label>
             <select id="<?php echo esc_attr( 'uibms-mode-' . $key ); ?>" name="<?php echo esc_attr( 'uibms_reference_appearance[mode][' . $key . ']' ); ?>">
                 <option value="keep"><?php esc_html_e( 'Keep mode / use changed preset', 'uibms-reference' ); ?></option>
@@ -354,7 +366,7 @@ function uibms_reference_render_profile( $key, $profile, $record, $values ) {
                 );
                 printf( esc_html__( 'Current mode: %1$s. Factory preset: %2$s.', 'uibms-reference' ), esc_html( $labels[ $mode ] ), esc_html( ucfirst( $profile['default'] ) ) );
             ?></p>
-            <?php uibms_reference_render_preset_library( $key, $profile, $record ); ?>
+            <?php if ( $basic ) { uibms_reference_render_preset_library( $key, $profile, $record ); } else { echo '</details>'; } ?>
         </td>
     </tr>
     <?php
@@ -514,3 +526,5 @@ function uibms_reference_render_appearance() {
     </div>
     <?php
 }
+
+require_once __DIR__ . '/builder.php';
