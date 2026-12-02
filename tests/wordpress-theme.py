@@ -7,6 +7,7 @@ not a synthetic simulation of the WordPress editor. No production site used.
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from wordpress_native import login_native
 
 base = os.environ["WP_BASE"]
 post = os.environ["WP_TEST_PAGE"]
@@ -128,11 +129,7 @@ with sync_playwright() as p:
     page = context.new_page()
     page.set_default_timeout(45000)
     try:
-        page.goto(base + "/wp-login.php", wait_until="domcontentloaded")
-        page.locator("#user_login").fill(user)
-        page.locator("#user_pass").fill(password)
-        page.locator("#wp-submit").click()
-        page.wait_for_url("**/wp-admin/**")
+        login_native(page, base, user, password)
         page.goto(base + "/wp-admin/post.php?post=" + post + "&action=edit", wait_until="domcontentloaded")
         page.wait_for_function("""() => !!window.wp?.blocks?.getBlockType('core/accordion-heading') &&
             !!window.wp?.blocks?.getBlockType('core/query-pagination') &&

@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from wordpress_native import global_styles_id, read_styles, save_styles
+from wordpress_native import login_native, global_styles_id, read_styles, save_styles
 
 base=os.environ["WP_BASE"]
 post=int(os.environ["WP_TEST_PAGE"])
@@ -123,11 +123,7 @@ with sync_playwright() as p:
     editor=context.new_page()
     front=browser.new_page(viewport={"width":1280,"height":900},reduced_motion="reduce")
     try:
-        editor.goto(base+"/wp-login.php")
-        editor.locator("#user_login").fill(os.environ["WP_TEST_USER"])
-        editor.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"])
-        editor.locator("#wp-submit").click()
-        editor.wait_for_url("**/wp-admin/**")
+        login_native(editor, base)
         editor.goto(edit,wait_until="domcontentloaded")
         editor.wait_for_function("()=>!!window.wp?.blocks?.getBlockType('core/gallery') && !!wp.apiFetch && !!window.UIBMSReferenceGeometryConfig",timeout=90000)
         assert editor.evaluate(fixture,[post,media])>=20

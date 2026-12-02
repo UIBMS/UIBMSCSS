@@ -2,7 +2,7 @@
 import os
 import re
 from playwright.sync_api import sync_playwright, expect
-from wordpress_native import global_styles_id, read_styles, save_styles
+from wordpress_native import login_native, global_styles_id, read_styles, save_styles
 
 BASE=os.environ["WP_BASE"]
 ENGINE=os.getenv("WP_TEST_BROWSER","chromium")
@@ -30,11 +30,7 @@ with sync_playwright() as p:
     new_post=None
     styles=None
     try:
-        edit.goto(BASE+"/wp-login.php")
-        edit.locator("#user_login").fill(os.environ["WP_TEST_USER"])
-        edit.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"])
-        edit.locator("#wp-submit").click()
-        edit.wait_for_url("**/wp-admin/**")
+        login_native(edit, BASE)
         def open_edit(pid):
             edit.goto(f"{BASE}/wp-admin/post.php?post={pid}&action=edit",wait_until="domcontentloaded")
             edit.wait_for_function("""()=>!!window.wp?.blocks?.getBlockType('core/column') &&

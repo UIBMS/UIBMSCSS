@@ -7,7 +7,7 @@ exercise color and reset paths without fabricating a second style editor.
 import os
 import re
 from playwright.sync_api import sync_playwright, expect
-from wordpress_native import global_styles_id, read_styles, save_styles
+from wordpress_native import login_native, global_styles_id, read_styles, save_styles
 
 base=os.environ["WP_BASE"]
 post=int(os.environ["WP_TEST_PAGE"])
@@ -51,11 +51,7 @@ SETUP="""async post=>{
 }"""
 
 def login(page,user,password):
-    page.goto(base+"/wp-login.php")
-    page.locator("#user_login").fill(user)
-    page.locator("#user_pass").fill(password)
-    page.locator("#wp-submit").click()
-    page.wait_for_url("**/wp-admin/**")
+    login_native(page, base, user, password)
 
 def ready(page):
     page.wait_for_function("()=>!!window.wp?.blocks?.getBlockType('core/button') && !!wp.apiFetch && !!window.UIBMSReferenceGeometryConfig",timeout=90000)

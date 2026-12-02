@@ -1,4 +1,38 @@
-"""Native Global Styles test helpers for disposable WordPress installations."""
+"""Shared native authentication and Global Styles helpers for disposable WordPress installations."""
+import os
+from urllib.parse import urlencode, urlsplit
+
+def login_native(page, base, user=None, password=None):
+    """Use the real login form and a lightweight authenticated native page.
+
+    The dashboard can wait on unrelated feeds and assets. Authenticate
+    once, verify the login redirect and session, then let each caller
+    navigate to its own actual editor and assert that editor's readiness.
+    """
+    base = base.rstrip("/")
+    target = base + "/wp-admin/profile.php"
+    login = base + "/wp-login.php?" + urlencode({"redirect_to": target})
+    page.goto(login, wait_until="domcontentloaded", timeout=90000)
+    page.locator("#user_login").fill(os.environ["WP_TEST_USER"] if user is None else user)
+    page.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"] if password is None else password)
+    with page.expect_response(
+        lambda response: response.request.method == "POST"
+        and urlsplit(response.url).path.endswith("/wp-login.php"),
+        timeout=90000
+    ) as submitted:
+        page.locator("#wp-submit").click()
+    response = submitted.value
+    assert response.status in (302, 303), ("Native login did not redirect", response.status)
+    try:
+        page.wait_for_url(target, wait_until="domcontentloaded", timeout=90000)
+        page.locator("#your-profile").wait_for(state="visible", timeout=90000)
+    except Exception:
+        print("Native login navigation failed", response.status, urlsplit(page.url).path, flush=True)
+        raise
+    assert any(cookie["name"].startswith("wordpress_logged_in_") for cookie in page.context.cookies([base + "/"])), "Native login session cookie missing"
+    print("PASS authenticated native profile redirect", flush=True)
+
+
 def global_styles_id(page):
     # WordPress's native theme REST relation associates the styles record with
     # the active theme. Never create an anonymous CLI Global Styles record.

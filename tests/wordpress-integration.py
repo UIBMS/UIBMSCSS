@@ -12,7 +12,7 @@ import pathlib
 import zipfile
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
-from wordpress_native import global_styles_id, read_styles, save_styles
+from wordpress_native import login_native, global_styles_id, read_styles, save_styles
 
 BASE = os.environ["WP_BASE"]
 POST = int(os.environ["WP_TEST_PAGE"])
@@ -98,11 +98,7 @@ with sync_playwright() as p:
         assert not remote, remote
 
     try:
-        editor.goto(BASE + "/wp-login.php")
-        editor.locator("#user_login").fill(os.environ["WP_TEST_USER"])
-        editor.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"])
-        editor.locator("#wp-submit").click()
-        editor.wait_for_url("**/wp-admin/**", wait_until="domcontentloaded", timeout=90000)
+        login_native(editor, BASE)
         reopen()
         record = global_styles_id(editor)
         original = read_styles(editor, record)

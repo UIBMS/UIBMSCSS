@@ -5,7 +5,7 @@ import os
 import pathlib
 import re
 from playwright.sync_api import sync_playwright, expect, Error
-from wordpress_native import global_styles_id, read_styles, save_styles
+from wordpress_native import login_native, global_styles_id, read_styles, save_styles
 from wordpress_header import verify_header
 from wordpress_footer import verify_footer
 from wordpress_templates import verify_templates
@@ -130,14 +130,7 @@ with sync_playwright() as p:
     original=None
     record=None
     try:
-        editor.goto(base+"/wp-login.php")
-        editor.locator("#user_login").fill(os.environ["WP_TEST_USER"])
-        editor.locator("#user_pass").fill(os.environ["WP_TEST_PASSWORD"])
-        editor.locator("#wp-submit").click()
-        # Require the authenticated admin redirect, without waiting on
-        # unrelated dashboard subresources. Editor readiness below still
-        # checks the actual authenticated native block APIs.
-        editor.wait_for_url("**/wp-admin/**",wait_until="domcontentloaded",timeout=90000)
+        login_native(editor, base)
         def reopen():
             editor.goto(edit,wait_until="domcontentloaded")
             editor.wait_for_function("()=>!!window.wp?.blocks?.getBlockType('core/comments-pagination') && !!wp.apiFetch && !!window.UIBMSReferenceGeometryConfig",timeout=90000)
