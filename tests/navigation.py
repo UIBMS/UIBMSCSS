@@ -137,10 +137,29 @@ try:
             page=context.new_page()
             errors=[]
             page.on("pageerror",lambda e: errors.append(str(e)))
-            page.goto(base+mode,wait_until="load")
+            response=page.goto(base+mode,wait_until="load")
+            assert response and response.ok,("navigation fixture HTTP response",mode)
             page.wait_for_function("()=>!!window.navigationController")
-            expect(page.locator("#launcher")).to_be_hidden()
+            # The controller's promise can resolve before the first container
+            # query layout settles. Require every real stylesheet and the
+            # exact desktop computed value, rather than a first-frame sample.
+            assert page.evaluate("""()=>[...document.querySelectorAll('link[rel=stylesheet]')]
+                .every(link=>!!link.sheet)"""),("navigation stylesheets not loaded",mode)
+            try:
+                expect(page.locator("#launcher")).to_be_hidden()
+                expect(page.locator("#primary-list")).to_have_css("display","flex",timeout=10000)
+            except Exception:
+                print("Navigation initial layout diagnostics",mode,args.browser,page.evaluate("""()=>{
+                    const nav=document.getElementById('primary'),list=document.getElementById('primary-list'),
+                        trigger=document.getElementById('launcher'),css=getComputedStyle(nav);
+                    return {width:nav.getBoundingClientRect().width,container:css.containerType,
+                        containerName:css.containerName,listOwner:list.parentElement.id,
+                        listDisplay:getComputedStyle(list).display,launcher:getComputedStyle(trigger).display,
+                        sheets:[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>({path:new URL(e.href).pathname,loaded:!!e.sheet}))};
+                }"""),flush=True)
+                raise
             assert style(page,"#primary-list")["display"]=="flex"
+            assert page.evaluate("()=>document.querySelector('#primary > #primary-list')===window.originalList")
             assert style(page,"#sidebar > ul")["display"]=="grid"
             assert style(page,"#ordinary > ul")["display"]!="grid","plain nav must remain independent"
             expect(page.locator("#products-panel")).to_be_hidden()
