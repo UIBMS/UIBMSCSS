@@ -569,7 +569,7 @@ assert.ok(transferSource.includes('uibms_reference_transfer_review_action')&&tra
 assert.ok(transferSource.includes('current_user_can( \'manage_options\' )')&&transferSource.includes('wp_verify_nonce('));
 assert.ok(transferSource.includes('array_slice( $entries, 0, 10 )'));
 assert.ok(transferSource.includes("update_option( 'uibms_reference_appearance_history', $next, false )"));
-assert.ok(!/wp_insert_post|wp_update_post|wp_delete_post|wp_remote_|wp_enqueue_script|wp_enqueue_style|wp_handle_upload|file_put_contents|\\$wpdb/.test(transferSource));
+assert.ok(!/wp_insert_post|wp_update_post|wp_delete_post|wp_remote_|wp_enqueue_script|wp_enqueue_style|wp_handle_upload|file_put_contents|\$wpdb/.test(transferSource));
 const transferUpdates=[...transferSource.matchAll(/update_option\(\s*'([^']+)'/g)].map(x=>x[1]).sort();
 assert.deepEqual(transferUpdates,['uibms_reference_appearance','uibms_reference_appearance_history']);
 console.log('Versioned transfer, bounded previous records, reviewed write and shared CSS ownership passed.');

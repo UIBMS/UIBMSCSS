@@ -179,7 +179,8 @@ echo "WP-13 exact native owner schema and profile allowlist passed (PHP).\n";
 // WP-16: reuse the strict native supplementary write boundary, preserving
 // IDs, library order, explicit zero and automatic/inherit modes.
 require __DIR__ . '/../extensions/wordpress/theme/configuration-transfer.php';
-$transfer = uibms_reference_transfer_record( $selected, $schema );
+$transfer = uibms_reference_transfer_record( $edited, $schema );
+config_same( array_keys( $transfer['_presets']['density'] ), array_keys( $edited['_presets']['density'] ), 'round trip preserves reordered definition IDs' );
 $json = uibms_reference_transfer_encode( $transfer, $schema );
 config_same( uibms_reference_transfer_decode( $json, $schema ), $transfer, 'versioned transfer round trip' );
 config_same( uibms_reference_transfer_encode( uibms_reference_transfer_decode( $json, $schema ), $schema ), $json, 'canonical transfer bytes' );
