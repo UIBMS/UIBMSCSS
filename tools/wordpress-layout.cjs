@@ -115,6 +115,20 @@ module.exports = ({ root, src, read, serialize, theme, appearance }) => {
     const archive = layout.nodes.find(n=>n.type==='atrule'&&n.name==='container'&&n.params==='uibms-archive-card (min-width: 0px)');
     assert.ok(archive,'missing archive card container');
     archive.params='uibms-archive-card (min-width: calc(2 * '+min[1].match(/[0-9.]+rem/)[0]+'))';
+    // Acceptance refinement: the semantic native article header owns its
+    // metadata hierarchy. Project the maintained small-text relationship,
+    // rather than adding a second font scale or restyling all post terms.
+    const smallRules=[];
+    read(path.join(src,'elements/typography.css')).walkRules(rule=>{
+        if(rule.selector===':where(small)')smallRules.push(rule);
+    });
+    assert.equal(smallRules.length,1,'Review maintained small-text style');
+    const small=copyDecls(smallRules[0],['font-size']);
+    assert.equal(small.length,1,'Review article metadata typography');
+    layout.append({
+        selector: ':where(article.wp-block-group > header.wp-block-group:has(> .wp-block-post-title)) > :where(.wp-block-post-terms,.wp-block-group.is-layout-flex)',
+        nodes:[...small,{prop:'color',value:'var(--color-text-muted)'}]
+    });
     const editor = layout.clone();
     // The iframe's native root container is the corresponding layout owner.
     // Do not impose document-height flex on an ordinary post editing canvas.
